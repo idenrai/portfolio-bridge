@@ -1,28 +1,19 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { STORAGE_KEYS } from "@/constants";
+import type {
+  CustomGuruConfig,
+  CustomGuruRisk,
+  CustomGuruStrategy,
+  CustomGuruTone,
+} from "@/types";
 
-export type CustomGuruRisk = "conservative" | "balanced" | "aggressive";
-export type CustomGuruStrategy =
-  | "dividend_cashflow"
-  | "tech_growth"
-  | "deep_value"
-  | "all_weather"
-  | "quant_momentum";
-export type CustomGuruTone =
-  | "direct_unfiltered"
-  | "supportive_mentor"
-  | "analytical_quant";
-
-export interface CustomGuruConfig {
-  name: string;
-  avatarIcon: string;
-  riskTolerance: CustomGuruRisk;
-  strategy: CustomGuruStrategy;
-  tone: CustomGuruTone;
-  customPhilosophy?: string;
-  isConfigured: boolean;
-}
+export type {
+  CustomGuruConfig,
+  CustomGuruRisk,
+  CustomGuruStrategy,
+  CustomGuruTone,
+};
 
 export const CUSTOM_GURU_RISK_KEYS = {
   conservative: "custom_guru_risk_conservative",

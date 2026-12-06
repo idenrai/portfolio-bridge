@@ -2,6 +2,7 @@
 import { describe, it, expect } from "vitest";
 import {
   ACCOUNT_TYPES_BY_COUNTRY,
+  classifyAccountType,
   getAccountTypeBadgeStyle,
 } from "@/constants/accountTypes";
 
@@ -96,5 +97,20 @@ describe("Account Types presets and badge styling", () => {
       const style = getAccountTypeBadgeStyle(type);
       expect(style).toContain("zinc");
     }
+  });
+
+  it("matches PEA / ISA accurately and prevents false positives on non-NISA growth/accumulation or substrings", () => {
+    const pea = classifyAccountType("PEA / ISA");
+    expect(pea.labelEn).toBe("PEA / Tax-Advantaged Share");
+    expect(pea.categoryTag).toBe("[Tax-Free]");
+
+    // 일반 성장/적립 계좌는 NISA 비과세로 오분류되지 않아야 함
+    expect(classifyAccountType("Growth Portfolio").category).not.toBe("tax_free");
+    expect(classifyAccountType("성장주 계좌").category).not.toBe("tax_free");
+    expect(classifyAccountType("적립식 주식계좌").category).not.toBe("tax_free");
+
+    // 단어 경계로 인해 부분문자열("Visa", "Admiral Markets") 오탐 방지
+    expect(classifyAccountType("Visa Card").category).not.toBe("tax_free");
+    expect(classifyAccountType("Admiral Markets").category).not.toBe("pension");
   });
 });

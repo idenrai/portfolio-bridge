@@ -1,6 +1,15 @@
 import { type CurrencyCode, CURRENCY_SYMBOLS } from "@/types";
 import type { Lang } from "@/i18n";
-import { useLanguageStore } from "@/stores";
+
+let defaultLangProvider: () => Lang = () => "ko";
+
+/**
+ * `formatCurrency`에서 `lang` 인자가 생략되었을 때 사용할 언어 조회 함수를 등록합니다.
+ * (`calc` 계층이 `stores` 계층에 직접 의존하지 않도록 의존성 역전 적용)
+ */
+export function registerDefaultLangProvider(provider: () => Lang): void {
+  defaultLangProvider = provider;
+}
 
 /**
  * 현지 통화 금액 → KRW 변환
@@ -44,7 +53,7 @@ export function formatCurrency(
   showPositiveSign = false,
   lang?: Lang,
 ): string {
-  const currentLang = lang ?? useLanguageStore.getState().lang;
+  const currentLang = lang ?? defaultLangProvider();
   const symbol = CURRENCY_SYMBOLS[currency];
   const abs = Math.abs(amount);
   const sign = amount < 0 ? "-" : (showPositiveSign && amount > 0 ? "+" : "");

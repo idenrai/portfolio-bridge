@@ -1,4 +1,5 @@
-import { fetchQuoteSummary, analyzeByTickersGeneric, type RawVal } from "../yahoo/yahooCore";
+import { fetchQuoteSummary, type RawVal } from "../yahoo/yahooCore";
+import { analyzeByTickersGeneric } from "./analyzeRunner";
 import type { UniverseStock } from "./stockUniverse";
 import { approxToUSD } from "@/constants";
 
