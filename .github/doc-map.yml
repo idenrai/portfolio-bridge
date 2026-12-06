@@ -82,6 +82,9 @@ mappings:
   - pattern: "src/hooks/useBuffettIndicator.ts"
     doc: "doc/pages/gurus.md"
 
+  - pattern: "src/hooks/useGuruPromptSession.ts"
+    doc: "doc/pages/gurus.md"
+
   # ── Settings & Profile ─────────────────────────────────────────────────────
   - pattern: "src/pages/Settings.tsx"
     doc: "doc/pages/settings.md"
@@ -128,6 +131,9 @@ mappings:
   - pattern: "api/**"
     doc: "doc/system/yahoo-finance.md"
 
+  - pattern: "vite/**"
+    doc: "doc/system/yahoo-finance.md"
+
   - pattern: "vite.config.ts"
     doc: "doc/system/yahoo-finance.md"
 
@@ -143,6 +149,12 @@ mappings:
 
   # ── App-wide / Overview ────────────────────────────────────────────────────
   - pattern: "src/App.tsx"
+    doc: "doc/overview.md"
+
+  - pattern: "src/app/**"
+    doc: "doc/overview.md"
+
+  - pattern: "src/components/portfolio/**"
     doc: "doc/overview.md"
 
   - pattern: "src/pages/About.tsx"

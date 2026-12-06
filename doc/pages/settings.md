@@ -30,7 +30,7 @@
 ## Target Asset Allocation
 
 **Store**: `useSettingsStore.targetAllocations`
-**Component**: `TargetAllocationSection` (`src/components/settings/TargetAllocationSection.tsx`) & `TargetAllocationModal` (`src/components/common/TargetAllocationModal.tsx`)
+**Component**: `TargetAllocationSection` (`src/components/settings/TargetAllocationSection.tsx`) & `TargetAllocationModal` (`src/components/portfolio/TargetAllocationModal.tsx`)
 
 Displays configured portfolio target percentage chips across categories (growth, dividend, value, index, bond, reit, cash, crypto, commodity) and the cumulative allocation sum indicator (emerald if exactly 100%, rose otherwise).
 Opening the target allocation modal (`TargetAllocationModal`) allows editing percentages with real-time 100% sum validation, Enter shortcut handling, and instant persistence to `useSettingsStore`. Changes synchronize seamlessly across Dashboard, Settings, and Custom Guru.
@@ -113,7 +113,7 @@ The refresh button shows: last-updated time, updated count, total asset count, a
 ## Data Backup & Management
  
 **Store**: `useSettingsStore.targetAllocations`, `useGoogleDriveStore`
-**Component**: `DataManagementSection` (`src/components/settings/DataManagementSection.tsx`)
+**Component**: `DataManagementSection` (`src/components/settings/DataManagementSection.tsx`), composing `GoogleDriveSyncPanel` and `LocalBackupPanel`
 
 Features a top notice banner confirming all data is automatically and securely saved to browser `localStorage` in real time.
 모든 자산 및 설정 데이터는 브라우저 `localStorage`에 실시간으로 안전하게 자동 저장된다는 상단 안내 배너를 제공합니다.

@@ -25,7 +25,7 @@ Always route requests through the proxy layer via `yahooFetch()` from `src/utils
 
 | File | Purpose |
 | --- | --- |
-| `yahooCore.ts` | Runtime detection, `normalizeTicker()`, `analyzeByTickersGeneric()`, `yahooFetch()` base / 런타임 감지, 티커 정규화, 채점기 공용 유틸리티, 기본 fetch 함수 |
+| `yahooCore.ts` | Runtime detection, `normalizeTicker()`, `yahooFetch()`, `fetchQuoteSummary()` base / 런타임 감지, 티커 정규화, 기본 fetch 함수 (범용 채점 실행기 `analyzeByTickersGeneric`는 `src/utils/analyzers/analyzeRunner.ts`에 위치) |
 | `yahooSearch.ts` | Ticker search (`/v1/finance/search`) / 종목 검색 |
 | `yahooQuote.ts` | Single ticker current price / 단일 종목 현재가 |
 | `yahooFinance.ts` | Combined search and quote helpers / 검색·시세 통합 헬퍼 |
@@ -71,16 +71,20 @@ Applied in `yahooFundamentals.ts` and used by all 6 quantitative analyzers.
 
 ## Vite Proxy (Local Dev)
 
-Configured in `vite.config.ts`. Intercepts `/api/yahoo/*`, `/api/fred`, and `/api/health`, providing full local development parity with Vercel Edge functions. Handles cookie/crumb lifecycle, timeout guards (`AbortSignal.timeout(10s)`), and request routing.
+Configured via `vite/devApiProxy.ts` and registered in `vite.config.ts`. Converts Node HTTP requests/responses to Web Standard `Request`/`Response` and executes the exact `api/health.ts`, `api/fred.ts`, and `api/proxy.ts` handlers directly—guaranteeing 100% local/production parity without duplicate logic.
 
-`vite.config.ts`에 설정됩니다. `/api/yahoo/*`, `/api/fred`, `/api/health` 요청을 가로채 쿠키/크럼 라이프사이클을 관리하고 타임아웃 방어 및 에러 처리를 프로덕션 Vercel Edge와 동일하게 제공합니다.
+`vite/devApiProxy.ts`에서 구성되어 `vite.config.ts`에 등록됩니다. Node 요청/응답을 Web Standard `Request`/`Response`로 변환해 `api/health.ts`, `api/fred.ts`, `api/proxy.ts` 핸들러를 직접 실행하므로 중복 코드 없이 로컬과 프로덕션 동작이 100% 일치합니다.
 
-## Vercel Edge Proxies
+## Vercel Edge Proxies & Shared Helpers (`api/_lib/`)
+
+Shared Web-Standard helpers reside under `api/_lib/` (ignored as routes by Vercel's `_` prefix convention):
+- `api/_lib/http.ts`: Shared CORS headers, `OPTIONS` preflight, `405` rejection, JSON error helpers, and `TimeoutError` (`504`) classification.
+- `api/_lib/yahooCrumb.ts`: Warm in-memory cookie/crumb cache with dual cookie/crumb host fallback, singleflight promise coalescing (`_inflightCrumb`) to deduplicate concurrent refreshes, discarded body cancellation, and exponential backoff on `429`. / 이중 호스트 폴백, 동시 갱신 요청을 단일 Promise로 병합하는 singleflight(`_inflightCrumb`), 폐기 응답 본문 해제 및 `429` 지수 백오프가 적용된 인메모리 쿠키·크럼 캐시.
 
 ### 1. Yahoo Finance Proxy (`api/proxy.ts`)
 - **Runtime**: Vercel Edge Runtime (`export const config = { runtime: "edge" };`).
 - **Routing**: `vercel.json` rewrite maps `/api/yahoo/:path*` to `/api/proxy?__path=:path*`.
-- **Zero-Trust Validation**: Restricts methods to `GET`, `POST`, `OPTIONS` (returns `405 Method Not Allowed` with `Allow` header otherwise). Enforces path validation regex (`/^[a-zA-Z0-9/_.-]+$/`), blocks path traversal (`..`, `//`), and restricts prefixes to allowed namespaces (`^(v[0-9]+|ws)/finance/`).
+- **Zero-Trust Validation**: Restricts methods to `GET`, `POST`, `OPTIONS` (returns `405 Method Not Allowed` with `Allow` header otherwise). Enforces path validation regex (`/^[a-zA-Z0-9/_.,^=%-]+$/`) allowing FX (`=`) and index (`^`, `%5E`) tickers, applies a `decodeURIComponent` second-pass traversal/smuggling check (`..`, `//`, `\`, control chars, `?`, `#`), strips client-supplied `__path`/`crumb` params, and restricts prefixes to allowed namespaces (`^(v[0-9]+|ws)/finance/`). / 허용 메서드 제한(`GET`, `POST`, `OPTIONS`), FX(`=`)·지수(`^`, `%5E`)를 허용하는 경로 정규식 검증, `decodeURIComponent` 2차 디코딩 기반 인코딩 경로 탐색 차단 및 클라이언트 `crumb` 파라미터 제거.
 - **Resilience & Timeout Guard**: Upstream fetches use `AbortSignal.timeout(10_000)` to eliminate hanging edge executions (returns `504 Gateway Timeout` on timeout).
 - **Smart Edge Caching**:
   - `chart` (historical/range): `public, s-maxage=300, stale-while-revalidate=600` (5 minutes)

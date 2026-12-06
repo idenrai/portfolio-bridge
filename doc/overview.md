@@ -46,7 +46,8 @@ Local dev (Vite)                       Vercel deployment
 │ React 19 SPA                 │    │ React 19 SPA (Static CDN)        │
 │ TanStack Query + Zustand 5   │    │ TanStack Query + Zustand 5       │
 │ Vite dev API proxy plugin    │    │ Vercel Edge Runtime Functions    │
-│ (/api/yahoo, /fred, /health) │    │ (/api/proxy, /fred, /health)     │
+│ (`vite/devApiProxy.ts` →     │    │ (`api/proxy, fred, health` +     │
+│  executes `api/*.ts` directly)│   │  `api/_lib/{http,yahooCrumb}`)  │
 └──────────────┬───────────────┘    └────────────────┬─────────────────┘
                └───────────────────┬─────────────────┘
                                    ↓
@@ -88,9 +89,9 @@ All global state uses Zustand 5 with `persist` middleware (localStorage) and gra
 | `useGuruSessionStore` | `useGuruSessionStore.ts` | Guru AI chat sessions / 구루 AI 채팅 세션 |
 | `useGoogleDriveStore` | `useGoogleDriveStore.ts` | Google Drive auth state / Google Drive 인증 상태 |
 
-Storage keys are defined in `src/constants/storage.ts`.
+Storage keys are defined in `src/constants/storage.ts`. Global store subscriptions (`useLanguageStore` ↔ `useSettingsStore`) and currency formatter language lookup are wired idempotently via `initAppSideEffects()` in `src/app/initApp.ts` (called from `src/main.tsx`). Domain-shared portfolio components (e.g., `TargetAllocationModal`) reside in `src/components/portfolio/`, and ESLint (`eslint.config.js`) enforces one-way architectural layer boundaries (`no-restricted-imports`).
 
-스토리지 키는 `src/constants/storage.ts`에 정의되어 있습니다.
+스토리지 키는 `src/constants/storage.ts`에 정의되어 있습니다. 전역 스토어 구독 연동(`useLanguageStore` ↔ `useSettingsStore`)과 통화 포매터 언어 조회는 `src/app/initApp.ts`의 `initAppSideEffects()`에서 멱등하게 초기화됩니다(`src/main.tsx` 호출). 다중 도메인 공용 포트폴리오 컴포넌트(`TargetAllocationModal`)는 `src/components/portfolio/`에 분리되어 있으며, `eslint.config.js`의 `no-restricted-imports` 규칙으로 계층 경계가 기계적으로 강제됩니다.
 
 ## App Layout
 
