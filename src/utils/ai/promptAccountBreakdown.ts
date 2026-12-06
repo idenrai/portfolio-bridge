@@ -4,9 +4,14 @@ import type {
   BrokerAccount,
   HoldingDetail,
 } from "@/types";
-import type { AccountTypeCategory } from "@/constants/accountTypes";
+import { DEFAULT_RATES } from "@/types";
+import {
+  classifyAccountType,
+  type AccountTypeCategory,
+} from "@/constants/accountTypes";
 import { normalizeTicker } from "../yahoo/yahooCore";
 import { formatInBase, sign } from "./promptFormatters";
+import { sanitizePromptField } from "./promptSections";
 
 export interface AccountTypePromptInfo {
   labelEn: string;
@@ -14,215 +19,16 @@ export interface AccountTypePromptInfo {
   categoryTag: string;
 }
 
-/** 계좌 유형 문자열을 AI 프롬프트용 영문 라벨 및 세무 카테고리로 변환 */
+/** 계좌 유형 문자열을 AI 프롬프트용 영문 라벨 및 세무 카테고리로 변환 (SSoT 위임) */
 export function getAccountTypePromptInfo(
   accountType?: string,
 ): AccountTypePromptInfo {
-  if (!accountType) {
-    return { labelEn: "Unassigned", category: "other", categoryTag: "[Other]" };
-  }
-
-  const lower = accountType.toLowerCase();
-
-  // 1. Tax-Free / 비과세 (NISA, ISA, Roth IRA, HSA, PEA 등)
-  if (
-    lower.includes("성장") ||
-    lower.includes("growth") ||
-    accountType.includes("NISA (성장)")
-  ) {
-    return {
-      labelEn: "NISA Growth",
-      category: "tax_free",
-      categoryTag: "[Tax-Free]",
-    };
-  }
-  if (
-    lower.includes("적립") ||
-    lower.includes("tsumitate") ||
-    lower.includes("accumulation") ||
-    accountType.includes("NISA (적립)")
-  ) {
-    return {
-      labelEn: "NISA Accumulation",
-      category: "tax_free",
-      categoryTag: "[Tax-Free]",
-    };
-  }
-  if (lower.includes("nisa")) {
-    return {
-      labelEn: "NISA",
-      category: "tax_free",
-      categoryTag: "[Tax-Free]",
-    };
-  }
-  if (lower.includes("isa") || accountType.includes("ISA")) {
-    return { labelEn: "ISA", category: "tax_free", categoryTag: "[Tax-Free]" };
-  }
-  if (lower.includes("roth")) {
-    return {
-      labelEn: "Roth IRA",
-      category: "tax_free",
-      categoryTag: "[Tax-Free]",
-    };
-  }
-  if (lower.includes("hsa")) {
-    return { labelEn: "HSA", category: "tax_free", categoryTag: "[Tax-Free]" };
-  }
-  if (lower.includes("pea")) {
-    return {
-      labelEn: "PEA / Tax-Advantaged Share",
-      category: "tax_free",
-      categoryTag: "[Tax-Free]",
-    };
-  }
-  if (
-    accountType.includes("비과세") ||
-    lower.includes("tax-free") ||
-    lower.includes("tax-advantaged")
-  ) {
-    return {
-      labelEn: "Tax-Free Account",
-      category: "tax_free",
-      categoryTag: "[Tax-Free]",
-    };
-  }
-
-  // 2. Pension / 과세이연 연금 (연금저축, IRP, iDeCo, 401k, Traditional IRA, Riester, Rürup 등)
-  if (accountType.includes("연금저축") || lower.includes("pension savings")) {
-    return {
-      labelEn: "Pension Savings",
-      category: "pension",
-      categoryTag: "[Tax-Deferred Pension]",
-    };
-  }
-  if (lower.includes("irp") || accountType.includes("IRP")) {
-    return {
-      labelEn: "IRP Retirement",
-      category: "pension",
-      categoryTag: "[Tax-Deferred Pension]",
-    };
-  }
-  if (lower.includes("ideco") || accountType.includes("iDeCo")) {
-    return {
-      labelEn: "iDeCo Pension",
-      category: "pension",
-      categoryTag: "[Tax-Deferred Pension]",
-    };
-  }
-  if (lower.includes("401")) {
-    return {
-      labelEn: "401(k) Pension",
-      category: "pension",
-      categoryTag: "[Tax-Deferred Pension]",
-    };
-  }
-  if (lower.includes("traditional ira")) {
-    return {
-      labelEn: "Traditional IRA",
-      category: "pension",
-      categoryTag: "[Tax-Deferred Pension]",
-    };
-  }
-  if (
-    lower.includes("riester") ||
-    lower.includes("rürup") ||
-    lower.includes("rurup")
-  ) {
-    return {
-      labelEn: "Riester/Rürup Pension",
-      category: "pension",
-      categoryTag: "[Tax-Deferred Pension]",
-    };
-  }
-  if (
-    accountType.includes("연금") ||
-    lower.includes("pension") ||
-    lower.includes("retirement")
-  ) {
-    return {
-      labelEn: "Retirement Pension",
-      category: "pension",
-      categoryTag: "[Tax-Deferred Pension]",
-    };
-  }
-
-  // 3. Taxable / 일반 과세 (일반위탁, 특정, 일반, Standard Depot, Sparplan 등)
-  if (
-    accountType.includes("特定") ||
-    accountType.includes("특정") ||
-    lower.includes("tokutei")
-  ) {
-    return {
-      labelEn: "Specific/Withholding Tax",
-      category: "taxable",
-      categoryTag: "[Taxable]",
-    };
-  }
-  if (accountType.includes("일반위탁") || lower.includes("standard brokerage")) {
-    return {
-      labelEn: "Standard Brokerage",
-      category: "taxable",
-      categoryTag: "[Taxable]",
-    };
-  }
-  if (
-    accountType.includes("一般") ||
-    accountType.includes("일반") ||
-    lower.includes("general taxable")
-  ) {
-    return {
-      labelEn: "General Taxable",
-      category: "taxable",
-      categoryTag: "[Taxable]",
-    };
-  }
-  if (lower.includes("sparplan")) {
-    return {
-      labelEn: "Savings Plan (Sparplan)",
-      category: "taxable",
-      categoryTag: "[Taxable]",
-    };
-  }
-  if (lower.includes("depot") || lower.includes("taxable")) {
-    return {
-      labelEn: "Taxable Depot",
-      category: "taxable",
-      categoryTag: "[Taxable]",
-    };
-  }
-
-  // 4. Other
-  if (accountType.includes("CMA") || lower.includes("cma")) {
-    return {
-      labelEn: "CMA Cash Management",
-      category: "other",
-      categoryTag: "[Other]",
-    };
-  }
-  if (
-    accountType.includes("법인") ||
-    accountType.includes("法人") ||
-    lower.includes("corporate")
-  ) {
-    return {
-      labelEn: "Corporate Account",
-      category: "other",
-      categoryTag: "[Corporate]",
-    };
-  }
-  if (
-    lower.includes("crypto") ||
-    lower.includes("wallet") ||
-    accountType.includes("코인")
-  ) {
-    return {
-      labelEn: "Crypto Wallet",
-      category: "other",
-      categoryTag: "[Crypto]",
-    };
-  }
-
-  return { labelEn: accountType, category: "other", categoryTag: "[Other]" };
+  const { labelEn, category, categoryTag } = classifyAccountType(accountType);
+  return {
+    labelEn: sanitizePromptField(labelEn, 80),
+    category,
+    categoryTag,
+  };
 }
 
 export function getTaxWrapperGuidance(
@@ -305,7 +111,7 @@ export function buildAccountTaxAllocationSection(
     else otherKRW += valKRW;
 
     const countryPrefix = broker.country ? `[${broker.country}] ` : "";
-    const nameStr = broker.nickname || broker.broker;
+    const nameStr = sanitizePromptField(broker.nickname || broker.broker, 80);
     accountBreakdownLines.push(
       `  - ${countryPrefix}"${nameStr}" (${promptInfo.labelEn} ${promptInfo.categoryTag}): ${pct.toFixed(1)}% (${formatInBase(valKRW, baseCurrency, rates)})`,
     );
@@ -340,7 +146,7 @@ export function buildHoldingAccountBreakdown(
   assets: Asset[],
   brokerMap: Map<string, BrokerAccount>,
   baseCurrency = "KRW",
-  rates: Record<string, number> = { KRW: 1, USD: 1350, JPY: 9 },
+  rates: Record<string, number> = DEFAULT_RATES,
 ): string {
   if (assets.length === 0 || brokerMap.size === 0) return "";
 
@@ -362,7 +168,7 @@ export function buildHoldingAccountBreakdown(
     const b = brokerMap.get(a.brokerId);
     if (!b) return "";
 
-    const accountName = b.nickname || b.broker;
+    const accountName = sanitizePromptField(b.nickname || b.broker, 80);
     const promptInfo = getAccountTypePromptInfo(b.accountType);
     const costLocal = a.quantity * a.avgBuyPrice;
     const currentPrice = a.currentPrice ?? a.avgBuyPrice;
@@ -388,7 +194,9 @@ export function buildHoldingAccountBreakdown(
 
   for (const a of matchingAssets) {
     const b = a.brokerId ? brokerMap.get(a.brokerId) : undefined;
-    const accountName = b ? (b.nickname || b.broker) : "Unassigned Account";
+    const accountName = b
+      ? sanitizePromptField(b.nickname || b.broker, 80)
+      : "Unassigned Account";
     const promptInfo = b?.accountType
       ? getAccountTypePromptInfo(b.accountType)
       : {
@@ -422,9 +230,7 @@ export function buildHoldingAccountBreakdown(
     subLines.push(
       `         * Return: ${sign(retPct)}${retPct.toFixed(1)}% (P&L: ${sign(pnlLocal)}${a.currency} ${pnlLocal.toLocaleString()})`,
     );
-    subLines.push(
-      `         * Tax Status: ${taxGuidance}`,
-    );
+    subLines.push(`         * Tax Status: ${taxGuidance}`);
   }
 
   return subLines.join("\n");

@@ -4,6 +4,7 @@ import type {
   BrokerAccount,
   AssetCategory,
 } from "@/types";
+import { DEFAULT_RATES } from "@/types";
 import {
   CATEGORY_LABELS_EN,
   ASSET_TYPE_LABELS_EN,
@@ -16,6 +17,7 @@ import {
   buildAccountTaxAllocationSection,
   buildHoldingAccountBreakdown,
 } from "./promptAccountBreakdown";
+import { sanitizePromptField, wrapInvestorData } from "./promptSections";
 
 /** 카테고리별 배분 섹션 빌드 (목표 비중과 비교) */
 export function buildCategorySection(
@@ -67,7 +69,7 @@ export function buildHoldingRows(
   brokers: BrokerAccount[] = [],
   maxItems = 30,
   baseCurrency = "KRW",
-  rates: Record<string, number> = { KRW: 1, USD: 1350, JPY: 9 },
+  rates: Record<string, number> = DEFAULT_RATES,
 ): { rows: string; count: number } {
   const brokerMap = new Map<string, BrokerAccount>(
     brokers.map((b) => [b.id, b]),
@@ -109,7 +111,9 @@ export function buildHoldingRows(
           dyStr != null ? `DY: ${dyStr}` : null,
         ].filter(Boolean);
 
-        const prefix = `  ${i + 1}. ${h.name}${h.ticker ? ` [${h.ticker}]` : ""} | ${type} | ${market} | ${h.currency}`;
+        const safeName = sanitizePromptField(h.name, 120);
+        const safeTicker = h.ticker ? sanitizePromptField(h.ticker, 40) : "";
+        const prefix = `  ${i + 1}. ${safeName}${safeTicker ? ` [${safeTicker}]` : ""} | ${type} | ${market} | ${h.currency}`;
         return `${prefix} | ${metrics.join(" | ")}${accountStr}`;
       })
       .join("\n") || "  (no data)";
@@ -171,7 +175,7 @@ export function buildPortfolioDataBlock(
 
   const accountTaxBlock = accountTaxSection ? `\n\n${accountTaxSection}` : "";
 
-  return `--- PORTFOLIO OVERVIEW ---
+  return wrapInvestorData(`--- PORTFOLIO OVERVIEW ---
 Total value (${baseCurrency}): ${formatInBase(summary.totalValueKRW, baseCurrency, rates)}
 Total P&L (${baseCurrency}):   ${sign(pnlKRW)}${formatInBase(pnlKRW, baseCurrency, rates)} (${sign(returnPct)}${returnPct.toFixed(2)}%)
 Number of positions: ${summary.holdingCount}
@@ -190,5 +194,5 @@ ${fxSection}
 ${holdingRows}
 
 --- CASH POSITIONS ---
-${cashSection}`;
+${cashSection}`);
 }
