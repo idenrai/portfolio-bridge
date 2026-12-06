@@ -34,12 +34,14 @@ const FEATURES = [
 ] as const;
 
 const STACK = [
-  "React 19 + TypeScript",
+  "React 19 + TypeScript 5.9",
   "Vite 7",
   "Tailwind CSS v4",
+  "React Router v7",
   "Zustand 5",
   "TanStack Query v5",
   "Recharts 3",
+  "Local-First Storage",
   "Yahoo Finance API",
   "FRED Economic API",
   "Google Drive API",

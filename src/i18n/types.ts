@@ -47,7 +47,6 @@ export interface Translations {
   about_privacy_title: string;
   about_privacy_desc: string;
   about_tech_title: string;
-  about_links_live: string;
   about_links_github: string;
   about_disclaimer: string;
 
@@ -182,7 +181,19 @@ export interface Translations {
   guru_empty_title: string;
   guru_empty_desc: string;
   guru_philosophy_label: string;
-  guru_detail_explorer_label: string;
+  guru_status_active: string;
+  guru_status_retired: string;
+  guru_status_historical: string;
+  guru_spec_risk: string;
+  guru_spec_horizon: string;
+  guru_risk_conservative: string;
+  guru_risk_balanced: string;
+  guru_risk_aggressive: string;
+  guru_horizon_long_term: string;
+  guru_horizon_medium_term: string;
+  guru_horizon_tactical: string;
+  guru_sync_score_label: string;
+  guru_badge_quant_title: string;
   guru_ideal_alloc: string;
   guru_radar_title: string;
   guru_my_portfolio: string;
@@ -264,6 +275,9 @@ export interface Translations {
   guru_tag_hedge: string;
 
   guru_filter_all: string;
+  guru_filter_group_label: string;
+  guru_scroll_left: string;
+  guru_scroll_right: string;
   guru_search_placeholder: string;
   guru_search_clear: string;
   guru_search_empty: string;
@@ -783,15 +797,11 @@ export interface Translations {
   nav_fire: string;
   fire_title: string;
   fire_desc: string;
-  fire_tab_target: string;
-  fire_tab_expense: string;
   fire_use_portfolio_assets: string;
   fire_current_assets: string;
   fire_monthly_savings: string;
   fire_helper_expected_return: string;
   fire_expected_return: string;
-  fire_target_amount: string;
-  fire_monthly_expense: string;
   fire_helper_safe_withdrawal: string;
   fire_safe_withdrawal_rate: string;
   fire_calculate_btn: string;
@@ -805,18 +815,11 @@ export interface Translations {
   fire_kpi_compound_growth: string;
   fire_kpi_years_to_fire: string;
   fire_kpi_already_achieved: string;
-  fire_preset_conservative: string;
-  fire_preset_moderate: string;
-  fire_preset_aggressive: string;
-  fire_kpi_compound_leverage: string;
   fire_kpi_compound_ratio: (ratio: string) => string;
   fire_kpi_years_suffix: (years: number) => string;
   fire_age_reached_badge: (age: number) => string;
   fire_already_reached_desc: string;
   fire_age_unit: string;
-  fire_swr_preset_conservative: string;
-  fire_swr_preset_trinity: string;
-  fire_swr_preset_aggressive: string;
   settings_data_drive_subtitle: string;
   fire_chart_title: string;
   fire_chart_asset: string;
@@ -835,6 +838,28 @@ export interface Translations {
   fire_timeline_current_age: (age: number) => string;
   fire_timeline_target_age: (age: number) => string;
   fire_timeline_longevity_age: string;
+  fire_form_title: string;
+  fire_context_portfolio_linked: string;
+  fire_context_manual: string;
+  fire_context_age_unset: string;
+  fire_goal_label: string;
+  fire_mode_expense_short: string;
+  fire_mode_target_short: string;
+  fire_implied_target: (amount: string, swr: number) => string;
+  fire_scenario_label: string;
+  fire_scenario_conservative: string;
+  fire_scenario_standard: string;
+  fire_scenario_aggressive: string;
+  fire_scenario_custom: string;
+  fire_scenario_meta: (ret: number, swr: number) => string;
+  fire_advanced_toggle: string;
+  fire_profile_budget_apply: (amount: string) => string;
+  fire_chart_contributions: string;
+  fire_whatif_label: string;
+  fire_whatif_savings: (years: number) => string;
+  fire_whatif_return: (years: number) => string;
+  fire_timeline_accum_title: (years: number) => string;
+  fire_timeline_withdraw_title: (years: number) => string;
 
   // ─── Label maps (charts, dropdowns) ───────────────────────────────────────
   category_labels: Record<string, string>;
