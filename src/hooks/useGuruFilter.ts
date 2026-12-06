@@ -1,5 +1,11 @@
 import { useState, useMemo, useCallback } from "react";
-import { GURU_PROFILES, GURU_METADATA, type GuruCategoryTag } from "@/utils";
+import {
+  GURU_PROFILES,
+  GURU_METADATA,
+  GURU_STATUS_KEYS,
+  GURU_TAG_KEYS,
+  type GuruCategoryTag,
+} from "@/utils";
 import type { GuruProfile } from "@/types";
 import {
   type CustomGuruConfig,
@@ -46,10 +52,13 @@ export function useGuruFilter(
         const localizedName = guruName(guru).toLowerCase();
         const rawName = guru.name.toLowerCase();
         const firm = guru.firm.toLowerCase();
-        const tagLabel = (t[meta.tagKey as keyof typeof t] as string | undefined)?.toLowerCase() ?? "";
+        const tagLabel = (t[GURU_TAG_KEYS[meta.category]] as string).toLowerCase();
         const secTagLabel = meta.secondaryCategory
-          ? ((t[`guru_tag_${meta.secondaryCategory}` as keyof typeof t] as string | undefined)?.toLowerCase() ?? "")
+          ? (t[GURU_TAG_KEYS[meta.secondaryCategory]] as string).toLowerCase()
           : "";
+        const statusLabel = (t[GURU_STATUS_KEYS[meta.status]] as string).toLowerCase();
+        const statusCode = meta.status === "historical" ? "hist" : meta.status === "retired" ? "ret" : "active";
+        const quantLabel = meta.hasAnalyzer ? t.guru_badge_quant_title.toLowerCase() : "";
         const style = guru.style.toLowerCase();
 
         const matches =
@@ -58,6 +67,10 @@ export function useGuruFilter(
           firm.includes(q) ||
           tagLabel.includes(q) ||
           secTagLabel.includes(q) ||
+          statusLabel.includes(q) ||
+          statusCode.includes(q) ||
+          meta.status.toLowerCase().includes(q) ||
+          (meta.hasAnalyzer && (q.includes("quant") || quantLabel.includes(q))) ||
           style.includes(q) ||
           meta.category.toLowerCase().includes(q) ||
           (meta.secondaryCategory?.toLowerCase().includes(q) ?? false);

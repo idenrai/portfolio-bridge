@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { matchGurus } from "@/utils/guruMatcher";
 import { GURU_METADATA } from "@/utils/guruMetadata";
-import { GURU_PROFILES } from "@/utils/gurus";
+import { GURU_PROFILES, getGuruDetails } from "@/utils/gurus";
+import { en } from "@/i18n";
 
 describe("guruMatcher", () => {
   it("covers all 24 historical gurus in GURU_METADATA", () => {
@@ -9,11 +10,47 @@ describe("guruMatcher", () => {
     for (const guru of GURU_PROFILES) {
       const meta = GURU_METADATA[guru.id];
       expect(meta).toBeDefined();
+      expect(["active", "retired", "historical"]).toContain(meta.status);
       expect(meta.category).toBeDefined();
       expect(meta.risk).toBeDefined();
       expect(meta.horizon).toBeDefined();
       expect(meta.tone).toBeDefined();
+      const details = getGuruDetails(guru.id);
+      expect(details).not.toBeNull();
+      expect(en[details!.philosophyKey as keyof typeof en]).toBeDefined();
     }
+  });
+
+  it("marks deceased gurus as historical with hist. firm attribution and Burry as closed/retired", () => {
+    const historicalIds = [
+      "buffett",
+      "munger",
+      "graham",
+      "templeton",
+      "oneil",
+      "bogle",
+      "swensen",
+    ] as const;
+
+    for (const id of historicalIds) {
+      expect(GURU_METADATA[id].status).toBe("historical");
+      const profile = GURU_PROFILES.find((g) => g.id === id);
+      expect(profile?.firm.toLowerCase()).toContain("hist.");
+    }
+
+    expect(GURU_METADATA.burry.status).toBe("retired");
+    const burry = GURU_PROFILES.find((g) => g.id === "burry");
+    expect(burry?.firm.toLowerCase()).toContain("closed");
+
+    const customDetails = getGuruDetails("custom", {
+      isConfigured: true,
+      name: "My AI",
+      avatarIcon: "terminal",
+      riskTolerance: "balanced",
+      strategy: "deep_value",
+      tone: "direct_unfiltered",
+    });
+    expect(customDetails?.metadata).toBe(GURU_METADATA.custom);
   });
 
   it("recommends Warren Buffett or Benjamin Graham for conservative value investors seeking warm mentorship", () => {

@@ -13,6 +13,14 @@ export interface FireDataPoint {
   age: number | null;
   asset: number;
   target: number;
+  contributions?: number;
+}
+
+export interface FireSensitivity {
+  /** 월 저축액 +20% 시 단축되는 연수 */
+  savingsBoostYearsSaved: number;
+  /** 연 기대수익률 +1%p 시 단축되는 연수 */
+  returnBoostYearsSaved: number;
 }
 
 export interface FireResult {
@@ -33,7 +41,14 @@ export function calculateFire(params: FireCalculationParams, maxYears: number = 
   const { currentAssets, monthlySavings, expectedReturnRate, targetAmount, currentAge } = params;
   const targetLongevity = params.targetLongevity ?? 100;
 
-  if (monthlySavings > targetAmount) {
+  if (
+    !Number.isFinite(targetAmount) ||
+    targetAmount <= 0 ||
+    !Number.isFinite(currentAssets) ||
+    !Number.isFinite(monthlySavings) ||
+    monthlySavings < 0 ||
+    !Number.isFinite(expectedReturnRate)
+  ) {
     return {
       data: [],
       successYear: null,
@@ -43,16 +58,35 @@ export function calculateFire(params: FireCalculationParams, maxYears: number = 
       targetLongevity,
     };
   }
-  
+
   if (currentAssets >= targetAmount) {
     const retirementYears = currentAge !== null ? Math.max(0, targetLongevity - currentAge) : null;
     return {
-      data: [{ year: 0, age: currentAge, asset: currentAssets, target: targetAmount }],
+      data: [
+        {
+          year: 0,
+          age: currentAge,
+          asset: currentAssets,
+          target: targetAmount,
+          contributions: currentAssets,
+        },
+      ],
       successYear: 0,
       successAge: currentAge,
       alreadyReached: true,
       retirementYears,
       isExtendedRetirement: retirementYears !== null && retirementYears > 30,
+      targetLongevity,
+    };
+  }
+
+  if (monthlySavings > targetAmount) {
+    return {
+      data: [],
+      successYear: null,
+      successAge: null,
+      alreadyReached: false,
+      isInvalidInput: true,
       targetLongevity,
     };
   }
@@ -70,6 +104,7 @@ export function calculateFire(params: FireCalculationParams, maxYears: number = 
     age: currentAge,
     asset: current,
     target: targetAmount,
+    contributions: currentAssets,
   });
 
   while (year < maxYears) {
@@ -84,6 +119,7 @@ export function calculateFire(params: FireCalculationParams, maxYears: number = 
       age: currentAgeForYear,
       asset: current,
       target: targetAmount,
+      contributions: currentAssets + annualSavings * year,
     });
 
     if (current >= targetAmount && successYear === null) {
@@ -103,6 +139,7 @@ export function calculateFire(params: FireCalculationParams, maxYears: number = 
         age: currentAge !== null ? currentAge + year : null,
         asset: current,
         target: targetAmount,
+        contributions: currentAssets + annualSavings * year,
       });
     }
   }
@@ -131,4 +168,39 @@ export function getTargetAmountFromExpense(monthlyExpense: number, safeWithdrawa
   if (safeWithdrawalRate <= 0) return 0;
   const annualExpense = monthlyExpense * 12;
   return annualExpense / (safeWithdrawalRate / 100);
+}
+
+/**
+ * 저축액(+20%) 및 수익률(+1%p) 조정 시 단축되는 FIRE 달성 연수를 계산
+ */
+export function calculateFireSensitivity(
+  params: FireCalculationParams,
+  baseYears: number | null,
+  maxYears: number = 60,
+): FireSensitivity {
+  if (baseYears === null || baseYears <= 0) {
+    return { savingsBoostYearsSaved: 0, returnBoostYearsSaved: 0 };
+  }
+
+  let savingsBoostYearsSaved = 0;
+  if (params.monthlySavings > 0) {
+    const alt = calculateFire(
+      { ...params, monthlySavings: params.monthlySavings * 1.2 },
+      maxYears,
+    );
+    if (!alt.isInvalidInput && alt.successYear !== null) {
+      savingsBoostYearsSaved = Math.max(0, baseYears - alt.successYear);
+    }
+  }
+
+  let returnBoostYearsSaved = 0;
+  const altReturn = calculateFire(
+    { ...params, expectedReturnRate: params.expectedReturnRate + 1 },
+    maxYears,
+  );
+  if (!altReturn.isInvalidInput && altReturn.successYear !== null) {
+    returnBoostYearsSaved = Math.max(0, baseYears - altReturn.successYear);
+  }
+
+  return { savingsBoostYearsSaved, returnBoostYearsSaved };
 }

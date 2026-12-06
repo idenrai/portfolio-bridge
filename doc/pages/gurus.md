@@ -46,11 +46,13 @@ Each guru has:
 
 - `idealAllocation`: array of `{ category, targetPercent }` defining the guru's target portfolio mix.
 - `style`: English communication style instructions (AI-facing only, not displayed to user).
+- `GURU_METADATA` (`src/utils/guruMetadata.ts`): tracks `status` (`"active"` | `"retired"` | `"historical"` — updated as of Dec 2026 with `buffett`, `bogle`, and `swensen` marked `"historical"`/`hist.` and `burry` marked `"retired"`/`closed`), `hasAnalyzer` (7 quantitative-screener gurus), risk, horizon, and category tags.
 
 각 구루는 다음을 가집니다:
 
 - `idealAllocation`: 구루의 이상적 포트폴리오 배분을 정의하는 `{ category, targetPercent }` 배열.
 - `style`: 영문 커뮤니케이션 스타일 지침 (AI 전용, 사용자에게 표시되지 않음).
+- `GURU_METADATA` (`src/utils/guruMetadata.ts`): 상태(`"active"` | `"retired"` | `"historical"` — 2026년 12월 기준 `buffett`·`bogle`·`swensen` `hist.` 전환 및 `burry` 폐업/`RET` 반영), 정량 분석기 보유 여부(`hasAnalyzer`), 위험 성향, 투자 호흡, 카테고리 태그를 관리합니다.
 
 ## Guru Display
 
@@ -60,10 +62,12 @@ For each selected guru:
 
 | Element | Source |
 | --- | --- |
+| Status, Since & Category Badges / 상태·연도·카테고리 배지 | `GURU_METADATA[id].status` (`[ HIST ]`, `[ RET ]`, `● ACTIVE`), `GURU_SINCE_YEARS`, primary/secondary tags |
+| Risk & Horizon Spec Grid / 위험 성향·투자 호흡 스펙 | `GURU_METADATA[id].risk` & `horizon` (`t.guru_spec_risk`, `t.guru_spec_horizon`) |
 | Philosophy (Principles) / 철학 원칙 | `t.guru_philosophy_<id>` (localized) |
 | Quotes / 명언 | `t.guru_quotes_<id>` (localized) |
 | Ideal allocation pie chart / 이상적 배분 파이 차트 | `guru.idealAllocation` |
-| Radar comparison / 레이더 비교 | User's allocation vs guru's ideal |
+| Radar comparison & Portfolio Sync Score / 레이더 비교·일치도 | User's allocation vs guru's ideal + `syncScore` (`[ PORTFOLIO SYNC XX% ]`) |
 | Rebalancing suggestions / 리밸런싱 제안 | Computed from `idealAllocation` vs current |
 
 ## AI Prompt Generation
@@ -304,9 +308,9 @@ Features:
 
 ### Initial State (Hero Grid)
 
-When no guru is selected, the page displays a responsive grid (Hero Grid) of all available gurus to encourage user selection. The cards are designed with a premium "AMEX credit card" aesthetic, featuring a strict 1.586:1 aspect ratio, subtle gradients, and structured layout (centered large avatar, name and firm bottom-left, member since bottom-right) to simulate physical premium cards.
+When no guru is selected, the page displays a responsive grid (Hero Grid) of all available gurus to encourage user selection. Cards keep a sharp `rounded-none` `aspect-card` (1.586:1) ratio with centered avatars, name/firm bottom-left, `Since` year bottom-right, and top-right micro badges (`QUANT` for analyzer-backed gurus, `HIST`/`RET` for historical/retired status, and category tag).
 
-구루가 선택되지 않은 초기 상태에서는 사용자 선택을 유도하기 위해 반응형 그리드(Hero Grid) 형태로 모든 구루의 목록을 표시합니다. 각 카드는 프리미엄 "AMEX 신용카드" 미학으로 디자인되어 엄격한 1.586:1 비율, 은은한 그라데이션, 구조화된 레이아웃(정중앙 대형 아바타, 좌측 하단 이름 및 소속, 우측 하단 Since 연도)을 통해 실제 프리미엄 카드의 느낌을 구현합니다.
+구루가 선택되지 않은 초기 상태에서는 반응형 그리드(Hero Grid) 형태로 모든 구루 목록을 표시합니다. 각 카드는 블룸버그 단말기 규격의 직각(`rounded-none`) 1.586:1 비율을 유지하며 정중앙 아바타, 좌측 하단 이름/소속, 우측 하단 `Since` 연도와 함께 우측 상단에 `QUANT`(정량 분석기 지원)·`HIST`/`RET`(상태)·카테고리 마이크로 배지를 표시합니다.
 
 ### Firm Name Formatting
 
@@ -316,27 +320,25 @@ Guru firm names often include parentheses (e.g., `Berkshire Hathaway (Chairman)`
 
 ### Detail View
 
-Once a guru is selected, the list transforms into a horizontal scrollable selector at the top (featuring explicit left/right scroll arrows and a custom scrollbar for better UX), revealing the detail view below.
-The guru detail view uses a 12-column grid layout with a sticky left panel and a scrollable right panel. The AI prompt banner is placed at the top of the right panel.
+Once a guru is selected, the selector converts into a compact single-row horizontal strip (`GuruSelector`) at the top (saving vertical above-the-fold space without redundant section captions), revealing the 12-column detail view below with a sticky left profile panel (`max-w-56` avatar, status/tag badges, 2-column risk/horizon spec grid, philosophy, quotes) and a scrollable right panel (AI prompt banner, Bloomberg-tokenized pie/radar charts with Portfolio Sync score, rebalancing table, and specialist analyzers).
 
-구루가 선택되면 전체 목록은 화면 상단의 가로 스크롤 선택기(더 나은 UX를 위한 명시적인 좌우 스크롤 화살표 및 커스텀 스크롤바 포함)로 축소되며, 그 아래에 상세 뷰가 나타납니다.
-구루 상세 뷰는 12열 그리드 레이아웃을 사용하며, 좌측 패널은 고정(sticky), 우측 패널은 스크롤됩니다. AI 프롬프트 배너는 가장 중요한 기능이므로 우측 패널 최상단에 배치됩니다.
+구루가 선택되면 목록은 상단의 1행 컴팩트 가로 스트립 선택기(`GuruSelector`)로 전환되어(불필요한 서브 라벨 제거 및 첫 화면 밀도 향상) 그 아래에 12열 상세 뷰가 나타납니다. 좌측 고정 패널(`max-w-56` 아바타, 상태/카테고리 배지, 위험·호흡 2칸 스펙 바, 투자 철학, 명언)과 우측 스크롤 패널(AI 프롬프트 배너, 블룸버그 토큰 차트 및 포트폴리오 일치도, 리밸런싱 표, 정량 분석기)이 나란히 배치됩니다.
 
 ```
 12-col grid
-├── Left (col-span-4, sticky): Profile avatar + philosophy
-└── Right (col-span-8): GuruAIPromptBanner (Top) + Charts + rebalancing + screeners
+├── Left (col-span-4, sticky): Avatar (max-w-56) + Status/Spec Grid + Philosophy + Quotes
+└── Right (col-span-8): GuruAIPromptBanner (Top) + Charts (with Sync Score) + Rebalancing + Analyzers
 ```
 
 ### Avatar Sizing
 
 | Context | Size | Rationale |
 |---------|------|-----------|
-| Hero Grid (Gurus) | `aspect-[1.586/1]`, avatar `w-[28%]` | AMEX Black Card's Centurion emblem aesthetic; uses absolute positioning and percentage width to scale perfectly across all viewport sizes |
-| GuruSelector grid (Mini Cards) | `w-48 sm:w-56` (aspect 1.586:1), avatar `w-[20%]` | Maintains credit card proportions while fitting horizontal carousel; touch-friendly avatars |
-| Profile panel | `w-full max-w-[320px] aspect-square` (up to 320px) | Editorial, magazine-cover style prominent display; aligned top-center or top-left |
+| Hero Grid (Gurus) | `aspect-[1.586/1]`, avatar `w-[28%]` | Sharp terminal card proportions with centered avatar across all viewports |
+| GuruSelector strip | `w-56 sm:w-60` compact row, avatar `size-9` (36px) | Single-row horizontal ticker switcher keeping profile + AI banner + charts above the fold |
+| Profile panel | `w-full max-w-56 aspect-square` (224px) | Compact editorial portrait keeping badges, spec grid, and philosophy visible at first glance |
 
-구루 선택 캐러셀의 미니 카드는 가로 스크롤에 맞추면서도 신용카드 비율을 유지하며, 프로필 패널의 아바타는 최대 320px 뷰로 에디토리얼 디자인 요소를 강조해 초상화 디테일이 크게 보이도록 구성합니다.
+상단 구루 선택기는 1행 컴팩트 스트립(`size-9` 아바타)으로 구성해 세로 공간을 절약하고, 프로필 패널 아바타는 `max-w-56`으로 정돈해 첫 화면에서 상태 배지·스펙·투자 철학이 함께 노출되도록 설계했습니다.
 
 ## Design & Accessibility
 

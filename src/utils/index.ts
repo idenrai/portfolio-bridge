@@ -7,8 +7,17 @@ export {
   calculateSummary,
   calculateRebalancing,
 } from "./calc/calculations";
-export { calculateFire, getTargetAmountFromExpense } from "./calc/fire";
-export type { FireCalculationParams, FireDataPoint, FireResult } from "./calc/fire";
+export {
+  calculateFire,
+  getTargetAmountFromExpense,
+  calculateFireSensitivity,
+} from "./calc/fire";
+export type {
+  FireCalculationParams,
+  FireDataPoint,
+  FireResult,
+  FireSensitivity,
+} from "./calc/fire";
 export { exportToCsv, parseCsv, downloadCsv } from "./csv";
 export {
   GURU_PROFILES,
@@ -17,7 +26,16 @@ export {
   getGuruDetails,
   type GuruFullDetails,
 } from "./gurus";
-export { GURU_METADATA, type GuruCategoryTag, type GuruMetadata } from "./guruMetadata";
+export {
+  GURU_METADATA,
+  GURU_STATUS_KEYS,
+  GURU_RISK_KEYS,
+  GURU_HORIZON_KEYS,
+  GURU_TAG_KEYS,
+  type GuruCategoryTag,
+  type GuruMetadata,
+  type GuruStatus,
+} from "./guruMetadata";
 export { matchGurus, type GuruMatchAnswer, type GuruMatchResult } from "./guruMatcher";
 export { SAMPLE_ASSETS } from "./sampleData";
 export {

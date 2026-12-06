@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from "vitest";
-import { calculateFire, getTargetAmountFromExpense } from "@/utils/calc/fire";
+import { calculateFire, calculateFireSensitivity, getTargetAmountFromExpense } from "@/utils/calc/fire";
 
 describe("calculateFire with Longevity Horizon", () => {
   it("computes fire projection accurately with currentAge provided", () => {
@@ -85,5 +85,73 @@ describe("calculateFire with Longevity Horizon", () => {
     expect(res.targetLongevity).toBe(85);
     expect(res.successAge).not.toBeNull();
     expect(res.retirementYears).toBe(85 - (res.successAge ?? 0));
+  });
+
+  it("records cumulative principal contributions across years", () => {
+    const res = calculateFire({
+      currentAssets: 100_000_000,
+      monthlySavings: 1_000_000,
+      expectedReturnRate: 7,
+      targetAmount: 300_000_000,
+      currentAge: 35,
+    });
+
+    expect(res.data[0].contributions).toBe(100_000_000);
+    expect(res.data[1].contributions).toBe(112_000_000);
+    expect(res.data[res.data.length - 1].contributions).toBeLessThan(
+      res.data[res.data.length - 1].asset,
+    );
+  });
+
+  it("computes What-If years saved via calculateFireSensitivity", () => {
+    const params = {
+      currentAssets: 50_000_000,
+      monthlySavings: 2_000_000,
+      expectedReturnRate: 7,
+      targetAmount: 1_000_000_000,
+      currentAge: 30,
+    };
+    const base = calculateFire(params);
+    const sensitivity = calculateFireSensitivity(params, base.successYear);
+
+    expect(sensitivity.savingsBoostYearsSaved).toBeGreaterThanOrEqual(1);
+    expect(sensitivity.returnBoostYearsSaved).toBeGreaterThanOrEqual(1);
+
+    const zeroSensitivity = calculateFireSensitivity(params, 0);
+    expect(zeroSensitivity).toEqual({
+      savingsBoostYearsSaved: 0,
+      returnBoostYearsSaved: 0,
+    });
+  });
+
+  it("rejects non-positive targets, negative savings, and non-finite inputs while prioritizing alreadyReached", () => {
+    const invalidTarget = calculateFire({
+      currentAssets: 100,
+      monthlySavings: 10,
+      expectedReturnRate: 7,
+      targetAmount: 0,
+      currentAge: 30,
+    });
+    expect(invalidTarget.isInvalidInput).toBe(true);
+    expect(invalidTarget.alreadyReached).toBe(false);
+
+    const invalidNan = calculateFire({
+      currentAssets: Number.NaN,
+      monthlySavings: -5,
+      expectedReturnRate: 7,
+      targetAmount: 1000,
+      currentAge: 30,
+    });
+    expect(invalidNan.isInvalidInput).toBe(true);
+
+    const alreadyWithHighSavings = calculateFire({
+      currentAssets: 1_200,
+      monthlySavings: 1_500,
+      expectedReturnRate: 7,
+      targetAmount: 1_000,
+      currentAge: 40,
+    });
+    expect(alreadyWithHighSavings.alreadyReached).toBe(true);
+    expect(alreadyWithHighSavings.isInvalidInput).toBeUndefined();
   });
 });

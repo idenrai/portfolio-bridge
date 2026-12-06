@@ -2,7 +2,12 @@ import { Terminal } from "lucide-react";
 import type { GuruProfile } from "@/types";
 import type { CustomGuruConfig } from "@/stores";
 import { CUSTOM_GURU_STRATEGY_KEYS } from "@/stores";
-import { GURU_SINCE_YEARS, GURU_METADATA } from "@/utils";
+import {
+  GURU_SINCE_YEARS,
+  GURU_METADATA,
+  GURU_STATUS_KEYS,
+  GURU_TAG_KEYS,
+} from "@/utils";
 import { GuruFirm } from "../GuruFirm";
 import { CustomGuruAvatarIcon } from "../CustomGuruAvatarIcon";
 import type { Translations } from "@/i18n";
@@ -38,7 +43,7 @@ export function GuruGridSection({
         <button
           type="button"
           onClick={onResetFilters}
-          className="mt-3 cursor-pointer rounded-none border border-zinc-700 bg-zinc-900 px-3 py-1.5 font-mono text-xs text-zinc-300 transition-colors hover:border-zinc-500 hover:text-white"
+          className="mt-3 cursor-pointer rounded-none border border-zinc-700 bg-zinc-900 px-3 py-1.5 font-mono text-xs text-zinc-300 transition-colors hover:border-zinc-500 hover:text-white focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
         >
           {t.filter_clear_all}
         </button>
@@ -59,7 +64,7 @@ export function GuruGridSection({
 
           <div className="absolute top-3 left-0 z-10 w-full text-center sm:top-5">
             <span className="inline-flex items-center gap-1 font-mono text-3xs leading-none font-medium tracking-widest text-amber-400 uppercase transition-colors duration-200 group-hover:text-amber-300">
-              <Terminal className="size-2.5" />
+              <Terminal aria-hidden="true" className="size-2.5" />
               <span>{t.custom_guru_selector_badge}</span>
             </span>
           </div>
@@ -93,60 +98,90 @@ export function GuruGridSection({
         </button>
       )}
 
-      {filteredGurus.map((guru) => (
-        <button
-          key={guru.id}
-          onClick={() => onSelectGuru(guru)}
-          aria-label={`${guruName(guru)}, ${guru.firm}`}
-          className="group relative block aspect-card w-full cursor-pointer overflow-hidden rounded-none border border-zinc-800 bg-zinc-950 text-left transition-colors duration-200 hover:border-amber-400/80 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
-        >
-          <div className="pointer-events-none absolute inset-2 rounded-none border border-dashed border-zinc-800/40 transition-colors duration-200 group-hover:border-amber-500/30 sm:inset-2.5" />
+      {filteredGurus.map((guru) => {
+        const meta = GURU_METADATA[guru.id];
+        const statusTag =
+          meta?.status === "historical"
+            ? "HIST"
+            : meta?.status === "retired"
+              ? "RET"
+              : null;
+        return (
+          <button
+            key={guru.id}
+            type="button"
+            onClick={() => onSelectGuru(guru)}
+            aria-label={`${guruName(guru)}, ${guru.firm}`}
+            className="group relative block aspect-card w-full cursor-pointer overflow-hidden rounded-none border border-zinc-800 bg-zinc-950 text-left transition-colors duration-200 hover:border-amber-400/80 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
+          >
+            <div className="pointer-events-none absolute inset-2 rounded-none border border-dashed border-zinc-800/40 transition-colors duration-200 group-hover:border-amber-500/30 sm:inset-2.5" />
 
-          <div className="absolute inset-x-3 top-3 z-10 flex items-center justify-between sm:inset-x-4 sm:top-4">
-            <span className="font-mono text-4xs font-medium tracking-widest text-zinc-500 uppercase transition-colors duration-200 group-hover:text-zinc-400">
-              Portfolio Bridge
-            </span>
-            <span className="rounded-none border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 font-mono text-4xs text-zinc-400 group-hover:text-zinc-300">
-              {t[GURU_METADATA[guru.id]?.tagKey as keyof typeof t] as string}
-            </span>
-          </div>
-
-          <div className="absolute inset-0 z-10 flex items-center justify-center">
-            <div className="aspect-square w-[28%] rounded-none border border-zinc-800 bg-zinc-900 p-0.5 transition-colors duration-200 group-hover:border-zinc-700">
-              <div className="size-full overflow-hidden rounded-none border border-zinc-900">
-                <img
-                  src={guru.avatar || "/fallback-avatar.svg"}
-                  alt={guruName(guru)}
-                  width={100}
-                  height={100}
-                  className="size-full object-cover contrast-125 grayscale transition-[filter] duration-200 group-hover:contrast-100 group-hover:grayscale-0"
-                />
+            <div className="absolute inset-x-3 top-3 z-10 flex items-center justify-between gap-1 sm:inset-x-4 sm:top-4">
+              <span className="hidden min-w-0 truncate font-mono text-4xs font-medium tracking-widest text-zinc-500 uppercase transition-colors duration-200 group-hover:text-zinc-400 sm:inline">
+                Portfolio Bridge
+              </span>
+              <div className="ml-auto flex shrink-0 items-center gap-1">
+                {meta?.hasAnalyzer && (
+                  <span
+                    title={t.guru_badge_quant_title}
+                    className="rounded-none border border-cyan-500/30 bg-cyan-500/10 px-1 py-0.5 font-mono text-4xs font-semibold text-cyan-400"
+                  >
+                    QUANT
+                  </span>
+                )}
+                {statusTag && meta && (
+                  <span
+                    title={t[GURU_STATUS_KEYS[meta.status]] as string}
+                    className="rounded-none border border-zinc-700 bg-zinc-900 px-1 py-0.5 font-mono text-4xs font-semibold text-zinc-400"
+                  >
+                    {statusTag}
+                  </span>
+                )}
+                {meta && (
+                  <span className="rounded-none border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 font-mono text-4xs text-zinc-400 group-hover:text-zinc-300">
+                    {t[GURU_TAG_KEYS[meta.category]] as string}
+                  </span>
+                )}
               </div>
             </div>
-          </div>
 
-          <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between p-3 sm:p-4">
-            <div className="min-w-0 flex-1 pr-2">
-              <p className="truncate font-mono text-xs font-bold tracking-wider text-white uppercase sm:text-xs-plus">
-                {guruName(guru)}
-              </p>
-              <GuruFirm
-                firm={guru.firm}
-                className="font-mono text-3xs tracking-wider text-zinc-500 transition-colors duration-200 group-hover:text-zinc-400 sm:text-2xs"
-              />
+            <div className="absolute inset-0 z-10 flex items-center justify-center">
+              <div className="aspect-square w-[28%] rounded-none border border-zinc-800 bg-zinc-900 p-0.5 transition-colors duration-200 group-hover:border-zinc-700">
+                <div className="size-full overflow-hidden rounded-none border border-zinc-900">
+                  <img
+                    src={guru.avatar || "/fallback-avatar.svg"}
+                    alt={guruName(guru)}
+                    width={100}
+                    height={100}
+                    className="size-full object-cover contrast-125 grayscale transition-[filter] duration-200 group-hover:contrast-100 group-hover:grayscale-0"
+                  />
+                </div>
+              </div>
             </div>
 
-            <div className="flex shrink-0 flex-col items-end font-mono text-3xs leading-tight text-zinc-500 transition-colors duration-200 group-hover:text-amber-400">
-              <span className="text-4xs tracking-wider uppercase opacity-60">
-                Since
-              </span>
-              <span className="font-bold">
-                ’{GURU_SINCE_YEARS[guru.id] || "26"}
-              </span>
+            <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between p-3 sm:p-4">
+              <div className="min-w-0 flex-1 pr-2">
+                <p className="truncate font-mono text-xs font-bold tracking-wider text-white uppercase sm:text-xs-plus">
+                  {guruName(guru)}
+                </p>
+                <GuruFirm
+                  firm={guru.firm}
+                  className="font-mono text-3xs tracking-wider text-zinc-500 transition-colors duration-200 group-hover:text-zinc-400 sm:text-2xs"
+                />
+              </div>
+
+              <div className="flex shrink-0 flex-col items-end font-mono text-3xs leading-tight text-zinc-500 transition-colors duration-200 group-hover:text-amber-400">
+                <span className="text-4xs tracking-wider uppercase opacity-60">
+                  Since
+                </span>
+                <span className="font-bold tabular-nums">
+                  ’{GURU_SINCE_YEARS[guru.id] || "26"}
+                </span>
+              </div>
             </div>
-          </div>
-        </button>
-      ))}
+          </button>
+        );
+      })}
     </div>
   );
 }

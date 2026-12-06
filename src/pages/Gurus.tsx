@@ -211,7 +211,6 @@ export function GurusPage() {
           radarData={radarData}
           onSelectGuru={handleSelectGuru}
           onOpenCustomModal={() => setIsCustomModalOpen(true)}
-          onOpenGuideModal={() => setIsGuideModalOpen(true)}
           guruName={guruName}
           t={t}
         />

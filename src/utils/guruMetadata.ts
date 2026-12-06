@@ -1,4 +1,5 @@
 import type { GuruId } from "@/types";
+import type { Translations } from "@/i18n";
 
 export type GuruCategoryTag =
   | "value"     // 가치투자
@@ -8,8 +9,39 @@ export type GuruCategoryTag =
   | "macro"     // 글로벌 매크로·추세
   | "hedge";    // 역발상·헤지
 
+export type GuruStatus = "active" | "retired" | "historical";
+
+export const GURU_STATUS_KEYS: Record<GuruStatus, keyof Translations> = {
+  active: "guru_status_active",
+  retired: "guru_status_retired",
+  historical: "guru_status_historical",
+};
+
+export const GURU_RISK_KEYS: Record<"conservative" | "balanced" | "aggressive", keyof Translations> = {
+  conservative: "guru_risk_conservative",
+  balanced: "guru_risk_balanced",
+  aggressive: "guru_risk_aggressive",
+};
+
+export const GURU_HORIZON_KEYS: Record<"long_term" | "medium_term" | "tactical", keyof Translations> = {
+  long_term: "guru_horizon_long_term",
+  medium_term: "guru_horizon_medium_term",
+  tactical: "guru_horizon_tactical",
+};
+
+export const GURU_TAG_KEYS: Record<GuruCategoryTag, keyof Translations> = {
+  value: "guru_tag_value",
+  growth: "guru_tag_growth",
+  passive: "guru_tag_passive",
+  quant: "guru_tag_quant",
+  macro: "guru_tag_macro",
+  hedge: "guru_tag_hedge",
+};
+
 export interface GuruMetadata {
   id: GuruId;
+  status: GuruStatus;
+  hasAnalyzer?: boolean;
   category: GuruCategoryTag;
   secondaryCategory?: GuruCategoryTag;
   risk: "conservative" | "balanced" | "aggressive";
@@ -21,6 +53,8 @@ export interface GuruMetadata {
 export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   buffett: {
     id: "buffett",
+    status: "historical",
+    hasAnalyzer: true,
     category: "value",
     secondaryCategory: "passive",
     risk: "conservative",
@@ -30,6 +64,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   munger: {
     id: "munger",
+    status: "historical",
     category: "value",
     secondaryCategory: "growth",
     risk: "balanced",
@@ -39,6 +74,8 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   lynch: {
     id: "lynch",
+    status: "retired",
+    hasAnalyzer: true,
     category: "growth",
     secondaryCategory: "value",
     risk: "balanced",
@@ -48,6 +85,8 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   graham: {
     id: "graham",
+    status: "historical",
+    hasAnalyzer: true,
     category: "value",
     risk: "conservative",
     horizon: "medium_term",
@@ -56,6 +95,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   dalio: {
     id: "dalio",
+    status: "retired",
     category: "passive",
     secondaryCategory: "macro",
     risk: "balanced",
@@ -65,6 +105,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   lilu: {
     id: "lilu",
+    status: "active",
     category: "value",
     secondaryCategory: "growth",
     risk: "balanced",
@@ -74,6 +115,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   ackman: {
     id: "ackman",
+    status: "active",
     category: "value",
     secondaryCategory: "hedge",
     risk: "aggressive",
@@ -83,6 +125,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   burry: {
     id: "burry",
+    status: "retired",
     category: "hedge",
     secondaryCategory: "value",
     risk: "aggressive",
@@ -92,6 +135,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   fisher: {
     id: "fisher",
+    status: "active",
     category: "growth",
     risk: "balanced",
     horizon: "long_term",
@@ -100,6 +144,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   cohen: {
     id: "cohen",
+    status: "active",
     category: "macro",
     secondaryCategory: "growth",
     risk: "aggressive",
@@ -109,6 +154,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   marks: {
     id: "marks",
+    status: "active",
     category: "value",
     secondaryCategory: "macro",
     risk: "conservative",
@@ -118,6 +164,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   klarman: {
     id: "klarman",
+    status: "active",
     category: "value",
     secondaryCategory: "hedge",
     risk: "conservative",
@@ -127,6 +174,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   templeton: {
     id: "templeton",
+    status: "historical",
     category: "value",
     secondaryCategory: "macro",
     risk: "balanced",
@@ -136,6 +184,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   soros: {
     id: "soros",
+    status: "retired",
     category: "macro",
     secondaryCategory: "hedge",
     risk: "aggressive",
@@ -145,6 +194,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   wood: {
     id: "wood",
+    status: "active",
     category: "growth",
     risk: "aggressive",
     horizon: "tactical",
@@ -153,6 +203,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   druckenmiller: {
     id: "druckenmiller",
+    status: "active",
     category: "macro",
     secondaryCategory: "growth",
     risk: "aggressive",
@@ -162,6 +213,8 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   smith: {
     id: "smith",
+    status: "active",
+    hasAnalyzer: true,
     category: "value",
     secondaryCategory: "growth",
     risk: "balanced",
@@ -171,6 +224,8 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   greenblatt: {
     id: "greenblatt",
+    status: "active",
+    hasAnalyzer: true,
     category: "quant",
     secondaryCategory: "value",
     risk: "balanced",
@@ -180,6 +235,8 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   piotroski: {
     id: "piotroski",
+    status: "active",
+    hasAnalyzer: true,
     category: "quant",
     secondaryCategory: "value",
     risk: "conservative",
@@ -189,6 +246,8 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   oneil: {
     id: "oneil",
+    status: "historical",
+    hasAnalyzer: true,
     category: "growth",
     secondaryCategory: "quant",
     risk: "aggressive",
@@ -198,6 +257,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   bogle: {
     id: "bogle",
+    status: "historical",
     category: "passive",
     risk: "conservative",
     horizon: "long_term",
@@ -206,6 +266,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   swensen: {
     id: "swensen",
+    status: "historical",
     category: "passive",
     secondaryCategory: "macro",
     risk: "balanced",
@@ -215,6 +276,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   taleb: {
     id: "taleb",
+    status: "active",
     category: "hedge",
     risk: "conservative",
     horizon: "long_term",
@@ -223,6 +285,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   griffin: {
     id: "griffin",
+    status: "active",
     category: "quant",
     secondaryCategory: "hedge",
     risk: "balanced",
@@ -232,6 +295,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   },
   custom: {
     id: "custom",
+    status: "active",
     category: "value",
     risk: "balanced",
     horizon: "medium_term",

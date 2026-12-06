@@ -202,7 +202,7 @@ export function GuruAIPromptBanner({
         </div>
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           {/* Scope Selector Button */}
           <button
             type="button"
@@ -210,20 +210,20 @@ export function GuruAIPromptBanner({
             aria-expanded={showScopeSelector}
             aria-pressed={showScopeSelector}
             className={cn(
-              "inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-none border px-3 py-2 text-center font-mono text-xs font-medium whitespace-nowrap shadow-none transition-all focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none sm:flex-none",
+              "inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-none border px-2.5 py-2 text-center font-mono text-xs font-medium whitespace-nowrap shadow-none transition-all focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none sm:flex-none",
               showScopeSelector || isCustomScope
                 ? "border-amber-400 bg-amber-500/10 text-amber-300"
                 : "border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-white",
             )}
           >
-            <SlidersHorizontal aria-hidden="true" className="size-3.5 text-amber-400" />
-            <span>{t.guru_ai_scope_title}</span>
-            <span className="rounded-none border border-zinc-800 bg-zinc-800 px-1.5 py-0.5 font-mono text-3xs text-zinc-200 tabular-nums">
+            <SlidersHorizontal aria-hidden="true" className="size-3.5 shrink-0 text-amber-400" />
+            <span className="truncate">{t.guru_ai_scope_title}</span>
+            <span className="shrink-0 rounded-none border border-zinc-800 bg-zinc-800 px-1.5 py-0.5 font-mono text-3xs text-zinc-200 tabular-nums">
               {selectedAssetIds.size}/{availableAssets.length}
             </span>
             <ChevronDown
               aria-hidden="true"
-              className={cn("size-3.5 text-zinc-400 transition-transform", showScopeSelector && "rotate-180")}
+              className={cn("size-3.5 shrink-0 text-zinc-400 transition-transform", showScopeSelector && "rotate-180")}
             />
           </button>
 
@@ -234,7 +234,7 @@ export function GuruAIPromptBanner({
             aria-expanded={isOpen && mode === "full"}
             aria-pressed={isOpen && mode === "full"}
             className={cn(
-              "flex-1 cursor-pointer rounded-none border px-3 py-2 text-center font-mono text-xs font-semibold whitespace-nowrap shadow-none transition-all focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none sm:flex-none",
+              "min-w-0 flex-1 cursor-pointer rounded-none border px-2.5 py-2 text-center font-mono text-xs font-semibold whitespace-nowrap shadow-none transition-all focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none sm:flex-none",
               isOpen && mode === "full"
                 ? "border-amber-400 bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/50"
                 : "border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-400 hover:text-black",
@@ -250,7 +250,7 @@ export function GuruAIPromptBanner({
             aria-expanded={isOpen && mode === "followup"}
             aria-pressed={isOpen && mode === "followup"}
             className={cn(
-              "flex-1 cursor-pointer rounded-none border px-3 py-2 text-center font-mono text-xs font-medium whitespace-nowrap shadow-none transition-all focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none sm:flex-none",
+              "min-w-0 flex-1 cursor-pointer rounded-none border px-2.5 py-2 text-center font-mono text-xs font-medium whitespace-nowrap shadow-none transition-all focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none sm:flex-none",
               isOpen && mode === "followup"
                 ? "border-emerald-400 bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/50"
                 : prevSession

@@ -24,7 +24,7 @@ export function GuruFilterToolbar({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       {/* 카테고리 칩 목록 */}
-      <div role="group" aria-label={t.guru_filter_all} className="flex flex-wrap items-center gap-1.5">
+      <div role="group" aria-label={t.guru_filter_group_label} className="flex flex-wrap items-center gap-1.5">
         {CATEGORY_TABS.map((tab) => {
           const active = selectedCategory === tab.id;
           return (
@@ -34,7 +34,7 @@ export function GuruFilterToolbar({
               aria-pressed={active}
               onClick={() => onSelectCategory(tab.id)}
               className={cn(
-                "cursor-pointer rounded-none border px-2.5 py-1 font-mono text-xs transition-colors",
+                "cursor-pointer rounded-none border px-2.5 py-1 font-mono text-xs transition-colors focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none",
                 active
                   ? "border-amber-400 bg-amber-500/10 font-bold text-amber-300"
                   : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200",
@@ -49,7 +49,7 @@ export function GuruFilterToolbar({
       {/* 검색 입력창 및 카운트 뱃지 */}
       <div className="flex items-center gap-2">
         <div className="relative flex-1 sm:w-56">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-zinc-500" />
+          <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-zinc-500" />
           <input
             type="text"
             value={searchQuery}
@@ -62,14 +62,17 @@ export function GuruFilterToolbar({
             <button
               type="button"
               onClick={() => onSearchChange("")}
-              className="absolute top-1/2 right-2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+              className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer text-zinc-500 hover:text-zinc-300 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
               aria-label={t.guru_search_clear}
             >
-              <X className="size-3.5" />
+              <X aria-hidden="true" className="size-3.5" />
             </button>
           )}
         </div>
-        <span className="shrink-0 rounded-none border border-zinc-800 bg-zinc-950 px-2 py-1 font-mono text-xs text-zinc-400">
+        <span
+          aria-live="polite"
+          className="shrink-0 rounded-none border border-zinc-800 bg-zinc-950 px-2 py-1 font-mono text-xs text-zinc-400 tabular-nums"
+        >
           {totalCount}
         </span>
       </div>
