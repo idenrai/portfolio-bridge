@@ -132,7 +132,7 @@ export function MultiSelect({
   const portalContent = isOpen && typeof document !== "undefined" ? createPortal(
     <div
       className={cn(
-        "absolute z-100 animate-popup overflow-hidden rounded-none border border-zinc-800 bg-zinc-950 p-1 shadow-2xl"
+        "absolute z-100 animate-popup overflow-hidden rounded-none border border-zinc-800 bg-zinc-950 p-1 shadow-none"
       )}
       style={popupStyle}
     >

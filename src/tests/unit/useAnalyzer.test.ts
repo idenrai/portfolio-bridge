@@ -3,7 +3,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useAnalyzer } from "@/hooks/useAnalyzer";
 import { useAssetStore } from "@/stores";
-import { analyzeByTickersGeneric, normalizeTicker } from "@/utils/yahoo/yahooCore";
+import { normalizeTicker } from "@/utils/yahoo/yahooCore";
+import { analyzeByTickersGeneric } from "@/utils/analyzers";
 import type { Asset } from "@/types";
 
 describe("useAnalyzer deduplication & normalization", () => {

@@ -11,8 +11,11 @@ AI 프롬프트 시스템입니다. 모든 프롬프트 생성 유틸리티는 `
 | `buildGuruFollowUpPrompt.ts` | Delta-only follow-up review / 변경 사항 전용 팔로우업 리뷰 |
 | `buildInsightPrompt.ts` | Generic portfolio analysis (no guru persona) / 구루 없는 일반 포트폴리오 분석 |
 | `guruFrameworks.ts` | Per-guru analytical lens and output format / 구루별 분석 기준 및 출력 포맷 |
-| `promptFormatters.ts` | Category/market label maps, base currency formatting, sign helper / 라벨 매핑 및 통화 포맷팅 |
-| `promptAccountBreakdown.ts` | Account categorization, tax wrappers, multi-account holding breakdown / 계좌 분류, 세무 래퍼, 복수 계좌 종목 분기 |
+| `customGuruDescriptions.ts` | Shared risk, strategy, and coaching tone descriptions for custom gurus / 커스텀 구루 위험·전략·어투 설명 상수 |
+| `promptSections.ts` | Shared investor profile builder, delimiter sanitization (`sanitizePromptField`), and core directives / 공통 프로필 빌더, 인젝션 방어 정제기, 공통 지침 |
+| `portfolioDelta.ts` | Pure delta computation comparing snapshot vs. current portfolio / 스냅샷 대비 포트폴리오 변화량 순수 계산기 |
+| `promptFormatters.ts` | Base currency formatting, dividend normalization, holding key normalization (re-exports English labels from `@/constants/labelsEn`) / 통화 포맷팅 및 라벨 재수출 |
+| `promptAccountBreakdown.ts` | Account categorization (delegating to `classifyAccountType` SSoT in `@/constants/accountTypes`), tax wrappers, multi-account holding breakdown / 계좌 분류 SSoT 위임, 세무 래퍼, 복수 계좌 종목 분기 |
 | `promptHoldings.ts` | Holding table rows, portfolio data block assembly / 보유 종목 행 포맷 및 데이터 블록 조립 |
 | `promptHelpers.ts` | Facade re-export barrel maintaining 100% backward compatibility / 100% 하위 호환성을 유지하는 파사드 배럴 |
 | `aiClassification.ts` | Asset auto-classification prompt / 자산 자동 카테고리 분류 프롬프트 |
@@ -114,8 +117,8 @@ to prevent free-text input from influencing prompt behavior (prompt injection pr
   - If no custom targets exist, prompts the AI to recommend an ideal allocation matching the selected strategy.
 - **Currency & Rates SSoT**: Defaults to `DEFAULT_RATES` from `@/types` to ensure uniform multi-currency conversion across KRW, USD, JPY, and EUR.
 - **Multi-Account & Tax Directive / 복수 계좌 세무 지침**: Instructs the AI to recognize positions split across tax wrappers (NISA, Taxable, Pension) and give precise account-level execution guidance.
-- **Safety & Prompt Injection Defense / 안전 및 인젝션 방어**: Enforces current date injection, mandatory web search verification, strict boundary delimiters (`[INVESTOR DATA START/END]`), disclaimer suppression, and extreme allocation warnings.
-  - 최신 기준일 주입, 웹 검색 강제, 투자자 프로필 인젝션 방어 마커, 면책 조항 억제 및 극단적 포지션(100% 현금/단일 종목 집중) 사전 경고 지침을 기본 탑재합니다.
+- **Prompt Injection Defense**: Both `config.customPhilosophy` and profile fields are sanitized via `sanitizePromptField()` (neutralizing delimiter breakout markers) and isolated strictly inside `[INVESTOR DATA START]` / `[INVESTOR DATA END]`.
+  - 사용자 자유 입력(`customPhilosophy`, 프로필)은 구분자 탈옥 방어(`sanitizePromptField`) 후 `[INVESTOR DATA START]` / `[INVESTOR DATA END]` 내부로 격리됩니다.
 
 ## buildGuruFollowUpPrompt
 
@@ -208,23 +211,27 @@ This is a follow-up review. Previous review date: [prev.date]
 --- ROLE ---
 Senior portfolio analyst conducting an objective review.
 
+--- CONTEXT ---
+Today's date: [ISO date]
+
 --- TASK ---
 1. Step-by-Step Reasoning (macro context, concentration)
 2. Portfolio composition quality
 3. Recommended ideal allocation model
-4. Specific prioritized action recommendations
+4. Specific prioritized action recommendations (with Tax-Efficient Asset Location)
 5. Key risks or opportunities
 
 --- PORTFOLIO DATA ---
 [Full portfolio data block]
 
 --- OUTPUT FORMAT ---
-Section headers matching the 5 task items.
+Section headers matching the five task items above.
 Each action: asset name / direction / one-sentence rationale.
 
 --- RESPONSE CONSTRAINTS ---
 - Language: [LANG_NAMES[lang]]
-- Scope: actionable insights only
+- Scope: actionable insights only; no disclaimers
+- Web Search: mandatory web search up to Today's date
 - Edge Cases: critical warning if >80% concentrated or 100% cash
 - Length: 400–600 words
 ```
@@ -278,7 +285,8 @@ If a guru ID is not in the map, a generic 5-point delta evaluation is used.
 
 ## Security Considerations / 보안 고려사항
 
-- Free-text user input is **never interpolated directly** into prompt text — always wrapped in `[INVESTOR DATA START/END]`. / 자유 입력 텍스트는 직접 보간하지 않고 항상 마커로 감쌉니다.
+- Free-text user input (`profile`, `customPhilosophy`, asset metadata) is sanitized via `sanitizePromptField()` to neutralize delimiter breakout attempts and wrapped strictly in `[INVESTOR DATA START/END]` or `[ASSET LIST START/END]` markers. / 자유 입력 텍스트는 `sanitizePromptField()`로 구분자 탈옥 시도를 무력화한 뒤 경계 마커로 감쌉니다.
+- `aiClassification.ts` uses 2-shot classification examples and fence-aware JSON extraction (`extractJsonArray`) with duplicate-index protection. / 자산 분류 프롬프트는 2-Shot 예시 및 마크다운 코드 펜스·중복 인덱스 방어 파서를 사용합니다.
 - All prompts are generated client-side and placed only in the clipboard. / 모든 프롬프트는 클라이언트에서 생성되어 클립보드에만 저장됩니다.
 - AI-facing text is always English regardless of active UI language. / AI 대상 텍스트는 항상 영어입니다.
 - The app never transmits prompts or portfolio data to any server. / 앱은 프롬프트나 포트폴리오 데이터를 서버에 전송하지 않습니다.

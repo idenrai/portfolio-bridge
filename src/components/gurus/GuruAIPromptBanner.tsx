@@ -1,15 +1,19 @@
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useMemo } from "react";
 import {
   MessageSquareQuote,
   SlidersHorizontal,
   ChevronDown,
 } from "lucide-react";
-import { useT, useExchangeRates, useGuruPromptScope } from "@/hooks";
+import {
+  useT,
+  useExchangeRates,
+  useGuruPromptScope,
+  useGuruPromptSession,
+} from "@/hooks";
 import {
   useLanguageStore,
   useSettingsStore,
   useProfileStore,
-  useGuruSessionStore,
   useBrokerStore,
   useCustomGuruStore,
 } from "@/stores";
@@ -59,26 +63,9 @@ export function GuruAIPromptBanner({
     [nickname, age, annualIncome, monthlyBudget, plan3y, plan5y, plan10y, notes],
   );
 
-  const sessions = useGuruSessionStore((s) => s.sessions);
-  const saveSession = useGuruSessionStore((s) => s.saveSession);
-
-  // ─── 단순화된 단일 뷰 상태 관리 ──────────────────────────────────────────
   const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<GuruPromptMode>("full");
-  const [copied, setCopied] = useState(false);
-  const [baselineResetFeedback, setBaselineResetFeedback] = useState(false);
 
-  const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
-      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
-    };
-  }, []);
-
-  // ── 자산 스코프 관리 훅 ──────────────────────────────────────────────────
   const {
     availableAssets,
     selectedAssetIds,
@@ -98,6 +85,20 @@ export function GuruAIPromptBanner({
     rates,
     targets,
     baseCurrency,
+  });
+
+  const {
+    prevSession,
+    copied,
+    baselineResetFeedback,
+    copyPrompt,
+    resetBaseline,
+  } = useGuruPromptSession({
+    selectedGuru,
+    activeSummary,
+    activeAssets,
+    baseCurrency,
+    rates,
   });
 
   const selectedPhilosophyKey =
@@ -148,7 +149,6 @@ export function GuruAIPromptBanner({
     brokers,
   ]);
 
-  const prevSession = sessions[selectedGuru.id];
   const followUpPromptText = useMemo(() => {
     if (!prevSession || activeAssets.length === 0) return null;
     return buildGuruFollowUpPrompt(
@@ -175,85 +175,6 @@ export function GuruAIPromptBanner({
     brokers,
     customGuruConfig,
   ]);
-
-  const updateCurrentSession = () => {
-    saveSession({
-      guruId: selectedGuru.id,
-      date: new Date().toLocaleDateString("en-CA"),
-      totalValueKRW: activeSummary.totalValueKRW,
-      totalCostKRW: activeSummary.totalCostKRW,
-      totalPnLKRW: activeSummary.totalPnLKRW,
-      totalReturnPercent: activeSummary.totalReturnPercent,
-      holdingCount: activeSummary.holdingCount,
-      cashPercent: activeSummary.cashPercent,
-      categoryAllocation: activeSummary.categoryAllocation.map((c) => ({
-        category: c.category,
-        percent: c.percent,
-      })),
-      marketAllocation: activeSummary.marketAllocation.map((m) => ({
-        market: m.market,
-        percent: m.percent,
-      })),
-      currencyAllocation: activeSummary.currencyExposure?.map((c) => ({
-        currency: c.currency,
-        percent: c.percent,
-      })) ?? [],
-      holdings: activeSummary.holdings
-        .filter((h) => h.type !== "cash")
-        .map((h) => ({
-          id: h.id,
-          ticker: h.ticker,
-          name: h.name,
-          currency: h.currency,
-          quantity: h.quantity,
-          avgBuyPrice: h.avgBuyPrice,
-          weightPercent: h.weightPercent,
-          returnPercent: h.returnPercent,
-          category: h.category,
-        })),
-      baseCurrency,
-      rates,
-      assets: activeAssets.map((a) => ({
-        id: a.id,
-        ticker: a.ticker,
-        name: a.name,
-        currency: a.currency,
-        quantity: a.quantity,
-        avgBuyPrice: a.avgBuyPrice,
-        brokerId: a.brokerId,
-      })),
-    });
-  };
-
-  const handleCopy = async () => {
-    const textToCopy = mode === "followup" && followUpPromptText ? followUpPromptText : fullPromptText;
-    if (!textToCopy) return;
-
-    try {
-      await navigator.clipboard.writeText(textToCopy);
-    } catch {
-      const textarea = document.createElement("textarea");
-      textarea.value = textToCopy;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand("copy");
-      document.body.removeChild(textarea);
-    }
-    setCopied(true);
-    // 전체 분석을 복사할 때는 현재 상태를 기준 스냅샷으로 자동 저장
-    if (mode === "full") {
-      updateCurrentSession();
-    }
-    if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
-    copiedTimerRef.current = setTimeout(() => setCopied(false), 2000);
-  };
-
-  const handleResetBaseline = () => {
-    updateCurrentSession();
-    setBaselineResetFeedback(true);
-    if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
-    resetTimerRef.current = setTimeout(() => setBaselineResetFeedback(false), 2000);
-  };
 
   const handleToggleMode = (targetMode: GuruPromptMode) => {
     if (isOpen && mode === targetMode) {
@@ -287,8 +208,9 @@ export function GuruAIPromptBanner({
             type="button"
             onClick={() => setShowScopeSelector((prev) => !prev)}
             aria-expanded={showScopeSelector}
+            aria-pressed={showScopeSelector}
             className={cn(
-              "inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-none border px-3 py-2 text-center font-mono text-xs font-medium whitespace-nowrap shadow-none transition-all sm:flex-none",
+              "inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-none border px-3 py-2 text-center font-mono text-xs font-medium whitespace-nowrap shadow-none transition-all focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none sm:flex-none",
               showScopeSelector || isCustomScope
                 ? "border-amber-400 bg-amber-500/10 text-amber-300"
                 : "border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-white",
@@ -296,7 +218,7 @@ export function GuruAIPromptBanner({
           >
             <SlidersHorizontal aria-hidden="true" className="size-3.5 text-amber-400" />
             <span>{t.guru_ai_scope_title}</span>
-            <span className="rounded-none border border-zinc-800 bg-zinc-800 px-1.5 py-0.5 font-mono text-3xs text-zinc-200">
+            <span className="rounded-none border border-zinc-800 bg-zinc-800 px-1.5 py-0.5 font-mono text-3xs text-zinc-200 tabular-nums">
               {selectedAssetIds.size}/{availableAssets.length}
             </span>
             <ChevronDown
@@ -310,8 +232,9 @@ export function GuruAIPromptBanner({
             type="button"
             onClick={() => handleToggleMode("full")}
             aria-expanded={isOpen && mode === "full"}
+            aria-pressed={isOpen && mode === "full"}
             className={cn(
-              "flex-1 cursor-pointer rounded-none border px-3 py-2 text-center font-mono text-xs font-semibold whitespace-nowrap shadow-none transition-all sm:flex-none",
+              "flex-1 cursor-pointer rounded-none border px-3 py-2 text-center font-mono text-xs font-semibold whitespace-nowrap shadow-none transition-all focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none sm:flex-none",
               isOpen && mode === "full"
                 ? "border-amber-400 bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/50"
                 : "border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-400 hover:text-black",
@@ -325,8 +248,9 @@ export function GuruAIPromptBanner({
             type="button"
             onClick={() => handleToggleMode("followup")}
             aria-expanded={isOpen && mode === "followup"}
+            aria-pressed={isOpen && mode === "followup"}
             className={cn(
-              "flex-1 cursor-pointer rounded-none border px-3 py-2 text-center font-mono text-xs font-medium whitespace-nowrap shadow-none transition-all sm:flex-none",
+              "flex-1 cursor-pointer rounded-none border px-3 py-2 text-center font-mono text-xs font-medium whitespace-nowrap shadow-none transition-all focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none sm:flex-none",
               isOpen && mode === "followup"
                 ? "border-emerald-400 bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/50"
                 : prevSession
@@ -369,8 +293,8 @@ export function GuruAIPromptBanner({
           prevSessionDate={prevSession?.date}
           activeAssetsCount={activeAssets.length}
           copied={copied}
-          onCopy={handleCopy}
-          onResetBaseline={handleResetBaseline}
+          onCopy={() => void copyPrompt(mode, fullPromptText, followUpPromptText)}
+          onResetBaseline={resetBaseline}
           baselineResetFeedback={baselineResetFeedback}
           t={t}
         />

@@ -1,5 +1,6 @@
 ---
-applyTo: "**"
+trigger: always_on
+description: "Local-First 데이터 프라이버시, Zero-Trust 입력 검증, 시크릿 관리 및 Vercel API 프록시 보안 표준"
 ---
 
 # Security Standards

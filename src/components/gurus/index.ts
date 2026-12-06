@@ -22,4 +22,3 @@ export { CustomGuruAvatarIcon } from "./CustomGuruAvatarIcon";
 export { GuruDetailView } from "./page/GuruDetailView";
 export { GuruScopeSelector } from "./prompt/GuruScopeSelector";
 export { GuruPromptCard, type GuruPromptMode } from "./prompt/GuruPromptCard";
-export { GuruFollowUpSection } from "./prompt/GuruFollowUpSection";

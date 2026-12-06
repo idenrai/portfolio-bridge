@@ -1,5 +1,5 @@
 import { enrichFundamentals, type FundamentalsData } from "../yahoo/yahooFinance";
-import { analyzeByTickersGeneric } from "../yahoo/yahooCore";
+import { analyzeByTickersGeneric } from "./analyzeRunner";
 import type { UniverseStock } from "./stockUniverse";
 
 import { approxToUSD } from "@/constants";

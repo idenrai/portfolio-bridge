@@ -1,0 +1,1 @@
+export { TargetAllocationModal } from "./TargetAllocationModal";

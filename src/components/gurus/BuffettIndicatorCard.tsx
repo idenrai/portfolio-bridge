@@ -22,33 +22,33 @@ interface Zone {
 const ZONES: Zone[] = [
   {
     labelKey: "buffett_indicator_status_deep_under",
-    color: "text-sky-700",
-    bgColor: "bg-sky-50",
-    borderColor: "border-sky-300",
+    color: "text-sky-400",
+    bgColor: "bg-sky-500/10",
+    borderColor: "border-sky-500/30",
     gaugeColor: "bg-sky-500",
     max: 80,
   },
   {
     labelKey: "buffett_indicator_status_under",
-    color: "text-emerald-700",
-    bgColor: "bg-emerald-50",
-    borderColor: "border-emerald-300",
+    color: "text-emerald-400",
+    bgColor: "bg-emerald-500/10",
+    borderColor: "border-emerald-500/30",
     gaugeColor: "bg-emerald-500",
     max: 100,
   },
   {
     labelKey: "buffett_indicator_status_fair",
-    color: "text-amber-700",
-    bgColor: "bg-amber-50",
-    borderColor: "border-amber-300",
+    color: "text-amber-400",
+    bgColor: "bg-amber-500/10",
+    borderColor: "border-amber-500/30",
     gaugeColor: "bg-amber-400",
     max: 130,
   },
   {
     labelKey: "buffett_indicator_status_over",
-    color: "text-orange-700",
-    bgColor: "bg-orange-50",
-    borderColor: "border-orange-300",
+    color: "text-orange-400",
+    bgColor: "bg-orange-500/10",
+    borderColor: "border-orange-500/30",
     gaugeColor: "bg-orange-500",
     max: 165,
   },
@@ -56,8 +56,8 @@ const ZONES: Zone[] = [
     labelKey: "buffett_indicator_status_deep_over",
     color: "text-red-400",
     bgColor: "bg-red-500/10",
-    borderColor: "border-red-300",
-    gaugeColor: "bg-red-500/100",
+    borderColor: "border-red-500/30",
+    gaugeColor: "bg-red-500",
     max: Infinity,
   },
 ];
@@ -130,7 +130,7 @@ export function BuffettIndicatorCard() {
                 </div>
                 <span
                   className={cn(
-                    "rounded-full border px-3 py-1 text-xs font-semibold",
+                    "rounded-none border px-3 py-1 font-mono text-xs font-semibold",
                     zone.bgColor,
                     zone.color,
                     zone.borderColor,
@@ -144,18 +144,18 @@ export function BuffettIndicatorCard() {
 
           {/* 게이지 바 */}
           <div className="space-y-1">
-            <div className="relative h-4 overflow-hidden rounded-full bg-zinc-800/50">
+            <div className="relative h-4 overflow-hidden rounded-none bg-zinc-800/50">
               {/* 구간 색상 배경 */}
               <div className="absolute inset-0 flex">
-                <div className="h-full w-[40%] bg-sky-200" />
-                <div className="h-full w-[10%] bg-emerald-200" />
-                <div className="h-full w-[15%] bg-amber-200" />
-                <div className="h-full w-[17.5%] bg-orange-200" />
-                <div className="h-full w-[17.5%] bg-red-200" />
+                <div className="h-full w-[40%] bg-sky-500/25" />
+                <div className="h-full w-[10%] bg-emerald-500/25" />
+                <div className="h-full w-[15%] bg-amber-500/25" />
+                <div className="h-full w-[17.5%] bg-orange-500/25" />
+                <div className="h-full w-[17.5%] bg-red-500/25" />
               </div>
               {/* 현재값 포인터 */}
               <div
-                className="absolute top-0 h-full w-1 -translate-x-0.5 rounded-full bg-zinc-700 shadow"
+                className="absolute top-0 h-full w-1 -translate-x-0.5 rounded-none bg-white"
                 style={{ left: `${gaugeWidth(ratio)}%` }}
               />
             </div>
@@ -175,27 +175,27 @@ export function BuffettIndicatorCard() {
 
           {/* 세부 수치 */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-lg bg-zinc-900/50 px-3 py-2 text-left">
+            <div className="rounded-none border border-zinc-800/80 bg-zinc-900/50 px-3 py-2 text-left">
               <p className="mb-0.5 text-xs-plus tracking-wider text-zinc-500 uppercase">
                 {t.buffett_indicator_market_cap} (USD)
               </p>
-              <p className="text-sm font-semibold tracking-tight text-zinc-200 tabular-nums">
+              <p className="font-mono text-sm font-semibold tracking-tight text-zinc-200 tabular-nums">
                 ${formatTrillions(marketCapTrillions, "en")}
               </p>
             </div>
-            <div className="rounded-lg bg-zinc-900/50 px-3 py-2 text-left">
+            <div className="rounded-none border border-zinc-800/80 bg-zinc-900/50 px-3 py-2 text-left">
               <p className="mb-0.5 text-xs-plus tracking-wider text-zinc-500 uppercase">
                 {t.buffett_indicator_gdp} (USD)
               </p>
-              <p className="text-sm font-semibold tracking-tight text-zinc-200 tabular-nums">
+              <p className="font-mono text-sm font-semibold tracking-tight text-zinc-200 tabular-nums">
                 ${formatTrillions(gdpTrillions, "en")}
               </p>
             </div>
-            <div className="rounded-lg bg-zinc-900/50 px-3 py-2 text-left">
+            <div className="rounded-none border border-zinc-800/80 bg-zinc-900/50 px-3 py-2 text-left">
               <p className="mb-0.5 text-xs-plus tracking-wider text-zinc-500 uppercase">
                 {t.buffett_indicator_year}
               </p>
-              <p className="text-sm font-semibold tracking-tight text-zinc-200 tabular-nums">{date}</p>
+              <p className="font-mono text-sm font-semibold tracking-tight text-zinc-200 tabular-nums">{date}</p>
             </div>
           </div>
 

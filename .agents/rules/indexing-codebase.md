@@ -1,10 +1,11 @@
 ---
-description: "행동 전 코드베이스를 탐색하고 종속성을 분석하는 인덱싱 전략"
+trigger: model_decision
+description: "대규모 코드 탐색, 파일 이동·삭제, 아키텍처 변경 전 구조 인덱싱 및 양방향 종속성 추적을 수행할 때 적용"
 ---
 
 # Project Structure Awareness (프로젝트 구조 인식)
 
-**Activation:** This rule is **ALWAYS ON** for all files (`**/*`).
+**Activation:** `trigger: model_decision` — 대규모 코드 탐색, 파일 이동·삭제, 아키텍처 변경 전 구조 인덱싱 및 종속성 추적 시 자동 로딩됩니다.
 
 > **Positioning:** `.agents/rules/senior-engineer-conduct.md`의 원칙을 프로젝트 구조의 **인덱싱 및 종속성 검색**에 구체화한 규칙입니다.
 > 원칙적인 행동 규범은 `.agents/rules/senior-engineer-conduct.md`를 참조하세요. 이 규칙은 **구체적인 행동 절차**만을 정의합니다.

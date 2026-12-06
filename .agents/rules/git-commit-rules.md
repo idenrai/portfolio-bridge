@@ -1,16 +1,16 @@
 ---
-trigger: always_on
-description: "Git 커밋 컨벤션 강제 및 일관된 버전 관리 행동 지침"
+trigger: model_decision
+description: "Git 커밋 메시지 작성, 스테이징 변경사항 검토, Conventional Commits 생성 시 반드시 적용하는 커밋 규약"
 ---
 
 # Git Commit Rules (커밋 메시지 규약)
 
-**Activation:** This rule is **ALWAYS ON** for all git-related operations.
+**Activation:** `trigger: model_decision` — Git 커밋 메시지 작성, 스테이징 변경사항 검토, Conventional Commits 생성 시 자동 로딩됩니다.
 
 ## Scope
 
 - **대상**: staged 변경사항(`git diff --cached`)만 포함. unstaged 및 미추적 파일은 무시.
-- **적용 범위**: Git 사이드바의 Generate 버튼, `/commit` `/commit-ja` 워크플로우 등 모든 git commit 관련 작업.
+- **적용 범위**: Git 사이드바의 Generate 버튼, `/commit` `/commit-kr` 워크플로우 등 모든 git commit 관련 작업.
 - staged 변경사항이 없을 경우 커밋 메시지 생성을 중단하고 스테이징을 권유하는 메시지만 반환할 것.
 
 ## Format: Conventional Commits

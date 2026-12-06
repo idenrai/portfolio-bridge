@@ -11,3 +11,4 @@
 export * from "./promptFormatters";
 export * from "./promptAccountBreakdown";
 export * from "./promptHoldings";
+export * from "./promptSections";

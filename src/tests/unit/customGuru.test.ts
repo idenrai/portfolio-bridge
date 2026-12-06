@@ -207,6 +207,13 @@ describe("buildCustomGuruPrompt", () => {
     expect(prompt).toContain("Dividend & Cash Flow");
     expect(prompt).toContain("Direct, blunt, and uncompromising");
     expect(prompt).toContain("코인은 매도 권유 금지, 배당금 재투자 최우선");
+    const dataStart = prompt.indexOf("[INVESTOR DATA START]");
+    const dataEnd = prompt.indexOf("[INVESTOR DATA END]");
+    const philoIdx = prompt.indexOf("코인은 매도 권유 금지, 배당금 재투자 최우선");
+    expect(dataStart).toBeGreaterThan(-1);
+    expect(dataEnd).toBeGreaterThan(dataStart);
+    expect(philoIdx).toBeGreaterThan(dataStart);
+    expect(philoIdx).toBeLessThan(dataEnd);
     expect(prompt).toContain("Name: 홍길동");
     expect(prompt).toContain("Age: 35");
     expect(prompt).toContain("IMPORTANT - MULTI-ACCOUNT & TAX-AWARE ADVICE");

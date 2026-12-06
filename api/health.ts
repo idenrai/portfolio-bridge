@@ -1,44 +1,28 @@
+import { handlePreflight, jsonResponse, methodNotAllowed } from "./_lib/http";
+
 export const config = { runtime: "edge" };
 
-const CORS_HEADERS: Record<string, string> = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-};
+const ALLOWED_METHODS = "GET, OPTIONS";
 
 export default function handler(request: Request) {
-  if (request.method === "OPTIONS") {
-    return new Response(null, { status: 204, headers: CORS_HEADERS });
-  }
+  const preflight = handlePreflight(request, ALLOWED_METHODS);
+  if (preflight) return preflight;
 
   if (request.method !== "GET") {
-    return new Response(
-      JSON.stringify({ ok: false, error: "Method Not Allowed" }),
-      {
-        status: 405,
-        headers: {
-          ...CORS_HEADERS,
-          "Content-Type": "application/json",
-          Allow: "GET, OPTIONS",
-        },
-      },
-    );
+    return methodNotAllowed(ALLOWED_METHODS);
   }
 
-  return new Response(
-    JSON.stringify({
+  return jsonResponse(
+    {
       status: "healthy",
       ok: true,
       timestamp: Date.now(),
       runtime: "edge",
-    }),
+    },
+    200,
+    ALLOWED_METHODS,
     {
-      status: 200,
-      headers: {
-        ...CORS_HEADERS,
-        "Content-Type": "application/json",
-        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
-      },
+      "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
     },
   );
 }

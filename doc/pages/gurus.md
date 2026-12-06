@@ -6,7 +6,7 @@
 | Component | `src/pages/Gurus.tsx` |
 | Sub-components | `src/components/gurus/page/`, `src/components/gurus/prompt/`, `src/components/gurus/guide/` |
 | Modals | `CustomGuruModal`, `GuruGuideModal` |
-| Hooks | `useAnalyzer`, `useGuruFilter`, `useGuruPromptScope` |
+| Hooks | `useAnalyzer`, `useGuruFilter`, `useGuruPromptScope`, `useGuruPromptSession` |
 | Stores | `useGuruSessionStore`, `useCustomGuruStore` |
 
 ## Guru List

@@ -1,5 +1,4 @@
-import type { GuruProfile, TargetAllocation } from "@/types";
-import type { CustomGuruConfig } from "@/stores";
+import type { GuruProfile, TargetAllocation, CustomGuruConfig } from "@/types";
 import { GURU_METADATA, type GuruMetadata } from "./guruMetadata";
 import { GURU_FRAMEWORKS, type GuruFramework } from "./ai/guruFrameworks";
 

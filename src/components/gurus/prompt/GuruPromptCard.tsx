@@ -4,7 +4,9 @@ import { FeedbackIconText } from "@/components/common";
 import { cn } from "@/utils";
 import type { Translations } from "@/i18n";
 
-export type GuruPromptMode = "full" | "followup";
+import type { GuruPromptMode } from "@/types";
+
+export type { GuruPromptMode };
 
 interface GuruPromptCardProps {
   mode: GuruPromptMode;

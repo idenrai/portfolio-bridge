@@ -1,5 +1,6 @@
 import { useState, memo } from "react";
-import { Card, TargetAllocationModal } from "@/components/common";
+import { Card } from "@/components/common";
+import { TargetAllocationModal } from "@/components/portfolio";
 import { useT } from "@/hooks";
 import { cn } from "@/utils";
 import type { RebalanceSuggestion, AssetCategory } from "@/types";
@@ -65,7 +66,7 @@ export const CategoryAnalysisCard = memo(function CategoryAnalysisCard({ rebalan
                   </span>
                   <span
                     className={cn(
-                      "text-xs-plus font-medium",
+                      "font-mono text-xs-plus font-medium tabular-nums",
                       absDiff > 5
                         ? isOver
                           ? "text-amber-400"
@@ -83,10 +84,10 @@ export const CategoryAnalysisCard = memo(function CategoryAnalysisCard({ rebalan
                   </span>
                 </div>
                 <div className="relative h-2">
-                  <div className="absolute inset-0 overflow-hidden rounded-full bg-zinc-800/50">
+                  <div className="absolute inset-0 overflow-hidden rounded-none bg-zinc-800/50">
                     <div
                       className={cn(
-                        "absolute inset-y-0 left-0 rounded-full",
+                        "absolute inset-y-0 left-0 rounded-none",
                         absDiff > 5
                           ? isOver
                             ? "bg-amber-400"
@@ -99,7 +100,7 @@ export const CategoryAnalysisCard = memo(function CategoryAnalysisCard({ rebalan
                     />
                   </div>
                   <div
-                    className="absolute top-0 h-full w-0.5 rounded-full bg-zinc-500"
+                    className="absolute top-0 h-full w-0.5 rounded-none bg-zinc-500"
                     style={{ left: `${(r.targetPercent / maxPercent) * 100}%` }}
                   />
                 </div>
@@ -113,15 +114,15 @@ export const CategoryAnalysisCard = memo(function CategoryAnalysisCard({ rebalan
             {t.category_legend_target}
           </span>
           <span className="flex items-center gap-1">
-            <span className="inline-block size-2 rounded-full bg-emerald-400" />
+            <span className="inline-block size-2 rounded-none bg-emerald-400" />
             {t.category_legend_normal}
           </span>
           <span className="flex items-center gap-1">
-            <span className="inline-block size-2 rounded-full bg-amber-400" />
+            <span className="inline-block size-2 rounded-none bg-amber-400" />
             {t.category_legend_over}
           </span>
           <span className="flex items-center gap-1">
-            <span className="inline-block size-2 rounded-full bg-blue-400" />
+            <span className="inline-block size-2 rounded-none bg-blue-400" />
             {t.category_legend_under}
           </span>
         </div>

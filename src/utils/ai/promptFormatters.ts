@@ -1,40 +1,9 @@
-import type { AssetCategory, AssetType, Market } from "@/types";
 import { CURRENCY_SYMBOLS } from "@/types";
-
-/** AI 프롬프트용 영문 카테고리 라벨 */
-export const CATEGORY_LABELS_EN: Record<AssetCategory, string> = {
-  dividend: "Dividend",
-  growth: "Growth",
-  value: "Value",
-  index: "Index/ETF",
-  bond: "Bond",
-  reit: "REIT",
-  cash: "Cash",
-  crypto: "Crypto",
-  commodity: "Commodity",
-  other: "Other",
-};
-
-/** AI 프롬프트용 영문 자산유형 라벨 */
-export const ASSET_TYPE_LABELS_EN: Record<AssetType, string> = {
-  stock: "Stock",
-  etf: "ETF",
-  bond: "Bond",
-  fund: "Fund",
-  cash: "Cash/Deposit",
-  crypto: "Crypto",
-  real_estate: "Real Estate",
-  other: "Other",
-};
-
-/** AI 프롬프트용 영문 시장 라벨 */
-export const MARKET_LABELS_EN: Record<Market, string> = {
-  KR: "Korea",
-  JP: "Japan",
-  US: "US",
-  EU: "Europe",
-  OTHER: "Other",
-};
+export {
+  CATEGORY_LABELS_EN,
+  ASSET_TYPE_LABELS_EN,
+  MARKET_LABELS_EN,
+} from "@/constants";
 
 /** KRW 기준 금액을 baseCurrency로 변환하여 포맷팅 (음수 시 -₩5,000 형태) */
 export function formatInBase(

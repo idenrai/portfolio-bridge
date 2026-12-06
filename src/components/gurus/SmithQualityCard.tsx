@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { Award } from "lucide-react";
 import { useT, useAnalyzer } from "@/hooks";
 import { analyzeByTickersSmith, type SmithCriterionKey, type SmithAnalyzerResult } from "@/utils/analyzers";
 import { AnalyzerCard, type AnalyzerTexts } from "./AnalyzerCard";
@@ -34,7 +34,7 @@ export function SmithQualityCard() {
     noResult:        t.smith_no_result,
     highScoreBadge: (
       <span className="inline-flex items-center gap-1">
-        <Sparkles className="size-3" aria-hidden="true" />
+        <Award className="size-3" aria-hidden="true" />
         {t.smith_quality_badge}
       </span>
     ),

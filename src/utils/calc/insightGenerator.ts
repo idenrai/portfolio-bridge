@@ -7,8 +7,7 @@ import type {
   PortfolioInsight,
   PortfolioAsset,
 } from "@/types";
-import { INSIGHT_THRESHOLDS } from "@/constants";
-import { CATEGORY_LABELS_EN } from "../ai/promptHelpers";
+import { INSIGHT_THRESHOLDS, CATEGORY_LABELS_EN } from "@/constants";
 
 /** 인사이트 메시지 템플릿 (i18n 주입용) */
 export interface InsightMessages {

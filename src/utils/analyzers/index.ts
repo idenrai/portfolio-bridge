@@ -1,3 +1,5 @@
+export { analyzeByTickersGeneric } from "./analyzeRunner";
+
 export { analyzeByTickers } from "./lynchAnalyzer";
 export type { LynchCriterionKey, LynchAnalyzerResult } from "./lynchAnalyzer";
 
