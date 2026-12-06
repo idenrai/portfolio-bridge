@@ -20,7 +20,7 @@ export function GuruRebalanceTable({
       <div className="-mx-4 overflow-x-auto px-4 md:-mx-5 md:px-5">
         <table className="w-full min-w-125 text-sm">
           <thead>
-            <tr className="border-b border-zinc-800/50 text-left text-xs text-zinc-500">
+            <tr className="border-b border-zinc-800/80 text-left font-mono text-2xs tracking-wider text-zinc-500 uppercase">
               <th className="pb-2 font-medium">{t.guru_col_category}</th>
               <th className="pb-2 text-right font-medium">
                 {t.guru_col_current}
@@ -36,30 +36,30 @@ export function GuruRebalanceTable({
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-800/30">
+          <tbody className="divide-y divide-zinc-800/40">
             {guruRebalancing.map((s) => {
               const diff = s.targetPercent - s.currentPercent;
               const roundedDiff = Number(diff.toFixed(1));
               const roundedAmount = Math.round(s.diffAmountKRW);
 
               return (
-                <tr key={s.category}>
-                  <td className="py-2">
+                <tr key={s.category} className="transition-colors hover:bg-zinc-900/40">
+                  <td className="py-2 font-mono text-xs text-zinc-200">
                     {t.category_labels[s.category] ?? s.category}
                   </td>
-                  <td className="py-2 text-right tabular-nums">
+                  <td className="py-2 text-right font-mono text-xs text-zinc-300 tabular-nums">
                     {s.currentPercent.toFixed(1)}%
                   </td>
-                  <td className="py-2 text-right tabular-nums">
+                  <td className="py-2 text-right font-mono text-xs text-zinc-300 tabular-nums">
                     {s.targetPercent.toFixed(1)}%
                   </td>
                   <td
                     className={cn(
-                      "py-2 text-right font-medium tabular-nums",
+                      "py-2 text-right font-mono text-xs font-medium tabular-nums",
                       roundedDiff > 0
-                        ? "text-emerald-500"
+                        ? "text-emerald-400"
                         : roundedDiff < 0
-                          ? "text-rose-500"
+                          ? "text-rose-400"
                           : "text-zinc-500",
                     )}
                   >
@@ -68,11 +68,11 @@ export function GuruRebalanceTable({
                   </td>
                   <td
                     className={cn(
-                      "py-2 text-right tabular-nums",
+                      "py-2 text-right font-mono text-xs tabular-nums",
                       roundedAmount > 0
-                        ? "text-emerald-500"
+                        ? "text-emerald-400"
                         : roundedAmount < 0
-                          ? "text-rose-500"
+                          ? "text-rose-400"
                           : "text-zinc-500",
                     )}
                   >

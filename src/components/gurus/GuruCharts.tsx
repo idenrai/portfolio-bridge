@@ -29,6 +29,31 @@ const COLORS = [
   "#cbd5e1", // Light Slate
 ];
 
+const TOOLTIP_STYLE = {
+  backgroundColor: "#09090b",
+  borderColor: "#27272a",
+  borderRadius: 0,
+  color: "#f4f4f5",
+  fontFamily: "'Fira Code', monospace",
+  fontSize: "12px",
+} as const;
+
+const TOOLTIP_ITEM_STYLE = {
+  color: "#f4f4f5",
+  fontVariantNumeric: "tabular-nums",
+} as const;
+
+const LEGEND_STYLE = {
+  fontSize: "11px",
+  fontFamily: "'Fira Code', monospace",
+} as const;
+
+const RADAR_TICK_STYLE = {
+  fontSize: 11,
+  fill: "#a1a1aa",
+  fontFamily: "'Fira Code', monospace",
+} as const;
+
 interface GuruChartsProps {
   selectedGuru: GuruProfile;
   radarData: {
@@ -36,9 +61,10 @@ interface GuruChartsProps {
     guru: number;
     mine: number;
   }[];
+  syncScore?: number | null;
 }
 
-export function GuruCharts({ selectedGuru, radarData }: GuruChartsProps) {
+export function GuruCharts({ selectedGuru, radarData, syncScore }: GuruChartsProps) {
   const t = useT();
 
   const guruName = (guru: GuruProfile) => {
@@ -52,7 +78,7 @@ export function GuruCharts({ selectedGuru, radarData }: GuruChartsProps) {
     60,
     ...radarData.flatMap((d) => [d.guru, d.mine]),
   );
-  const radarDomainMax = Math.ceil(maxRadarVal / 10) * 10;
+  const radarDomainMax = Math.min(100, Math.ceil(maxRadarVal / 10) * 10);
 
   const pieData = useMemo(
     () =>
@@ -83,42 +109,62 @@ export function GuruCharts({ selectedGuru, radarData }: GuruChartsProps) {
                 <Cell key={i} fill={COLORS[i % COLORS.length]} />
               ))}
             </Pie>
-            <Tooltip 
-              formatter={(v) => `${Number(v)}%`} 
-              contentStyle={{ backgroundColor: "#0f172a", borderColor: "#1e293b", color: "#f8fafc" }} 
-              itemStyle={{ color: "#f8fafc", fontVariantNumeric: "tabular-nums" }}
+            <Tooltip
+              formatter={(v) => `${Number(v)}%`}
+              contentStyle={TOOLTIP_STYLE}
+              itemStyle={TOOLTIP_ITEM_STYLE}
             />
-            <Legend wrapperStyle={{ fontSize: "12px" }} />
+            <Legend wrapperStyle={LEGEND_STYLE} />
           </PieChart>
         </ResponsiveContainer>
       </Card>
 
       {/* 레이더 비교 차트 */}
-      <Card title={t.guru_radar_title}>
+      <Card
+        title={t.guru_radar_title}
+        action={
+          syncScore !== null && syncScore !== undefined ? (
+            <span
+              className={
+                syncScore >= 75
+                  ? "border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-2xs font-bold text-emerald-400 tabular-nums"
+                  : syncScore >= 50
+                    ? "border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-2xs font-bold text-amber-400 tabular-nums"
+                    : "border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 font-mono text-2xs font-bold text-rose-400 tabular-nums"
+              }
+            >
+              [ {t.guru_sync_score_label} {syncScore}% ]
+            </span>
+          ) : undefined
+        }
+      >
         <ResponsiveContainer width="100%" height={220}>
           <RadarChart data={radarData}>
             <PolarGrid stroke="rgba(255,255,255,0.1)" />
-            <PolarAngleAxis dataKey="category" tick={{ fontSize: 11, fill: "#94a3b8" }} />
+            <PolarAngleAxis
+              dataKey="category"
+              tick={RADAR_TICK_STYLE}
+            />
             <PolarRadiusAxis angle={90} domain={[0, radarDomainMax]} tick={false} axisLine={false} />
             <Radar
               name={guruName(selectedGuru)}
               dataKey="guru"
-              stroke="#60a5fa"
-              fill="#60a5fa"
-              fillOpacity={0.15}
+              stroke="#fbbf24"
+              fill="#fbbf24"
+              fillOpacity={0.18}
             />
             <Radar
               name={t.guru_my_portfolio}
               dataKey="mine"
               stroke="#34d399"
               fill="#34d399"
-              fillOpacity={0.15}
+              fillOpacity={0.18}
             />
-            <Legend wrapperStyle={{ fontSize: "12px" }} />
-            <Tooltip 
-              formatter={(v) => `${Number(v)}%`} 
-              contentStyle={{ backgroundColor: "#0f172a", borderColor: "#1e293b", color: "#f8fafc" }} 
-              itemStyle={{ color: "#f8fafc", fontVariantNumeric: "tabular-nums" }}
+            <Legend wrapperStyle={LEGEND_STYLE} />
+            <Tooltip
+              formatter={(v) => `${Number(v)}%`}
+              contentStyle={TOOLTIP_STYLE}
+              itemStyle={TOOLTIP_ITEM_STYLE}
             />
           </RadarChart>
         </ResponsiveContainer>

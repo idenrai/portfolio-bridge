@@ -7,7 +7,14 @@ import {
   CUSTOM_GURU_STRATEGY_KEYS,
   CUSTOM_GURU_TONE_KEYS,
 } from "@/stores";
-import { GURU_METADATA } from "@/utils";
+import {
+  GURU_METADATA,
+  GURU_SINCE_YEARS,
+  GURU_STATUS_KEYS,
+  GURU_RISK_KEYS,
+  GURU_HORIZON_KEYS,
+  GURU_TAG_KEYS,
+} from "@/utils";
 import { en } from "@/i18n";
 import type { Translations } from "@/i18n";
 import { GuruSelector } from "../GuruSelector";
@@ -33,7 +40,6 @@ interface GuruDetailViewProps {
   radarData: Array<{ category: string; guru: number; mine: number }>;
   onSelectGuru: (guru: GuruProfile) => void;
   onOpenCustomModal: () => void;
-  onOpenGuideModal: () => void;
   guruName: (guru: GuruProfile) => string;
   t: Translations;
 }
@@ -48,7 +54,6 @@ export function GuruDetailView({
   radarData,
   onSelectGuru,
   onOpenCustomModal,
-  onOpenGuideModal,
   guruName,
   t,
 }: GuruDetailViewProps) {
@@ -102,64 +107,112 @@ export function GuruDetailView({
         .map((l) => l.trim())
         .filter(Boolean);
 
+  const guruMeta = !isCustom ? GURU_METADATA[selectedGuru.id] : undefined;
+
+  const syncScore = useMemo(() => {
+    if (summary.totalValueKRW <= 0 || guruRebalancing.length === 0) return null;
+    const targetSum = guruRebalancing.reduce((acc, item) => acc + item.targetPercent, 0);
+    if (targetSum <= 0) return null;
+    const totalAbsDiff = guruRebalancing.reduce(
+      (acc, item) => acc + Math.abs(item.targetPercent - item.currentPercent),
+      0,
+    );
+    return Math.max(0, Math.min(100, Math.round(100 - totalAbsDiff / 2)));
+  }, [summary.totalValueKRW, guruRebalancing]);
+
   return (
     <>
-      <div className="flex items-center justify-between pb-1">
-        <span className="font-mono text-3xs font-semibold tracking-wider text-zinc-500 uppercase">
-          {t.guru_detail_explorer_label}
-        </span>
-      </div>
-
       <GuruSelector
         selectedGuru={selectedGuru}
         onSelect={onSelectGuru}
         onOpenCustomModal={onOpenCustomModal}
-        onOpenGuideModal={onOpenGuideModal}
       />
 
-      <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
+      <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
         {/* Left Column: Avatar, Philosophy, Quotes */}
         <div className="flex flex-col gap-4 lg:sticky lg:top-20 lg:col-span-4">
-          <div className="rounded-none border border-zinc-800 bg-zinc-950 p-6 shadow-none">
-            <div className="mb-6 flex flex-col gap-4">
+          <div className="rounded-none border border-zinc-800 bg-zinc-950 p-5 shadow-none">
+            <div className="mb-5 flex flex-col gap-4">
               {isCustom ? (
-                <div className="mx-auto flex aspect-square w-full max-w-80 shrink-0 items-center justify-center rounded-none border border-amber-500/40 bg-zinc-900 text-amber-400 shadow-none">
+                <div className="mx-auto flex aspect-square w-full max-w-56 shrink-0 items-center justify-center rounded-none border border-amber-500/40 bg-zinc-900 text-amber-400 shadow-none">
                   <CustomGuruAvatarIcon
                     iconId={customGuruConfig.avatarIcon}
-                    className="size-24"
+                    className="size-20"
                   />
                 </div>
               ) : (
                 <img
                   src={selectedGuru.avatar || "/fallback-avatar.svg"}
                   alt={guruName(selectedGuru)}
-                  width={320}
-                  height={320}
+                  width={224}
+                  height={224}
                   fetchPriority="high"
-                  className="mx-auto aspect-square w-full max-w-80 shrink-0 rounded-none border border-zinc-800 bg-zinc-900 object-cover shadow-none"
+                  className="mx-auto aspect-square w-full max-w-56 shrink-0 rounded-none border border-zinc-800 bg-zinc-900 object-cover shadow-none"
                 />
               )}
-              <div className="pt-2 text-center lg:text-left">
+              <div className="pt-1 text-center lg:text-left">
                 <h2 className="mb-1 font-mono text-xl font-bold tracking-tight text-white sm:text-2xl">
                   {guruName(selectedGuru)}
                 </h2>
-                <p className="font-mono text-xs tracking-widest text-zinc-500 uppercase">
+                <p className="font-mono text-xs tracking-widest text-zinc-400 uppercase">
                   {isCustom ? strategyLabel : selectedGuru.firm}
                 </p>
-                {!isCustom && GURU_METADATA[selectedGuru.id] && (
-                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-none border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-3xs font-medium text-zinc-300">
-                      #{t[GURU_METADATA[selectedGuru.id].tagKey as keyof typeof t] as string}
-                    </span>
-                  </div>
+                {!isCustom && guruMeta && (
+                  <>
+                    <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 lg:justify-start">
+                      <span
+                        title={t[GURU_STATUS_KEYS[guruMeta.status]] as string}
+                        className={
+                          guruMeta.status === "active"
+                            ? "rounded-none border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-3xs font-semibold text-emerald-400"
+                            : "rounded-none border border-zinc-700 bg-zinc-900 px-2 py-0.5 font-mono text-3xs font-semibold text-zinc-300"
+                        }
+                      >
+                        {guruMeta.status === "historical"
+                          ? "[ HIST ]"
+                          : guruMeta.status === "retired"
+                            ? "[ RET ]"
+                            : `● ${t.guru_status_active}`}
+                      </span>
+                      <span className="rounded-none border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-3xs font-semibold text-amber-400 tabular-nums">
+                        SINCE ’{GURU_SINCE_YEARS[selectedGuru.id] || "26"}
+                      </span>
+                      <span className="rounded-none border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-3xs font-medium text-zinc-300">
+                        #{t[GURU_TAG_KEYS[guruMeta.category]] as string}
+                      </span>
+                      {guruMeta.secondaryCategory && (
+                        <span className="rounded-none border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-3xs font-medium text-zinc-400">
+                          #{t[GURU_TAG_KEYS[guruMeta.secondaryCategory]] as string}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-3 grid grid-cols-2 border border-zinc-800 bg-black/50 text-left font-mono">
+                      <div className="border-r border-zinc-800 px-2.5 py-1.5">
+                        <p className="text-4xs tracking-wider text-zinc-500 uppercase">
+                          {t.guru_spec_risk}
+                        </p>
+                        <p className="mt-0.5 text-xs font-semibold text-zinc-200">
+                          {t[GURU_RISK_KEYS[guruMeta.risk]] as string}
+                        </p>
+                      </div>
+                      <div className="px-2.5 py-1.5">
+                        <p className="text-4xs tracking-wider text-zinc-500 uppercase">
+                          {t.guru_spec_horizon}
+                        </p>
+                        <p className="mt-0.5 text-xs font-semibold text-zinc-200">
+                          {t[GURU_HORIZON_KEYS[guruMeta.horizon]] as string}
+                        </p>
+                      </div>
+                    </div>
+                  </>
                 )}
                 {isCustom && (
                   <button
                     type="button"
                     onClick={onOpenCustomModal}
-                    className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-none border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 font-mono text-xs font-medium text-amber-300 transition-colors hover:bg-amber-400 hover:text-black"
+                    className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-none border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 font-mono text-xs font-medium text-amber-300 transition-colors hover:bg-amber-400 hover:text-black focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
                   >
-                    <Settings className="size-3.5" />
+                    <Settings aria-hidden="true" className="size-3.5" />
                     <span>{t.custom_guru_settings_btn}</span>
                   </button>
                 )}
@@ -211,6 +264,7 @@ export function GuruDetailView({
           <GuruCharts
             selectedGuru={selectedGuru}
             radarData={radarData}
+            syncScore={syncScore}
           />
 
           <GuruRebalanceTable
