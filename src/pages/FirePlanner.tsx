@@ -2,7 +2,12 @@ import { useMemo } from "react";
 import { useT, usePortfolio, useExchangeRates } from "@/hooks";
 import { useFireStore, useSettingsStore, useProfileStore } from "@/stores";
 import { FireInputForm, FireChart, FireResultCard } from "@/components/fire";
-import { calculateFire, getTargetAmountFromExpense, fromKRW } from "@/utils";
+import {
+  calculateFire,
+  calculateFireSensitivity,
+  getTargetAmountFromExpense,
+  fromKRW,
+} from "@/utils";
 
 export function FirePlannerPage() {
   const t = useT();
@@ -34,16 +39,19 @@ export function FirePlannerPage() {
 
     if (targetInBase <= 0) return null;
 
-    const fireResult = calculateFire({
+    const params = {
       currentAssets,
       monthlySavings: savingsInBase,
       expectedReturnRate,
       targetAmount: targetInBase,
       currentAge: effectiveAge,
-    });
+    };
+    const fireResult = calculateFire(params);
+    const sensitivity = calculateFireSensitivity(params, fireResult.successYear);
 
     return {
       fireResult,
+      sensitivity,
       targetInBase,
       currentAssets,
       savingsInBase,
@@ -85,8 +93,9 @@ export function FirePlannerPage() {
             currentAssets={result?.currentAssets}
             monthlySavings={result?.savingsInBase}
             currentAge={effectiveAge}
+            sensitivity={result?.sensitivity ?? null}
           />
-          {result && result.fireResult.data.length > 0 && (
+          {result && result.fireResult.data.length > 1 && (
             <div className="flex flex-1 flex-col">
               <FireChart
                 data={result.fireResult.data}

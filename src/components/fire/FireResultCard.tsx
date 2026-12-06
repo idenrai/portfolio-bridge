@@ -1,9 +1,9 @@
 
 import { useT } from "@/hooks";
-import { AlertTriangle, CheckCircle2, TrendingUp, Target, PiggyBank, Hourglass } from "lucide-react";
-import { formatCurrency } from "@/utils/calc/currency";
+import { AlertTriangle, CheckCircle2, TrendingUp, Target, PiggyBank, Hourglass, Zap } from "lucide-react";
+import { Card } from "@/components/common";
+import { formatCurrency, type FireResult, type FireSensitivity } from "@/utils";
 import { useSettingsStore } from "@/stores";
-import type { FireResult } from "@/utils/calc/fire";
 
 interface FireResultCardProps {
   result: FireResult | null;
@@ -11,6 +11,7 @@ interface FireResultCardProps {
   currentAssets?: number;
   monthlySavings?: number;
   currentAge?: number | null;
+  sensitivity?: FireSensitivity | null;
 }
 
 export function FireResultCard({
@@ -19,6 +20,7 @@ export function FireResultCard({
   currentAssets = 0,
   monthlySavings = 0,
   currentAge = null,
+  sensitivity = null,
 }: FireResultCardProps) {
   const t = useT();
   const baseCurrency = useSettingsStore((s) => s.baseCurrency);
@@ -28,7 +30,7 @@ export function FireResultCard({
   if (result.isInvalidInput) {
     return (
       <div className="flex w-full items-start gap-2.5 rounded-none border border-amber-500/40 bg-amber-500/10 p-4 font-mono text-amber-400 shadow-none">
-        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-500" />
+        <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-500" />
         <span className="flex-1 text-sm leading-relaxed font-medium">
           {t.fire_error_savings_exceed_target}
         </span>
@@ -36,65 +38,96 @@ export function FireResultCard({
     );
   }
 
-  // 재무 메트릭 계산
-  const years = result.successYear ?? 0;
-  const totalContributions = currentAssets + (monthlySavings * 12 * years);
-  const compoundGrowth = Math.max(0, targetAmount - totalContributions);
-  const growthRatio = targetAmount > 0 ? (compoundGrowth / targetAmount) * 100 : 0;
+  // 재무 메트릭 계산 (차트 달성 연도 데이터와 정합성 유지, 달성 불가 시 거짓 수치 방지)
+  const milestonePoint =
+    result.successYear !== null
+      ? result.data.find((d) => d.year === result.successYear)
+      : undefined;
+  const hasValidMilestone = !result.alreadyReached && result.successYear !== null;
+  const totalContributions = result.alreadyReached
+    ? currentAssets
+    : hasValidMilestone
+      ? (milestonePoint?.contributions ??
+        currentAssets + monthlySavings * 12 * (result.successYear ?? 0))
+      : null;
+  const milestoneAsset = milestonePoint?.asset ?? targetAmount;
+  const compoundGrowth =
+    totalContributions !== null ? Math.max(0, milestoneAsset - totalContributions) : null;
+  const growthRatio =
+    compoundGrowth !== null && milestoneAsset > 0 ? (compoundGrowth / milestoneAsset) * 100 : 0;
+
+  const hasWhatIf =
+    !result.alreadyReached &&
+    result.successYear !== null &&
+    sensitivity !== null &&
+    (sensitivity.savingsBoostYearsSaved > 0 || sensitivity.returnBoostYearsSaved > 0);
 
   return (
-    <div className="relative flex flex-col gap-5 border border-zinc-800 bg-zinc-950 p-4 md:p-6">
-      {/* 1. 상단: 메인 결론 헤더 */}
-      {result.alreadyReached ? (
-        <div className="flex items-center gap-3 border border-emerald-500/30 bg-emerald-500/10 p-4 text-emerald-400">
-          <CheckCircle2 className="size-6 shrink-0 text-emerald-400" />
-          <div>
-            <h2 className="font-mono text-base font-bold text-white md:text-lg">
-              {t.fire_result_already_reached}
-            </h2>
-            <p className="mt-0.5 font-mono text-xs text-emerald-400/90">
-              {t.fire_already_reached_desc}
-            </p>
-          </div>
-        </div>
-      ) : result.successYear !== null ? (
-        <div className="flex flex-col justify-between gap-4 border-b border-zinc-800 pb-5 sm:flex-row sm:items-end">
-          <div>
-            <div className="flex items-center gap-2 font-mono text-2xs font-bold tracking-wider text-emerald-400 uppercase">
-              <span className="text-zinc-500">[</span>
-              <span>{t.fire_res_years_label}</span>
-              <span className="text-zinc-500">]</span>
+    <Card
+      title={t.fire_res_years_label}
+      action={
+        !result.alreadyReached && result.successYear !== null ? (
+          <span className="border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-2xs font-bold text-emerald-400 tabular-nums">
+            {t.fire_kpi_compound_ratio(growthRatio.toFixed(1))}
+          </span>
+        ) : undefined
+      }
+    >
+      <div className="flex flex-col gap-5">
+        {/* 1. 상단: 메인 결론 헤더 */}
+        {result.alreadyReached ? (
+          <div className="flex items-center gap-3 border border-emerald-500/30 bg-emerald-500/10 p-4 text-emerald-400">
+            <CheckCircle2 aria-hidden="true" className="size-6 shrink-0 text-emerald-400" />
+            <div>
+              <h2 className="font-mono text-base font-bold text-white md:text-lg">
+                {t.fire_result_already_reached}
+              </h2>
+              <p className="mt-0.5 font-mono text-xs text-emerald-400/90">
+                {t.fire_already_reached_desc}
+              </p>
             </div>
-            <div className="mt-1 flex items-baseline gap-2">
+          </div>
+        ) : result.successYear !== null ? (
+          <div className="flex flex-col justify-between gap-3 border-b border-zinc-800 pb-4 sm:flex-row sm:items-end">
+            <div className="flex flex-wrap items-baseline gap-2">
               <span className="font-mono text-4xl font-extrabold tracking-tight text-white tabular-nums md:text-5xl">
                 {result.successYear}
               </span>
               <span className="font-mono text-lg font-medium text-zinc-400">{t.fire_res_yrs}</span>
               {result.successAge && (
-                <span className="ml-2 border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-mono text-xs font-bold text-emerald-300">
+                <span className="ml-1 border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-mono text-xs font-bold text-emerald-300 tabular-nums">
                   {t.fire_age_reached_badge(result.successAge)}
                 </span>
               )}
             </div>
-          </div>
 
-          <div className="border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-right font-mono">
-            <span className="block text-3xs font-medium tracking-wider text-zinc-500 uppercase">
-              {t.fire_kpi_compound_leverage}
-            </span>
-            <span className="font-mono text-xs font-bold text-emerald-400 tabular-nums">
-              {t.fire_kpi_compound_ratio(growthRatio.toFixed(1))}
-            </span>
+            {hasWhatIf && sensitivity && (
+              <div className="flex flex-wrap items-center gap-1.5 border border-zinc-800 bg-black/50 px-2.5 py-1.5 font-mono text-3xs">
+                <span className="inline-flex items-center gap-1 font-bold text-amber-400 uppercase">
+                  <Zap aria-hidden="true" className="size-3" />
+                  {t.fire_whatif_label}
+                </span>
+                {sensitivity.savingsBoostYearsSaved > 0 && (
+                  <span className="border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-emerald-300 tabular-nums">
+                    {t.fire_whatif_savings(sensitivity.savingsBoostYearsSaved)}
+                  </span>
+                )}
+                {sensitivity.returnBoostYearsSaved > 0 && (
+                  <span className="border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-cyan-300 tabular-nums">
+                    {t.fire_whatif_return(sensitivity.returnBoostYearsSaved)}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
-        </div>
-      ) : (
-        <div className="flex items-center gap-3 border border-zinc-800 bg-zinc-900/40 p-4">
-          <AlertTriangle className="size-5 shrink-0 text-zinc-400" />
-          <p className="font-mono text-sm text-zinc-400">
-            {t.fire_res_out_of_bounds}
-          </p>
-        </div>
-      )}
+        ) : (
+          <div className="flex items-center gap-3 border border-zinc-800 bg-zinc-900/40 p-4">
+            <AlertTriangle aria-hidden="true" className="size-5 shrink-0 text-zinc-400" />
+            <p className="font-mono text-sm text-zinc-400">
+              {t.fire_res_out_of_bounds}
+            </p>
+          </div>
+        )}
 
       {/* 2. 하단: 4대 핵심 재무 KPI 카드 그리드 */}
       {targetAmount > 0 && (
@@ -102,7 +135,7 @@ export function FireResultCard({
           {/* 목표 자산 */}
           <div className="flex flex-col gap-1 border border-zinc-800 bg-zinc-900/40 p-3">
             <div className="flex items-center gap-1.5 text-3xs font-semibold tracking-wider text-zinc-500 uppercase">
-              <Target className="size-3 text-zinc-400" />
+              <Target aria-hidden="true" className="size-3 text-zinc-400" />
               {t.fire_kpi_target_amount}
             </div>
             <div className="text-sm font-bold text-zinc-100 tabular-nums">
@@ -113,29 +146,33 @@ export function FireResultCard({
           {/* 총 저축 원금 */}
           <div className="flex flex-col gap-1 border border-zinc-800 bg-zinc-900/40 p-3">
             <div className="flex items-center gap-1.5 text-3xs font-semibold tracking-wider text-zinc-500 uppercase">
-              <PiggyBank className="size-3 text-cyan-400" />
+              <PiggyBank aria-hidden="true" className="size-3 text-cyan-400" />
               {t.fire_kpi_total_contributions}
             </div>
             <div className="text-sm font-bold text-zinc-100 tabular-nums">
-              {formatCurrency(totalContributions, baseCurrency, true)}
+              {totalContributions !== null
+                ? formatCurrency(totalContributions, baseCurrency, true)
+                : "-"}
             </div>
           </div>
 
           {/* 복리 창출 수익 */}
           <div className="flex flex-col gap-1 border border-zinc-800 bg-zinc-900/40 p-3">
             <div className="flex items-center gap-1.5 text-3xs font-semibold tracking-wider text-zinc-500 uppercase">
-              <TrendingUp className="size-3 text-emerald-400" />
+              <TrendingUp aria-hidden="true" className="size-3 text-emerald-400" />
               {t.fire_kpi_compound_growth}
             </div>
             <div className="text-sm font-bold text-emerald-400 tabular-nums">
-              +{formatCurrency(compoundGrowth, baseCurrency, true)}
+              {compoundGrowth !== null
+                ? `+${formatCurrency(compoundGrowth, baseCurrency, true)}`
+                : "-"}
             </div>
           </div>
 
           {/* FIRE 마일스톤 */}
           <div className="flex flex-col gap-1 border border-zinc-800 bg-zinc-900/40 p-3">
             <div className="flex items-center gap-1.5 text-3xs font-semibold tracking-wider text-zinc-500 uppercase">
-              <Hourglass className="size-3 text-amber-400" />
+              <Hourglass aria-hidden="true" className="size-3 text-amber-400" />
               {t.fire_kpi_years_to_fire}
             </div>
             <div className="text-sm font-bold text-amber-300 tabular-nums">
@@ -162,7 +199,7 @@ export function FireResultCard({
           <div className="flex flex-col gap-3 border border-zinc-800 bg-zinc-900/40 p-4 font-mono">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Hourglass className="size-4 text-emerald-400" />
+                <Hourglass aria-hidden="true" className="size-4 text-emerald-400" />
                 <span className="text-xs font-semibold text-zinc-200">
                   {t.fire_longevity_title}
                 </span>
@@ -186,12 +223,12 @@ export function FireResultCard({
                   <div
                     className="h-full bg-amber-500/80 transition-all duration-500"
                     style={{ width: `${accumPct}%` }}
-                    title={`${accumSpan}년 자산 축적`}
+                    title={t.fire_timeline_accum_title(accumSpan)}
                   />
                 )}
                 <div
                   className="h-full flex-1 bg-emerald-500/80 transition-all duration-500"
-                  title={`${result.retirementYears}년 안전 인출`}
+                  title={t.fire_timeline_withdraw_title(result.retirementYears)}
                 />
               </div>
             </div>
@@ -203,13 +240,14 @@ export function FireResultCard({
             {/* 30년 초과 시 조기 은퇴 장기 인출 리스크 알림 */}
             {result.isExtendedRetirement && (
               <div className="flex items-start gap-2 border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-3xs leading-relaxed text-amber-300">
-                <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-amber-400" />
+                <AlertTriangle aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-amber-400" />
                 <span>{t.fire_longevity_warning_extended}</span>
               </div>
             )}
           </div>
         );
       })()}
-    </div>
+      </div>
+    </Card>
   );
 }

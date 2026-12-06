@@ -11,8 +11,7 @@ import {
 } from "recharts";
 import { Card } from "@/components/common";
 import { useT } from "@/hooks";
-import type { FireDataPoint } from "@/utils/calc/fire";
-import { formatCurrency } from "@/utils/calc/currency";
+import { formatCurrency, type FireDataPoint } from "@/utils";
 import { useSettingsStore } from "@/stores";
 
 interface FireChartProps {
@@ -27,21 +26,26 @@ export function FireChart({ data, successYear }: FireChartProps) {
   if (!data || data.length === 0) return null;
 
   return (
-    <Card className="flex h-full flex-1 flex-col gap-4 border border-zinc-800 bg-zinc-950/70 p-5 shadow-sm backdrop-blur-md">
-      <div className="flex items-center justify-between">
-        <h3 className="font-mono text-base font-bold text-zinc-100">{t.fire_chart_title}</h3>
-        <div className="flex items-center gap-4 font-mono text-xs font-medium text-zinc-400">
+    <Card
+      title={t.fire_chart_title}
+      action={
+        <div className="flex flex-wrap items-center gap-3 font-mono text-2xs font-medium text-zinc-400">
           <span className="flex items-center gap-1.5">
             <span className="inline-block size-2 rounded-none bg-emerald-400" />
             {t.fire_chart_asset}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="inline-block h-0.5 w-3 border-t border-dotted border-zinc-400" />
+            {t.fire_chart_contributions}
           </span>
           <span className="flex items-center gap-1.5">
             <span className="inline-block h-0.5 w-3 border-t-2 border-dashed border-amber-400" />
             {t.fire_chart_target}
           </span>
         </div>
-      </div>
-
+      }
+      className="flex h-full flex-1 flex-col"
+    >
       <div className="h-72 min-h-72 w-full sm:h-80 sm:min-h-80 lg:h-96 lg:min-h-96">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart
@@ -89,6 +93,14 @@ export function FireChart({ data, successYear }: FireChartProps) {
                           {formatCurrency(point.asset, baseCurrency, false)}
                         </span>
                       </div>
+                      {point.contributions !== undefined && (
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-zinc-400">{t.fire_chart_contributions}:</span>
+                          <span className="font-mono font-medium text-zinc-300 tabular-nums">
+                            {formatCurrency(point.contributions, baseCurrency, false)}
+                          </span>
+                        </div>
+                      )}
                       <div className="flex items-center justify-between gap-3">
                         <span className="text-zinc-400">{t.fire_chart_target}:</span>
                         <span className="font-mono font-medium text-amber-400 tabular-nums">
@@ -125,6 +137,15 @@ export function FireChart({ data, successYear }: FireChartProps) {
               fillOpacity={1}
               fill="url(#colorAsset)"
               name="asset"
+            />
+            <Line
+              type="monotone"
+              dataKey="contributions"
+              stroke="#71717a"
+              strokeWidth={1.5}
+              strokeDasharray="3 3"
+              dot={false}
+              name="contributions"
             />
             <Line
               type="stepAfter"
