@@ -9,7 +9,8 @@ import {
   Check,
   SlidersHorizontal,
 } from "lucide-react";
-import { Modal, TargetAllocationModal } from "@/components/common";
+import { Modal } from "@/components/common";
+import { TargetAllocationModal } from "@/components/portfolio";
 import { useT } from "@/hooks";
 import {
   useCustomGuruStore,
@@ -43,7 +44,8 @@ function CustomGuruModalInner({
   onSaved?: () => void;
 }) {
   const t = useT();
-  const { config, updateConfig, resetConfig } = useCustomGuruStore();
+  const config = useCustomGuruStore((s) => s.config);
+  const updateConfig = useCustomGuruStore((s) => s.updateConfig);
   const targetAllocations = useSettingsStore((s) => s.targetAllocations);
 
   const [name, setName] = useState(config.name);
@@ -65,7 +67,6 @@ function CustomGuruModalInner({
     setStrategy(DEFAULT_CUSTOM_GURU.strategy);
     setTone(DEFAULT_CUSTOM_GURU.tone);
     setCustomPhilosophy(DEFAULT_CUSTOM_GURU.customPhilosophy ?? "");
-    resetConfig();
   };
 
   const handleSave = () => {
@@ -139,16 +140,17 @@ function CustomGuruModalInner({
                   <button
                     key={id}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => setAvatarIcon(id)}
                     className={cn(
-                      "flex size-9 cursor-pointer items-center justify-center rounded-none border transition-all",
+                      "flex size-9 cursor-pointer items-center justify-center rounded-none border transition-all focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none",
                       isSelected
                         ? "border-amber-400 bg-amber-500/20 text-amber-300 shadow-none"
                         : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200",
                     )}
                     aria-label={id}
                   >
-                    <Icon className="size-4" />
+                    <Icon aria-hidden="true" className="size-4" />
                   </button>
                 );
               })}
@@ -168,9 +170,10 @@ function CustomGuruModalInner({
                 <button
                   key={opt.value}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setRiskTolerance(opt.value)}
                   className={cn(
-                    "flex cursor-pointer flex-col items-start rounded-none border p-3 text-left font-mono transition-all",
+                    "flex cursor-pointer flex-col items-start rounded-none border p-3 text-left font-mono transition-all focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none",
                     active
                       ? "border-amber-400 bg-amber-500/10 text-amber-300 shadow-none ring-1 ring-amber-400/40"
                       : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200",
@@ -195,9 +198,10 @@ function CustomGuruModalInner({
                 <button
                   key={opt.value}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setStrategy(opt.value)}
                   className={cn(
-                    "flex cursor-pointer flex-col items-start rounded-none border p-3 text-left font-mono transition-all",
+                    "flex cursor-pointer flex-col items-start rounded-none border p-3 text-left font-mono transition-all focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none",
                     active
                       ? "border-amber-400 bg-amber-500/10 text-amber-300 shadow-none ring-1 ring-amber-400/40"
                       : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200",
@@ -222,9 +226,10 @@ function CustomGuruModalInner({
                 <button
                   key={opt.value}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setTone(opt.value)}
                   className={cn(
-                    "flex cursor-pointer flex-col items-start rounded-none border p-3 text-left font-mono transition-all",
+                    "flex cursor-pointer flex-col items-start rounded-none border p-3 text-left font-mono transition-all focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none",
                     active
                       ? "border-amber-400 bg-amber-500/10 text-amber-300 shadow-none ring-1 ring-amber-400/40"
                       : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200",

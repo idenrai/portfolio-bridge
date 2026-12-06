@@ -113,7 +113,7 @@ export function GurusPage() {
   if (allAssets.length === 0) {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center px-4 text-zinc-400 md:min-h-[60vh]">
-        <Lightbulb className="mb-4 size-12 text-yellow-500/80 drop-shadow-lg" />
+        <Lightbulb className="mb-4 size-12 text-yellow-500/80" />
         <h2 className="mb-2 text-center text-lg font-semibold text-zinc-400 md:text-xl">
           {t.guru_empty_title}
         </h2>

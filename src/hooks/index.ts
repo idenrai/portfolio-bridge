@@ -10,6 +10,7 @@ export type { AnalyzerMode, AnalyzerProgress, BaseAnalyzerResult } from "./useAn
 export { useBuffettIndicator } from "./useBuffettIndicator";
 export { usePortfolioSnapshot } from "./usePortfolioSnapshot";
 export { useGuruPromptScope } from "./useGuruPromptScope";
+export { useGuruPromptSession } from "./useGuruPromptSession";
 export { useGuruFilter } from "./useGuruFilter";
 export { useNetworkStatus } from "./useNetworkStatus";
 export { useMultiTabSync } from "./useMultiTabSync";

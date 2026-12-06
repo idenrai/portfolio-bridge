@@ -41,7 +41,7 @@ export function BrokerAccountList({
         {accounts.map((a) => (
           <div
             key={a.id}
-            className="rounded-lg border border-zinc-800/80 bg-zinc-900/30 p-3"
+            className="rounded-none border border-zinc-800/80 bg-zinc-900/30 p-3"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
@@ -61,7 +61,7 @@ export function BrokerAccountList({
                   {a.accountType && (
                     <span
                       className={cn(
-                        "rounded-full border px-2 py-0.5 text-xs font-medium",
+                        "rounded-none border px-2 py-0.5 font-mono text-xs font-medium",
                         getAccountTypeBadgeStyle(a.accountType),
                       )}
                     >
@@ -77,24 +77,26 @@ export function BrokerAccountList({
                     type="button"
                     onClick={() => onOpenEdit(a)}
                     title={t.broker_edit_btn}
-                    className="flex size-7 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100"
+                    aria-label={`${t.broker_edit_btn}: ${a.nickname}`}
+                    className="flex size-7 cursor-pointer items-center justify-center rounded-none text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
                   >
-                    <Pencil className="size-3.5" />
+                    <Pencil aria-hidden="true" className="size-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onStartDelete(a.id)}
                     title={t.broker_delete_btn}
-                    className="flex size-7 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-red-500/15 hover:text-red-400"
+                    aria-label={`${t.broker_delete_btn}: ${a.nickname}`}
+                    className="flex size-7 cursor-pointer items-center justify-center rounded-none text-zinc-500 transition-colors hover:bg-red-500/15 hover:text-red-400 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
                   >
-                    <Trash2 className="size-3.5" />
+                    <Trash2 aria-hidden="true" className="size-3.5" />
                   </button>
                 </div>
               )}
             </div>
 
             {deletingId === a.id && (
-              <div className="animate-in fade-in mt-3 flex items-center justify-between gap-2 rounded-md border border-red-500/30 bg-red-500/10 p-2 duration-150">
+              <div className="animate-in fade-in mt-3 flex items-center justify-between gap-2 rounded-none border border-red-500/30 bg-red-500/10 p-2 duration-150">
                 <span className="text-xs font-medium text-red-400">
                   {t.broker_delete_inline_confirm}
                 </span>
@@ -102,17 +104,17 @@ export function BrokerAccountList({
                   <button
                     type="button"
                     onClick={() => onConfirmDelete(a.id)}
-                    className="flex items-center gap-1 rounded bg-red-500/20 px-2 py-1 text-xs font-medium text-red-300 transition-colors hover:bg-red-500/30"
+                    className="flex cursor-pointer items-center gap-1 rounded-none bg-red-500/20 px-2 py-1 text-xs font-medium text-red-300 transition-colors hover:bg-red-500/30 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
                   >
-                    <Check className="size-3" />
+                    <Check aria-hidden="true" className="size-3" />
                     {t.broker_confirm_btn}
                   </button>
                   <button
                     type="button"
                     onClick={onCancelDelete}
-                    className="flex items-center gap-1 rounded bg-zinc-800 px-2 py-1 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-200"
+                    className="flex cursor-pointer items-center gap-1 rounded-none bg-zinc-800 px-2 py-1 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-200 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
                   >
-                    <X className="size-3" />
+                    <X aria-hidden="true" className="size-3" />
                     {t.broker_cancel_btn}
                   </button>
                 </div>
@@ -123,7 +125,7 @@ export function BrokerAccountList({
       </div>
 
       {/* 데스크톱 테이블 뷰 (>= sm) */}
-      <div className="hidden overflow-x-auto rounded-lg border border-zinc-800/80 sm:block">
+      <div className="hidden overflow-x-auto rounded-none border border-zinc-800/80 sm:block">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-zinc-800 bg-zinc-900/40 text-xs whitespace-nowrap text-zinc-400">
@@ -164,7 +166,7 @@ export function BrokerAccountList({
                   {a.accountType ? (
                     <span
                       className={cn(
-                        "inline-block rounded-full border px-2 py-0.5 text-xs font-medium",
+                        "inline-block rounded-none border px-2 py-0.5 font-mono text-xs font-medium",
                         getAccountTypeBadgeStyle(a.accountType),
                       )}
                     >
@@ -186,17 +188,17 @@ export function BrokerAccountList({
                       <button
                         type="button"
                         onClick={() => onConfirmDelete(a.id)}
-                        className="flex items-center gap-1 rounded bg-red-500/20 px-2 py-1 text-xs font-medium text-red-300 transition-colors hover:bg-red-500/30"
+                        className="flex cursor-pointer items-center gap-1 rounded-none bg-red-500/20 px-2 py-1 text-xs font-medium text-red-300 transition-colors hover:bg-red-500/30 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
                       >
-                        <Check className="size-3" />
+                        <Check aria-hidden="true" className="size-3" />
                         {t.broker_confirm_btn}
                       </button>
                       <button
                         type="button"
                         onClick={onCancelDelete}
-                        className="flex items-center gap-1 rounded bg-zinc-800 px-2 py-1 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-200"
+                        className="flex cursor-pointer items-center gap-1 rounded-none bg-zinc-800 px-2 py-1 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-200 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
                       >
-                        <X className="size-3" />
+                        <X aria-hidden="true" className="size-3" />
                         {t.broker_cancel_btn}
                       </button>
                     </div>
@@ -206,17 +208,19 @@ export function BrokerAccountList({
                         type="button"
                         onClick={() => onOpenEdit(a)}
                         title={t.broker_edit_btn}
-                        className="flex size-7 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100"
+                        aria-label={`${t.broker_edit_btn}: ${a.nickname}`}
+                        className="flex size-7 cursor-pointer items-center justify-center rounded-none text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
                       >
-                        <Pencil className="size-3.5" />
+                        <Pencil aria-hidden="true" className="size-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={() => onStartDelete(a.id)}
                         title={t.broker_delete_btn}
-                        className="flex size-7 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-red-500/15 hover:text-red-400"
+                        aria-label={`${t.broker_delete_btn}: ${a.nickname}`}
+                        className="flex size-7 cursor-pointer items-center justify-center rounded-none text-zinc-500 transition-colors hover:bg-red-500/15 hover:text-red-400 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
                       >
-                        <Trash2 className="size-3.5" />
+                        <Trash2 aria-hidden="true" className="size-3.5" />
                       </button>
                     </div>
                   )}

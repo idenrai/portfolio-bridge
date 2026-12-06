@@ -64,19 +64,19 @@ export function DataRefreshSection() {
     >
       <div className="space-y-3">
         {error && (
-          <p className="rounded bg-red-500/10 px-3 py-2 text-xs text-red-600">
+          <p className="rounded-none border border-rose-500/30 bg-rose-500/10 px-3 py-2 font-mono text-xs text-rose-400">
             {error}
           </p>
         )}
         {!isLoading && failedAssets.length > 0 && (
-          <p className="rounded bg-amber-50 px-3 py-2 text-xs text-amber-700">
+          <p className="rounded-none border border-amber-500/30 bg-amber-500/10 px-3 py-2 font-mono text-xs text-amber-300">
             {t.data_refresh_partial_fail(
               failedAssets.map((a) => `${a.name} (${a.ticker})`),
             )}
           </p>
         )}
         {isCached && lastUpdated && (
-          <p className="rounded bg-amber-50 px-3 py-2 text-xs text-amber-700">
+          <p className="rounded-none border border-amber-500/30 bg-amber-500/10 px-3 py-2 font-mono text-xs text-amber-300">
             {t.settings_data_refresh_cache_warn(
               new Date(lastUpdated).toLocaleTimeString(langLocale, {
                 hour: "2-digit",
@@ -132,9 +132,9 @@ export function DataRefreshSection() {
         {/* 시세 진행률 */}
         {isLoading && totalCount > 0 && (
           <div className="space-y-1">
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800/50">
+            <div className="h-1.5 w-full overflow-hidden rounded-none bg-zinc-800/50">
               <div
-                className="h-full rounded-full bg-zinc-300 transition-all duration-300"
+                className="h-full rounded-none bg-zinc-300 transition-all duration-300"
                 style={{
                   width: `${Math.round((updatedCount / totalCount) * 100)}%`,
                 }}

@@ -158,7 +158,7 @@ export function CustomSelect<T extends string | number>({
   const portalContent = isOpen && portalTarget ? createPortal(
     <div 
       className={cn(
-        "fixed z-100 overflow-hidden rounded-none border border-zinc-800 bg-zinc-950 p-1 shadow-2xl",
+        "fixed z-100 overflow-hidden rounded-none border border-zinc-800 bg-zinc-950 p-1 shadow-none",
         "animate-popup",
         dropdownClassName
       )}
@@ -213,7 +213,7 @@ export function CustomSelect<T extends string | number>({
         aria-controls={isOpen ? listboxId : undefined}
         aria-owns={isOpen ? listboxId : undefined}
         aria-label={ariaLabel}
-        aria-activedescendant={isOpen && focusedIndex >= 0 ? `${listboxId}-option-${options[focusedIndex].value}` : undefined}
+        aria-activedescendant={isOpen && focusedIndex >= 0 && options[focusedIndex] ? `${listboxId}-option-${options[focusedIndex].value}` : undefined}
         onClick={() => {
           if (!isOpen) {
             openDropdown();

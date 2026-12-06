@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Check } from "lucide-react";
-import { Modal } from "./Modal";
-import { Button } from "./Button";
+import { Modal, Button } from "@/components/common";
 import { useT } from "@/hooks";
 import { useSettingsStore } from "@/stores";
 import { cn } from "@/utils";
@@ -101,21 +100,25 @@ function TargetAllocationModalInner({
       <div className="mt-2 flex items-center justify-between border-t border-zinc-800/80 pt-3">
         <span
           className={cn(
-            "font-mono text-sm font-bold",
+            "font-mono text-sm font-bold tabular-nums",
             isExact ? "text-emerald-400" : "text-rose-400",
           )}
         >
-          {t.settings_target_sum(totalPercent.toFixed(0))}
+          {t.settings_target_sum(
+            Number.isInteger(totalPercent)
+              ? totalPercent.toFixed(0)
+              : totalPercent.toFixed(1),
+          )}
         </span>
 
         <div className="flex items-center gap-2">
           {saved && (
             <span className="flex items-center gap-1 text-xs font-semibold text-emerald-400">
-              <Check className="size-3.5" />
+              <Check aria-hidden="true" className="size-3.5" />
               <span>{t.settings_target_saved}</span>
             </span>
           )}
-          <Button size="sm" onClick={handleSave} disabled={!isExact}>
+          <Button size="sm" onClick={handleSave} disabled={!isExact || saved}>
             {t.settings_target_save}
           </Button>
         </div>

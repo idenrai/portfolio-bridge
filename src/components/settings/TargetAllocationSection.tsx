@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { PieChart, SlidersHorizontal } from "lucide-react";
-import { Card, TargetAllocationModal } from "@/components/common";
+import { Card } from "@/components/common";
+import { TargetAllocationModal } from "@/components/portfolio";
 import { useT } from "@/hooks";
 import { useSettingsStore } from "@/stores";
 import { cn } from "@/utils";
