@@ -1,5 +1,6 @@
 ---
-description: "AI 에이전트의 출력 언어 제어 전략"
+trigger: always_on
+description: "AI 에이전트의 사용자 출력, 아티팩트, PR 본문 100% 한국어 제어 전략"
 ---
 
 # Language Strategies (언어 전략)

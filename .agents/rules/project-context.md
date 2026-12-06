@@ -1,5 +1,6 @@
 ---
 trigger: always_on
+description: "Portfolio Bridge 프로젝트 아키텍처, 기술 스택, 디렉터리 구조 및 빌드/테스트 기준선"
 ---
 
 # Instructions for Portfolio Bridge
@@ -34,24 +35,32 @@ The app runs as a **React SPA** served locally via Vite or deployed to Vercel (E
 ```
 portfolio-bridge/
 ├── api/                        # Vercel Edge Runtime Functions (API proxies)
+│   ├── _lib/                   # Shared Web-Standard helpers (ignored as routes by Vercel `_` rule)
+│   │   ├── http.ts             # CORS, OPTIONS/405, JSON response, TimeoutError mapping
+│   │   └── yahooCrumb.ts       # Dual-host cookie/crumb cache & exponential backoff
 │   ├── fred.ts                 # FRED API proxy (Series whitelist, timeout guard, 1-day edge cache)
 │   ├── health.ts               # Health check endpoint (no-cache, uptime & status metadata)
 │   ├── proxy.ts                # Yahoo Finance proxy (cookie/crumb auth, timeout guard, smart edge cache)
 │   └── tsconfig.json           # TS config for serverless/edge API
+├── vite/
+│   └── devApiProxy.ts          # Thin Node-to-Web adapter executing api/*.ts handlers directly in dev
 ├── src/                        # React SPA source
-│   ├── main.tsx                # App entry point (QueryProvider & Fontsource imports)
+│   ├── app/
+│   │   └── initApp.ts          # Idempotent app side-effects (language-currency sync, lang provider)
+│   ├── main.tsx                # App entry point (initAppSideEffects, QueryProvider, Fontsource)
 │   ├── App.tsx                 # Root component (Lazy routes & Suspense fallback)
 │   ├── style.css               # Global styles (Tailwind v4 @theme, micro typography, card aspect)
 │   ├── vite-env.d.ts           # Vite client type declarations
 │   ├── components/             # Reusable UI components
 │   │   ├── assets/             # Asset management components & modals
-│   │   ├── common/             # Shared primitives (Button, Card, Modal, Input, CustomSelect, MultiSelect, etc.)
+│   │   ├── common/             # Pure domain-free UI primitives (Button, Card, Modal, Input, CustomSelect, MultiSelect, etc.)
 │   │   ├── dashboard/          # Dashboard analytics & charts (KPI, PnL, Exposure, Rebalance, etc.)
 │   │   ├── fire/               # FIRE planner components (FireChart, FireInputForm, FireResultCard)
 │   │   ├── gurus/              # Guru investment framework analyzers & cards (Buffett, Lynch, Graham, etc.)
 │   │   ├── layout/             # Layout shell (Header, BottomNav, Layout, ScrollToTop)
-│   │   └── settings/           # Settings view sections (Profile, Display, DataRefresh, DataManagement)
-│   ├── constants/              # App-wide constants (fx, storage keys, thresholds)
+│   │   ├── portfolio/          # Cross-domain portfolio components (TargetAllocationModal)
+│   │   └── settings/           # Settings view sections (Profile, Display, DataRefresh, DataManagement, GoogleDriveSyncPanel, LocalBackupPanel)
+│   ├── constants/              # App-wide constants (fx, storage keys, thresholds, accountTypes SSoT, labelsEn SSoT)
 │   ├── hooks/                  # Custom React hooks
 │   │   ├── useAnalyzer.ts      # Guru investment analyzer logic
 │   │   ├── useBuffettIndicator.ts # Buffett indicator FRED/Yahoo data logic
@@ -60,6 +69,7 @@ portfolio-bridge/
 │   │   ├── useDropdownPosition.ts # Floating popup viewport boundary positioning hook
 │   │   ├── useExchangeRates.ts # FX rate fetching hook
 │   │   ├── useGoogleDrive.ts   # Google Drive backup/restore hook
+│   │   ├── useGuruPromptSession.ts # Guru AI prompt session snapshot & clipboard hook
 │   │   ├── usePortfolio.ts     # Portfolio aggregation & metric calculations
 │   │   ├── usePortfolioSnapshot.ts # Portfolio snapshot comparison hook
 │   │   ├── usePriceRefresh.ts  # Quote batch refreshing
@@ -94,12 +104,12 @@ portfolio-bridge/
 │   │   ├── e2e/                # Playwright end-to-end tests (home.spec.ts)
 │   │   ├── setup.ts            # Vitest testing setup (jest-dom extensions)
 │   │   └── unit/               # Vitest unit & component tests
-│   ├── types/                  # TypeScript type definitions
-│   │   ├── asset.ts, currency.ts, portfolio.ts
+│   ├── types/                  # TypeScript type definitions (pure domain SSoT)
+│   │   ├── asset.ts, currency.ts, guru.ts, portfolio.ts, profile.ts
 │   │   └── index.ts
 │   └── utils/                  # Pure utility functions
-│       ├── ai/                 # AI prompt generation (Guru evaluation & classification)
-│       ├── analyzers/          # Quantitative investment analyzers (Graham, Lynch, Piotroski, etc.)
+│       ├── ai/                 # AI prompt generation (promptSections, portfolioDelta, customGuruDescriptions, etc.)
+│       ├── analyzers/          # Quantitative investment analyzers (analyzeRunner, Graham, Lynch, Piotroski, etc.)
 │       ├── backup/             # Full portfolio JSON backup & restore engine (Local-First)
 │       ├── calc/               # Portfolio, currency conversion, FIRE, & insight calculations
 │       ├── gdrive/             # Google Drive backup/restore service integration
@@ -142,6 +152,12 @@ npm run dev
 
 # Type-check + production build (output: dist/)
 npm run build
+
+# API Edge Functions type-check
+npm run typecheck:api
+
+# Full project type-check (app + node)
+npx tsc -b --noEmit
 
 # Preview production build locally
 npm run preview
@@ -192,7 +208,7 @@ npm run lint
 
 - Use **functional components** with hooks only (no class components).
 - One component per file, named with PascalCase matching the file name.
-- Place reusable primitives in `src/components/common/`, feature-specific components in their respective subdirectory under `src/components/`.
+- Place reusable primitives in `src/components/common/` (strictly domain-free); cross-domain portfolio components in `src/components/portfolio/`; feature-specific components in their respective subdirectory under `src/components/`.
 - Page-level route components live in `src/pages/` and are dynamically loaded with `React.lazy` and `Suspense` in `src/App.tsx`.
 - Layout uses a responsive Top Header + Bottom Navigation Bar pattern (`Header.tsx` + `BottomNav.tsx`).
 
@@ -222,8 +238,8 @@ npm run lint
 ### Yahoo Finance & FRED Data Fetching
 
 - All Yahoo Finance requests go through `yahooCore.ts` (`yahooFetch()`), which auto-detects the runtime:
-  - **Local dev**: Vite dev API proxy at `/api/yahoo/…` (configured in `vite.config.ts` with cookie/crumb auth handling & timeout protection)
-  - **Vercel**: Vercel Edge Runtime proxy (`api/proxy.ts`) with smart edge caching (`chart`: 5m, `quoteSummary`/`search`: 1m, realtime: 15s)
+  - **Local dev**: Vite dev API proxy at `/api/yahoo/…` (`vite/devApiProxy.ts` directly invokes `api/*.ts` handlers)
+  - **Vercel**: Vercel Edge Runtime proxy (`api/proxy.ts` + `api/_lib/{http,yahooCrumb}.ts`) with smart edge caching (`chart`: 5m, `quoteSummary`/`search`: 1m, realtime: 15s)
 - FRED economic series requests go through `api/fred.ts` proxy to bypass CORS with series whitelist validation & 1-day edge caching.
 - Never call external market APIs directly from browser components without going through the proxy layer.
 
@@ -250,6 +266,7 @@ The project uses ESLint 9 flat config (`eslint.config.js`) with:
 - `eslint-plugin-react-hooks` (enforces Rules of Hooks)
 - `eslint-plugin-react-refresh` (Vite fast refresh compatibility)
 - `eslint-plugin-tailwindcss` (Tailwind CSS class validation and sorting)
+- `no-restricted-imports` architectural boundary guards (`common/` domain-free, `calc/`/`yahoo/`/`ai/` pure one-way layers, `@/` alias enforcement)
 
 Run `npm run lint` before committing. Fix all reported errors; warnings should be addressed where practical.
 

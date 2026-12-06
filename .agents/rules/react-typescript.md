@@ -1,5 +1,7 @@
 ---
-applyTo: "src/**/*.{ts,tsx}"
+trigger: glob
+globs: "**/src/**/*.ts, **/src/**/*.tsx"
+description: "React 19, TypeScript 5.9, Zustand 5, Tailwind v4, i18n 및 Fail-Fast 검증 코딩 표준"
 ---
 
 # React · TypeScript Coding Standards
@@ -69,7 +71,7 @@ export const useMyStore = create<MyState>()(
 
 - All Yahoo Finance requests **must** go through `yahooFetch()` from `src/utils/yahoo/yahooCore.ts`.
 - Never call `fetch()` directly against `query1.finance.yahoo.com` or `query2.finance.yahoo.com` in components or hooks.
-- `yahooFetch()` auto-detects the runtime (Vite dev proxy / Vercel serverless / Tauri HTTP plugin).
+- `yahooFetch()` auto-detects the runtime (Vite dev proxy via `vite/devApiProxy.ts` / Vercel Edge Runtime proxy via `api/proxy.ts`).
 
 ## Custom Hooks
 
@@ -80,7 +82,7 @@ export const useMyStore = create<MyState>()(
 ## Fail-Fast & Testing Pipeline (크레딧 & 에러 방지 필수 규칙)
 
 - **검증 실행 순서 (Fail-Fast, Fail-Cheap 원칙)**:
-  1. `npx tsc --noEmit`: 코드/컴포넌트 수정 후 **가장 먼저** 실행하여 Props 불일치, 타입 에러, 오타를 1초 내에 전수 검출한다. (이 단계 통과 전 Playwright 실행 금지!)
+  1. `npx tsc -b --noEmit` 및 `npm run typecheck:api`: 코드/컴포넌트/API 수정 후 **가장 먼저** 실행하여 Props 불일치, 타입 에러, 오타를 1초 내에 전수 검출한다. (이 단계 통과 전 Playwright 실행 금지!)
   2. `npm run lint`: Hook 의존성 및 린트 검사.
   3. `npx vitest run`: 비즈니스 로직 및 계산 함수 검증.
   4. `npx playwright test`: 최종 E2E 플로우 단 1회 클린 실행.

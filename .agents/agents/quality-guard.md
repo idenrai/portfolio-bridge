@@ -15,10 +15,11 @@ tools: [read_file, run_command]
 
 1. **품질 검증 스크립트 실행**:
    `./.agents/skills/quality-gate/scripts/verify-all.sh`
-   - 1단계: TypeScript 정적 타입 검사 (`npm run build:tsc`)
-   - 2단계: ESLint 린트 검사 (`npm run lint`)
-   - 3단계: Vitest 단위 및 컴포넌트 테스트 (`npx vitest run`)
-   - 4단계: Vite 프로덕션 번들 빌드 (`npm run build`)
+   - 1단계: App/Node TypeScript 정적 타입 검사 (`npx tsc -b --noEmit`)
+   - 2단계: Vercel Edge API 타입 검사 (`npm run typecheck:api`)
+   - 3단계: ESLint 린트 및 아키텍처 경계 검사 (`npm run lint`)
+   - 4단계: Vitest 단위 및 컴포넌트 테스트 (`npx vitest run`)
+   - 5단계: Vite 프로덕션 번들 빌드 (`npm run build`)
 
 2. **실패 원인 심층 분석**:
    - 컴파일 에러 발생 시: 타입 불일치 파일과 줄 번호 추출

@@ -5,97 +5,52 @@ description: Yahoo Finance API proxy routing and data fetching integration guide
 
 # Yahoo Finance Integration Skill
 
-You implement Yahoo Finance API integrations that seamlessly work across all three runtimes: local dev (Vite proxy), Vercel (serverless function), and Tauri (native HTTP plugin).
+You implement Yahoo Finance API integrations that seamlessly work across both web runtimes: local dev (`vite/devApiProxy.ts`) and Vercel production (`api/proxy.ts`).
 
 ## Runtime Architecture
 
-All Yahoo Finance requests MUST go through `yahooFetch()` from `src/utils/yahoo/yahooCore.ts`. Never call `fetch()` directly against Yahoo Finance URLs from components.
+All Yahoo Finance requests MUST go through `yahooFetch()` from `src/utils/yahoo/yahooCore.ts`. Never call `fetch()` directly against Yahoo Finance URLs from components or utilities.
 
+```text
+Local Dev  → vite/devApiProxy.ts (reuses api/proxy.ts directly) → https://query1.finance.yahoo.com/:path*
+Vercel     → /api/yahoo/:path* → /api/proxy?__path=:path*       → https://query1.finance.yahoo.com/:path*
 ```
-Local Dev  → Vite proxy → /api/yahoo/:path* → https://query1.finance.yahoo.com/:path*
-Vercel     → /api/proxy?__path=:path*       → https://query1.finance.yahoo.com/:path*
-Tauri      → tauri-plugin-http direct fetch → https://query1.finance.yahoo.com/:path*
-```
 
-The `yahooFetch(proxyUrl)` function handles runtime detection automatically. Always pass a proxy-relative URL starting with `/api/yahoo/`.
+Always pass a proxy-relative URL starting with `/api/yahoo/` to `yahooFetch()`.
 
-## Existing Yahoo Finance Modules
+## Existing Yahoo Finance & Runner Modules
 
 | File | Purpose |
-|------|---------|
-| `src/utils/yahoo/yahooCore.ts` | Core fetch + runtime detection + cookie/crumb auth |
-| `src/utils/yahoo/yahooQuote.ts` | Single ticker quote (price, name, currency) |
-| `src/utils/yahoo/yahooSearch.ts` | Ticker symbol search |
-| `src/utils/yahoo/yahooFundamentals.ts` | P/E, EPS, market cap, etc. |
-| `src/utils/yahoo/yahooFx.ts` | FX rate fetching (e.g. USDJPY=X) |
-| `src/utils/yahoo/yahooFinance.ts` | High-level wrapper / barrel |
+| :--- | :--- |
+| `src/utils/yahoo/yahooCore.ts` | Base `yahooFetch()`, `fetchQuoteSummary()`, `normalizeTicker()`, `toMarket/Currency/AssetType` |
+| `src/utils/yahoo/yahooQuote.ts` | Single ticker quote (`fetchCurrentPrice`) |
+| `src/utils/yahoo/yahooSearch.ts` | Ticker symbol & ISIN search (`searchTicker`) |
+| `src/utils/yahoo/yahooFundamentals.ts` | Fundamentals & batch quote enrichment (`fetchFundamentals`, `fetchBatchQuote`) |
+| `src/utils/yahoo/yahooFx.ts` | FX rate fetching (`fetchAllExchangeRates`) |
+| `src/utils/yahoo/yahooFinance.ts` | Public barrel re-export for Yahoo Finance client helpers |
+| `src/utils/analyzers/analyzeRunner.ts` | Domain quantitative analyzer batch runner (`analyzeByTickersGeneric`) |
+| `api/_lib/yahooCrumb.ts` | Shared Edge/Dev cookie & crumb cache with dual-host fallback and exponential backoff |
 
 ## Implementing a New Endpoint
 
-### Step 1 — Choose the Yahoo Finance URL
-Common endpoints:
-- Quote: `/v8/finance/chart/{ticker}?interval=1d&range=5d`
-- Search: `/v1/finance/search?q={query}&quotesCount=10`
-- Fundamentals: `/v10/finance/quoteSummary/{ticker}?modules=financialData,defaultKeyStatistics`
-- Historical: `/v8/finance/chart/{ticker}?interval=1d&range=1y`
+### Step 1 — Verify Endpoint Prefix & Parameters
+`api/proxy.ts` enforces Zero-Trust path validation (`SAFE_PATH_REGEX` + `ALLOWED_PATH_PREFIXES = /^(v[0-9]+|ws)\/finance\//i`):
+- Quote / Historical: `/api/yahoo/v8/finance/chart/{ticker}?interval=1d&range=5d`
+- Batch Quote: `/api/yahoo/v7/finance/quote?symbols={csv}`
+- Search: `/api/yahoo/v1/finance/search?q={query}&quotesCount=10`
+- Fundamentals: `/api/yahoo/v10/finance/quoteSummary/{ticker}?modules=financialData,defaultKeyStatistics`
 
-### Step 2 — Create the utility function
-```typescript
-// src/utils/yahoo/yahooNewFeature.ts
-import { yahooFetch } from "./yahooCore";
+### Step 2 — Create the Utility Function in `src/utils/yahoo/`
+- Import `yahooFetch` from `./yahooCore`.
+- Encode ticker symbols with `encodeURIComponent()`.
+- Handle `null` / partial fields gracefully without `any`.
+- Never import from `@/stores`, `@/hooks`, `@/components`, or `@/utils/analyzers` (enforced by ESLint `no-restricted-imports`).
 
-export interface NewFeatureData {
-  // typed response fields
-}
+### Step 3 — Create or Update Hook & Barrel Exports
+- Add re-export to `src/utils/yahoo/yahooFinance.ts` and `src/utils/index.ts`.
+- Expose async loading/error state via TanStack Query in `src/hooks/`.
 
-export async function fetchNewFeature(ticker: string): Promise<NewFeatureData | null> {
-  try {
-    const data = await yahooFetch(
-      `/api/yahoo/v8/finance/chart/${encodeURIComponent(ticker)}?interval=1d&range=5d`
-    );
-    return { /* parsed fields */ };
-  } catch {
-    return null;
-  }
-}
-```
-
-### Step 3 — Create the custom hook
-```typescript
-// src/hooks/useNewFeature.ts
-import { useState, useEffect } from "react";
-import { fetchNewFeature, type NewFeatureData } from "@/utils/yahoo/yahooNewFeature";
-
-export function useNewFeature(ticker: string) {
-  const [data, setData] = useState<NewFeatureData | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!ticker) return;
-    setLoading(true);
-    fetchNewFeature(ticker)
-      .then(setData)
-      .catch((e) => setError(String(e)))
-      .finally(() => setLoading(false));
-  }, [ticker]);
-
-  return { data, loading, error };
-}
-```
-
-### Step 4 — Update barrel exports
-- Add to `src/utils/yahoo/yahooFinance.ts` (re-export)
-- Add to `src/hooks/index.ts`
-
-## Rules
-- **Always use `yahooFetch()`** — never raw `fetch()` against Yahoo Finance
-- **Always handle null returns** — Yahoo Finance can return incomplete data
-- **Encode ticker symbols** — use `encodeURIComponent()` for tickers in URLs
-- **Type all response fields** — no `any`, parse only what you need
-- **Proxy URL prefix** — always `/api/yahoo/` not `https://query1.finance.yahoo.com/`
-
-## Known Limitations
-- FRED API (`api.stlouisfed.org`) times out on Vercel Edge Runtime — use World Bank instead for macro data
-- Yahoo Finance crumb/cookie auth is handled by `yahooCore.ts` — don't re-implement it
-- Wilshire 5000 index (`^W5000`) is the best available market-cap proxy; actual trillions require a multiplier
+## Operational Notes
+- **Cookie/Crumb Auth**: Handled centrally in `api/_lib/yahooCrumb.ts` (shared by both Vercel Edge `api/proxy.ts` and local `vite/devApiProxy.ts`). Never implement crumb auth in `src/utils/yahoo/`.
+- **Comma Preservation**: Both `vite/devApiProxy.ts` and `api/proxy.ts` preserve literal commas in query parameters (`modules=a,b`) because `URLSearchParams.toString()` re-encodes commas to `%2C` and breaks Yahoo `quoteSummary`.
+- **FRED Macro Data**: Handled via `api/fred.ts` (`ALLOWED_SERIES = {"WILL5000INDFC", "GDP"}`) with `AbortSignal.timeout(10_000)` and 1-day edge caching (`s-maxage=86400`).

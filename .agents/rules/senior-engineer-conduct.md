@@ -1,5 +1,6 @@
 ---
-description: "AI 에이전트가 엄격하게 준수해야 할 행동 규범"
+trigger: always_on
+description: "안전 우선, 무단 행동 금지, CoT 사고 강제, 뒷정리 및 자기 수정 행동 규범"
 ---
 
 # Senior Engineer Conduct (엄격한 행동 규범)

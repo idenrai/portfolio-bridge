@@ -1,6 +1,12 @@
+---
+trigger: glob
+globs: "**/public/gurus/**, **/src/utils/gurus.ts, **/src/components/gurus/**"
+description: "구루 아바타(public/gurus/*.webp) 미니멀 화이트 라인 아트 투명 WebP 규격"
+---
+
 # Guru Avatar Image Style Specification (구루 아바타 스타일 규격)
 
-**Activation:** This rule is **ALWAYS ON** whenever creating, editing, or converting investment guru avatars in `public/gurus/*.webp`.
+**Activation:** `trigger: glob` (`**/public/gurus/**, **/src/utils/gurus.ts, **/src/components/gurus/**`) — 구루 아바타(`public/gurus/*.webp`) 및 구루 UI 작업 시 자동 로딩됩니다.
 
 ---
 
