@@ -67,7 +67,7 @@ export function FireResultCard({
       title={t.fire_res_years_label}
       action={
         !result.alreadyReached && result.successYear !== null ? (
-          <span className="border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-2xs font-bold text-emerald-400 tabular-nums">
+          <span className="border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-mono text-xs font-bold text-emerald-400 tabular-nums">
             {t.fire_kpi_compound_ratio(growthRatio.toFixed(1))}
           </span>
         ) : undefined
@@ -102,18 +102,18 @@ export function FireResultCard({
             </div>
 
             {hasWhatIf && sensitivity && (
-              <div className="flex flex-wrap items-center gap-1.5 border border-zinc-800 bg-black/50 px-2.5 py-1.5 font-mono text-3xs">
+              <div className="flex flex-wrap items-center gap-2 border border-zinc-800 bg-black/50 px-3 py-1.5 font-mono text-xs">
                 <span className="inline-flex items-center gap-1 font-bold text-amber-400 uppercase">
-                  <Zap aria-hidden="true" className="size-3" />
+                  <Zap aria-hidden="true" className="size-3.5" />
                   {t.fire_whatif_label}
                 </span>
                 {sensitivity.savingsBoostYearsSaved > 0 && (
-                  <span className="border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-emerald-300 tabular-nums">
+                  <span className="border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-emerald-300 tabular-nums">
                     {t.fire_whatif_savings(sensitivity.savingsBoostYearsSaved)}
                   </span>
                 )}
                 {sensitivity.returnBoostYearsSaved > 0 && (
-                  <span className="border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-cyan-300 tabular-nums">
+                  <span className="border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-cyan-300 tabular-nums">
                     {t.fire_whatif_return(sensitivity.returnBoostYearsSaved)}
                   </span>
                 )}
@@ -131,25 +131,35 @@ export function FireResultCard({
 
       {/* 2. 하단: 4대 핵심 재무 KPI 카드 그리드 */}
       {targetAmount > 0 && (
-        <div className="grid grid-cols-2 gap-3 font-mono sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 font-mono xl:grid-cols-4">
           {/* 목표 자산 */}
-          <div className="flex flex-col gap-1 border border-zinc-800 bg-zinc-900/40 p-3">
-            <div className="flex items-center gap-1.5 text-3xs font-semibold tracking-wider text-zinc-500 uppercase">
-              <Target aria-hidden="true" className="size-3 text-zinc-400" />
-              {t.fire_kpi_target_amount}
+          <div className="flex min-w-0 flex-col gap-1.5 border border-zinc-800 bg-zinc-900/40 p-3">
+            <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-zinc-400 uppercase">
+              <Target aria-hidden="true" className="size-3.5 shrink-0 text-zinc-300" />
+              <span className="truncate">{t.fire_kpi_target_amount}</span>
             </div>
-            <div className="text-sm font-bold text-zinc-100 tabular-nums">
+            <div
+              title={formatCurrency(targetAmount, baseCurrency, false)}
+              className="truncate text-base font-bold text-zinc-100 tabular-nums sm:text-lg"
+            >
               {formatCurrency(targetAmount, baseCurrency, true)}
             </div>
           </div>
 
           {/* 총 저축 원금 */}
-          <div className="flex flex-col gap-1 border border-zinc-800 bg-zinc-900/40 p-3">
-            <div className="flex items-center gap-1.5 text-3xs font-semibold tracking-wider text-zinc-500 uppercase">
-              <PiggyBank aria-hidden="true" className="size-3 text-cyan-400" />
-              {t.fire_kpi_total_contributions}
+          <div className="flex min-w-0 flex-col gap-1.5 border border-zinc-800 bg-zinc-900/40 p-3">
+            <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-zinc-400 uppercase">
+              <PiggyBank aria-hidden="true" className="size-3.5 shrink-0 text-cyan-400" />
+              <span className="truncate">{t.fire_kpi_total_contributions}</span>
             </div>
-            <div className="text-sm font-bold text-zinc-100 tabular-nums">
+            <div
+              title={
+                totalContributions !== null
+                  ? formatCurrency(totalContributions, baseCurrency, false)
+                  : undefined
+              }
+              className="truncate text-base font-bold text-zinc-100 tabular-nums sm:text-lg"
+            >
               {totalContributions !== null
                 ? formatCurrency(totalContributions, baseCurrency, true)
                 : "-"}
@@ -157,12 +167,19 @@ export function FireResultCard({
           </div>
 
           {/* 복리 창출 수익 */}
-          <div className="flex flex-col gap-1 border border-zinc-800 bg-zinc-900/40 p-3">
-            <div className="flex items-center gap-1.5 text-3xs font-semibold tracking-wider text-zinc-500 uppercase">
-              <TrendingUp aria-hidden="true" className="size-3 text-emerald-400" />
-              {t.fire_kpi_compound_growth}
+          <div className="flex min-w-0 flex-col gap-1.5 border border-zinc-800 bg-zinc-900/40 p-3">
+            <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-zinc-400 uppercase">
+              <TrendingUp aria-hidden="true" className="size-3.5 shrink-0 text-emerald-400" />
+              <span className="truncate">{t.fire_kpi_compound_growth}</span>
             </div>
-            <div className="text-sm font-bold text-emerald-400 tabular-nums">
+            <div
+              title={
+                compoundGrowth !== null
+                  ? `+${formatCurrency(compoundGrowth, baseCurrency, false)}`
+                  : undefined
+              }
+              className="truncate text-base font-bold text-emerald-400 tabular-nums sm:text-lg"
+            >
               {compoundGrowth !== null
                 ? `+${formatCurrency(compoundGrowth, baseCurrency, true)}`
                 : "-"}
@@ -170,12 +187,12 @@ export function FireResultCard({
           </div>
 
           {/* FIRE 마일스톤 */}
-          <div className="flex flex-col gap-1 border border-zinc-800 bg-zinc-900/40 p-3">
-            <div className="flex items-center gap-1.5 text-3xs font-semibold tracking-wider text-zinc-500 uppercase">
-              <Hourglass aria-hidden="true" className="size-3 text-amber-400" />
-              {t.fire_kpi_years_to_fire}
+          <div className="flex min-w-0 flex-col gap-1.5 border border-zinc-800 bg-zinc-900/40 p-3">
+            <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-zinc-400 uppercase">
+              <Hourglass aria-hidden="true" className="size-3.5 shrink-0 text-amber-400" />
+              <span className="truncate">{t.fire_kpi_years_to_fire}</span>
             </div>
-            <div className="text-sm font-bold text-amber-300 tabular-nums">
+            <div className="truncate text-base font-bold text-amber-300 tabular-nums sm:text-lg">
               {result.alreadyReached
                 ? t.fire_kpi_already_achieved
                 : result.successYear !== null
@@ -200,25 +217,25 @@ export function FireResultCard({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Hourglass aria-hidden="true" className="size-4 text-emerald-400" />
-                <span className="text-xs font-semibold text-zinc-200">
+                <span className="text-sm font-semibold text-zinc-200">
                   {t.fire_longevity_title}
                 </span>
               </div>
-              <span className="inline-flex items-center gap-1 border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-2xs font-semibold text-emerald-300">
+              <span className="inline-flex items-center gap-1 border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-300">
                 {t.fire_longevity_badge(result.retirementYears)}
               </span>
             </div>
 
             {/* 시각적 라이프사이클 타임라인 */}
             <div className="space-y-1.5 pt-1">
-              <div className="flex items-center justify-between text-3xs font-medium text-zinc-500">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs font-medium text-zinc-300">
                 {currentAge !== null && <span>{t.fire_timeline_current_age(currentAge)}</span>}
                 <span className="font-bold text-emerald-400">
                   {t.fire_timeline_target_age(result.successAge)}
                 </span>
                 <span>{t.fire_timeline_longevity_age}</span>
               </div>
-              <div className="relative flex h-2 w-full overflow-hidden bg-zinc-800">
+              <div className="relative flex h-2.5 w-full overflow-hidden bg-zinc-800">
                 {accumPct > 0 && (
                   <div
                     className="h-full bg-amber-500/80 transition-all duration-500"
@@ -233,14 +250,14 @@ export function FireResultCard({
               </div>
             </div>
 
-            <p className="text-2xs leading-relaxed text-zinc-400">
+            <p className="text-xs leading-relaxed text-zinc-300">
               {t.fire_longevity_desc(result.successAge, result.retirementYears)}
             </p>
 
             {/* 30년 초과 시 조기 은퇴 장기 인출 리스크 알림 */}
             {result.isExtendedRetirement && (
-              <div className="flex items-start gap-2 border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-3xs leading-relaxed text-amber-300">
-                <AlertTriangle aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-amber-400" />
+              <div className="flex items-start gap-2.5 border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-xs leading-relaxed text-amber-200">
+                <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-400" />
                 <span>{t.fire_longevity_warning_extended}</span>
               </div>
             )}

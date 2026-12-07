@@ -19,17 +19,52 @@ interface FireChartProps {
   successYear?: number | null;
 }
 
+const AXIS_TICK_STYLE = { fontFamily: "Fira Code, monospace", fill: "#a1a1aa" } as const;
+
+interface FireReachedLabelProps {
+  viewBox?: { x?: number; y?: number };
+  text: string;
+  align: "left" | "center" | "right";
+}
+
+function FireReachedLabel({ viewBox, text, align }: FireReachedLabelProps) {
+  if (typeof viewBox?.x !== "number" || typeof viewBox?.y !== "number") {
+    return null;
+  }
+  const textX = align === "right" ? viewBox.x - 6 : align === "left" ? viewBox.x + 6 : viewBox.x;
+  const textY = align === "center" ? Math.max(12, viewBox.y - 6) : viewBox.y + 14;
+  const anchor = align === "right" ? "end" : align === "left" ? "start" : "middle";
+  return (
+    <text
+      x={textX}
+      y={textY}
+      textAnchor={anchor}
+      fill="#34d399"
+      fontSize={11}
+      fontWeight={700}
+      fontFamily="Fira Code, monospace"
+    >
+      {text}
+    </text>
+  );
+}
+
 export function FireChart({ data, successYear }: FireChartProps) {
   const t = useT();
   const baseCurrency = useSettingsStore((s) => s.baseCurrency);
 
   if (!data || data.length === 0) return null;
 
+  const maxYear = data[data.length - 1]?.year ?? 1;
+  const successRatio = successYear && maxYear > 0 ? successYear / maxYear : 0.5;
+  const labelAlign: "left" | "center" | "right" =
+    successRatio > 0.65 ? "right" : successRatio < 0.35 ? "left" : "center";
+
   return (
     <Card
       title={t.fire_chart_title}
       action={
-        <div className="flex flex-wrap items-center gap-3 font-mono text-2xs font-medium text-zinc-400">
+        <div className="flex flex-wrap items-center gap-3 font-mono text-xs font-medium text-zinc-300">
           <span className="flex items-center gap-1.5">
             <span className="inline-block size-2 rounded-none bg-emerald-400" />
             {t.fire_chart_asset}
@@ -50,7 +85,7 @@ export function FireChart({ data, successYear }: FireChartProps) {
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart
             data={data}
-            margin={{ top: 20, right: 10, left: 10, bottom: 0 }}
+            margin={{ top: 22, right: 12, left: 0, bottom: 0 }}
           >
             <defs>
               <linearGradient id="colorAsset" x1="0" y1="0" x2="0" y2="1">
@@ -62,20 +97,20 @@ export function FireChart({ data, successYear }: FireChartProps) {
             <XAxis
               dataKey="year"
               unit="Y"
-              stroke="#52525b"
-              fontSize={11}
+              stroke="#a1a1aa"
+              fontSize={12}
               tickLine={false}
               axisLine={false}
-              tick={{ fontFamily: "Fira Code, monospace" }}
+              tick={AXIS_TICK_STYLE}
             />
             <YAxis
-              stroke="#52525b"
-              fontSize={11}
+              stroke="#a1a1aa"
+              fontSize={12}
               tickLine={false}
               axisLine={false}
               tickFormatter={(val: number) => formatCurrency(val, baseCurrency, true)}
-              width={75}
-              tick={{ fontFamily: "Fira Code, monospace" }}
+              width={72}
+              tick={AXIS_TICK_STYLE}
             />
             <Tooltip
               content={({ active, payload }) => {
@@ -83,7 +118,7 @@ export function FireChart({ data, successYear }: FireChartProps) {
                 const point = payload[0].payload as FireDataPoint;
                 return (
                   <div className="rounded-none border border-zinc-800 bg-zinc-950 p-3 font-mono text-xs shadow-none">
-                    <p className="border-b border-zinc-800/80 pb-1 font-mono text-2xs font-semibold text-zinc-300">
+                    <p className="border-b border-zinc-800/80 pb-1 font-mono text-xs font-semibold text-zinc-200">
                       {t.fire_tooltip_year(point.year, point.age)}
                     </p>
                     <div className="mt-2 space-y-1.5 text-xs">
@@ -119,14 +154,7 @@ export function FireChart({ data, successYear }: FireChartProps) {
                 stroke="#10b981"
                 strokeDasharray="4 4"
                 strokeWidth={1.5}
-                label={{
-                  value: `[FIRE REACHED: ${successYear}Y]`,
-                  position: "top",
-                  fill: "#34d399",
-                  fontSize: 9,
-                  fontWeight: 700,
-                  fontFamily: "Fira Code, monospace",
-                }}
+                label={<FireReachedLabel text={`[FIRE REACHED: ${successYear}Y]`} align={labelAlign} />}
               />
             )}
             <Area

@@ -134,7 +134,7 @@ export function FireAdvancedAssumptions({
               step="0.5"
               min={0}
               max={30}
-              className="w-16 rounded-none border border-zinc-700 bg-zinc-950 px-1.5 py-0.5 text-right font-mono text-xs font-bold text-amber-400 tabular-nums focus:border-amber-400 focus:outline-none"
+              className="w-16 rounded-none border border-zinc-700 bg-zinc-950 px-1.5 py-0.5 text-right font-mono text-sm font-bold text-amber-400 tabular-nums focus:border-amber-400 focus:outline-none"
               value={editingField === "return" ? returnDraft : String(expectedReturnRate)}
               onFocus={() => {
                 setReturnDraft(String(expectedReturnRate));
@@ -143,7 +143,7 @@ export function FireAdvancedAssumptions({
               onChange={(e) => handleReturnChange(e.target.value)}
               onBlur={handleReturnBlur}
             />
-            <span className="text-2xs text-zinc-400">%</span>
+            <span className="text-xs text-zinc-400">%</span>
           </div>
         </div>
         <input
@@ -160,7 +160,7 @@ export function FireAdvancedAssumptions({
           onChange={(e) => setExpectedReturnRate(clamp(Number(e.target.value), 0, 30))}
           className="h-1.5 w-full cursor-pointer appearance-none rounded-none bg-zinc-800 accent-amber-400 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
         />
-        <p className="font-sans text-3xs leading-relaxed text-zinc-500">
+        <p className="font-sans text-xs leading-relaxed text-zinc-400">
           {t.fire_helper_expected_return}
         </p>
       </div>
@@ -178,7 +178,7 @@ export function FireAdvancedAssumptions({
               step="0.1"
               min={1}
               max={10}
-              className="w-16 rounded-none border border-zinc-700 bg-zinc-950 px-1.5 py-0.5 text-right font-mono text-xs font-bold text-cyan-400 tabular-nums focus:border-cyan-400 focus:outline-none"
+              className="w-16 rounded-none border border-zinc-700 bg-zinc-950 px-1.5 py-0.5 text-right font-mono text-sm font-bold text-cyan-400 tabular-nums focus:border-cyan-400 focus:outline-none"
               value={editingField === "swr" ? swrDraft : String(safeWithdrawalRate)}
               onFocus={() => {
                 setSwrDraft(String(safeWithdrawalRate));
@@ -187,7 +187,7 @@ export function FireAdvancedAssumptions({
               onChange={(e) => handleSwrChange(e.target.value)}
               onBlur={handleSwrBlur}
             />
-            <span className="text-2xs text-zinc-400">%</span>
+            <span className="text-xs text-zinc-400">%</span>
           </div>
         </div>
         <input
@@ -204,7 +204,7 @@ export function FireAdvancedAssumptions({
           onChange={(e) => setSafeWithdrawalRate(clamp(Number(e.target.value), 1, 10))}
           className="h-1.5 w-full cursor-pointer appearance-none rounded-none bg-zinc-800 accent-cyan-400 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
         />
-        <p className="font-sans text-3xs leading-relaxed text-zinc-500">
+        <p className="font-sans text-xs leading-relaxed text-zinc-400">
           {t.fire_helper_safe_withdrawal}
         </p>
       </div>
@@ -232,7 +232,7 @@ export function FireAdvancedAssumptions({
             type="text"
             inputMode="numeric"
             className={cn(
-              "w-full rounded-none border border-zinc-800 bg-zinc-950 px-3 py-1.5 pr-14 font-mono text-xs font-medium text-white tabular-nums transition-colors focus:border-amber-400 focus:outline-none",
+              "w-full rounded-none border border-zinc-800 bg-zinc-950 px-3 py-1.5 pr-14 font-mono text-sm font-medium text-white tabular-nums transition-colors focus:border-amber-400 focus:outline-none",
               usePortfolioAssets && "cursor-not-allowed bg-zinc-900/40 text-zinc-500",
             )}
             disabled={usePortfolioAssets}
@@ -255,7 +255,7 @@ export function FireAdvancedAssumptions({
               }
             }}
           />
-          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-2xs font-semibold text-zinc-500">
+          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-xs font-semibold text-zinc-400">
             {baseCurrency}
           </span>
         </div>
@@ -271,14 +271,14 @@ export function FireAdvancedAssumptions({
             <button
               type="button"
               onClick={() => setCurrentAge(null)}
-              className="flex cursor-pointer items-center gap-1 rounded-none border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 font-mono text-3xs font-medium text-zinc-300 transition-colors hover:border-amber-400/50 hover:text-amber-300 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
+              className="flex cursor-pointer items-center gap-1 rounded-none border border-zinc-700 bg-zinc-900 px-2 py-0.5 font-mono text-xs font-medium text-zinc-300 transition-colors hover:border-amber-400/50 hover:text-amber-300 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
               title={t.fire_reset_to_profile_age}
             >
-              <RotateCcw aria-hidden="true" className="size-2.5" />
+              <RotateCcw aria-hidden="true" className="size-3" />
               <span>{t.fire_reset_to_profile_age}</span>
             </button>
           ) : currentAge === null && profileAge !== null ? (
-            <span className="rounded-none border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-3xs font-medium text-emerald-400">
+            <span className="rounded-none border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-xs font-medium text-emerald-400">
               {t.fire_profile_age_linked(profileAge)}
             </span>
           ) : null}
@@ -289,7 +289,7 @@ export function FireAdvancedAssumptions({
             type="number"
             min={10}
             max={100}
-            className="w-full rounded-none border border-zinc-800 bg-zinc-950 px-3 py-1.5 pr-12 font-mono text-xs font-medium text-white tabular-nums transition-colors focus:border-amber-400 focus:outline-none"
+            className="w-full rounded-none border border-zinc-800 bg-zinc-950 px-3 py-1.5 pr-12 font-mono text-sm font-medium text-white tabular-nums transition-colors focus:border-amber-400 focus:outline-none"
             placeholder={profileAge !== null ? String(profileAge) : t.fire_age_placeholder}
             value={editingField === "age" ? ageDraft : (currentAge ?? "")}
             onFocus={() => {
@@ -299,7 +299,7 @@ export function FireAdvancedAssumptions({
             onChange={(e) => handleAgeChange(e.target.value)}
             onBlur={handleAgeBlur}
           />
-          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-2xs text-zinc-500">
+          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-xs text-zinc-400">
             {t.fire_age_unit}
           </span>
         </div>
