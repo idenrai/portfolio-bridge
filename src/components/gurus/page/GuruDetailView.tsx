@@ -164,8 +164,8 @@ export function GuruDetailView({
                         title={t[GURU_STATUS_KEYS[guruMeta.status]] as string}
                         className={
                           guruMeta.status === "active"
-                            ? "rounded-none border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-3xs font-semibold text-emerald-400"
-                            : "rounded-none border border-zinc-700 bg-zinc-900 px-2 py-0.5 font-mono text-3xs font-semibold text-zinc-300"
+                            ? "rounded-none border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-xs-plus font-semibold text-emerald-400"
+                            : "rounded-none border border-zinc-700 bg-zinc-900 px-2 py-0.5 font-mono text-xs-plus font-semibold text-zinc-300"
                         }
                       >
                         {guruMeta.status === "historical"
@@ -174,29 +174,29 @@ export function GuruDetailView({
                             ? "[ RET ]"
                             : `● ${t.guru_status_active}`}
                       </span>
-                      <span className="rounded-none border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-3xs font-semibold text-amber-400 tabular-nums">
+                      <span className="rounded-none border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-xs-plus font-semibold text-amber-400 tabular-nums">
                         SINCE ’{GURU_SINCE_YEARS[selectedGuru.id] || "26"}
                       </span>
-                      <span className="rounded-none border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-3xs font-medium text-zinc-300">
+                      <span className="rounded-none border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-xs-plus font-medium text-zinc-300">
                         #{t[GURU_TAG_KEYS[guruMeta.category]] as string}
                       </span>
                       {guruMeta.secondaryCategory && (
-                        <span className="rounded-none border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-3xs font-medium text-zinc-400">
+                        <span className="rounded-none border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-xs-plus font-medium text-zinc-300">
                           #{t[GURU_TAG_KEYS[guruMeta.secondaryCategory]] as string}
                         </span>
                       )}
                     </div>
                     <div className="mt-3 grid grid-cols-2 border border-zinc-800 bg-black/50 text-left font-mono">
-                      <div className="border-r border-zinc-800 px-2.5 py-1.5">
-                        <p className="text-4xs tracking-wider text-zinc-500 uppercase">
+                      <div className="border-r border-zinc-800 px-2.5 py-2">
+                        <p className="text-xs-plus tracking-wider text-zinc-400 uppercase">
                           {t.guru_spec_risk}
                         </p>
                         <p className="mt-0.5 text-xs font-semibold text-zinc-200">
                           {t[GURU_RISK_KEYS[guruMeta.risk]] as string}
                         </p>
                       </div>
-                      <div className="px-2.5 py-1.5">
-                        <p className="text-4xs tracking-wider text-zinc-500 uppercase">
+                      <div className="px-2.5 py-2">
+                        <p className="text-xs-plus tracking-wider text-zinc-400 uppercase">
                           {t.guru_spec_horizon}
                         </p>
                         <p className="mt-0.5 text-xs font-semibold text-zinc-200">

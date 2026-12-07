@@ -308,9 +308,9 @@ Features:
 
 ### Initial State (Hero Grid)
 
-When no guru is selected, the page displays a responsive grid (Hero Grid) of all available gurus to encourage user selection. Cards keep a sharp `rounded-none` `aspect-card` (1.586:1) ratio with centered avatars, name/firm bottom-left, `Since` year bottom-right, and top-right micro badges (`QUANT` for analyzer-backed gurus, `HIST`/`RET` for historical/retired status, and category tag).
+When no guru is selected, the page displays a responsive grid (Hero Grid) of all available gurus to encourage user selection. Cards keep a sharp `rounded-none` flex-column layout (`min-h-40 sm:min-h-44`) with a single-row header (`QUANT` micro badge left, truncated `text-xs-plus` category tag right), centered `size-12 sm:size-14` avatars, name/firm bottom-left, and status/year (`HIST`/`RET`/`SINCE` + `’XX`) bottom-right.
 
-구루가 선택되지 않은 초기 상태에서는 반응형 그리드(Hero Grid) 형태로 모든 구루 목록을 표시합니다. 각 카드는 블룸버그 단말기 규격의 직각(`rounded-none`) 1.586:1 비율을 유지하며 정중앙 아바타, 좌측 하단 이름/소속, 우측 하단 `Since` 연도와 함께 우측 상단에 `QUANT`(정량 분석기 지원)·`HIST`/`RET`(상태)·카테고리 마이크로 배지를 표시합니다.
+구루가 선택되지 않은 초기 상태에서는 반응형 그리드(Hero Grid) 형태로 모든 구루 목록을 표시합니다. 각 카드는 블룸버그 단말기 규격의 직각(`rounded-none`) 플렉스 컬럼 레이아웃(`min-h-40 sm:min-h-44`)으로, 1행 상단 헤더(좌측 `QUANT` 배지·우측 `text-xs-plus` 카테고리 태그), 중앙 정렬 아바타(`size-12 sm:size-14`), 좌측 하단 이름/소속, 우측 하단 상태(`HIST`/`RET`/`SINCE` + 연도)를 일관된 높이로 표시합니다.
 
 ### Firm Name Formatting
 
@@ -320,9 +320,9 @@ Guru firm names often include parentheses (e.g., `Berkshire Hathaway (Chairman)`
 
 ### Detail View
 
-Once a guru is selected, the selector converts into a compact single-row horizontal strip (`GuruSelector`) at the top (saving vertical above-the-fold space without redundant section captions), revealing the 12-column detail view below with a sticky left profile panel (`max-w-56` avatar, status/tag badges, 2-column risk/horizon spec grid, philosophy, quotes) and a scrollable right panel (AI prompt banner, Bloomberg-tokenized pie/radar charts with Portfolio Sync score, rebalancing table, and specialist analyzers).
+Once a guru is selected, the selector converts into a compact single-row horizontal strip (`GuruSelector`) at the top (saving vertical above-the-fold space without redundant section captions), revealing the 12-column detail view below with a sticky left profile panel (`max-w-56` avatar, status/tag badges, 2-column risk/horizon spec grid, philosophy, quotes) and a scrollable right panel (mobile-stacked `GuruAIPromptBanner` command deck `flex-col sm:flex-row`, Bloomberg-tokenized pie/radar charts with Portfolio Sync score, responsive `GuruRebalanceTable` showing a 2-line `sm:hidden` list on mobile and a 5-column table on desktop, and specialist analyzers).
 
-구루가 선택되면 목록은 상단의 1행 컴팩트 가로 스트립 선택기(`GuruSelector`)로 전환되어(불필요한 서브 라벨 제거 및 첫 화면 밀도 향상) 그 아래에 12열 상세 뷰가 나타납니다. 좌측 고정 패널(`max-w-56` 아바타, 상태/카테고리 배지, 위험·호흡 2칸 스펙 바, 투자 철학, 명언)과 우측 스크롤 패널(AI 프롬프트 배너, 블룸버그 토큰 차트 및 포트폴리오 일치도, 리밸런싱 표, 정량 분석기)이 나란히 배치됩니다.
+구루가 선택되면 목록은 상단의 1행 컴팩트 가로 스트립 선택기(`GuruSelector`)로 전환되어(불필요한 서브 라벨 제거 및 첫 화면 밀도 향상) 그 아래에 12열 상세 뷰가 나타납니다. 좌측 고정 패널(`max-w-56` 아바타, 상태/카테고리 배지, 위험·호흡 2칸 스펙 바, 투자 철학, 명언)과 우측 스크롤 패널(모바일 1열 스택 `GuruAIPromptBanner` 커맨드 덱, 블룸버그 토큰 차트 및 포트폴리오 일치도, 모바일 2줄 리스트(`sm:hidden`)·데스크톱 5열 표가 결합된 반응형 `GuruRebalanceTable`, 정량 분석기)이 나란히 배치됩니다.
 
 ```
 12-col grid
@@ -334,8 +334,8 @@ Once a guru is selected, the selector converts into a compact single-row horizon
 
 | Context | Size | Rationale |
 |---------|------|-----------|
-| Hero Grid (Gurus) | `aspect-[1.586/1]`, avatar `w-[28%]` | Sharp terminal card proportions with centered avatar across all viewports |
-| GuruSelector strip | `w-56 sm:w-60` compact row, avatar `size-9` (36px) | Single-row horizontal ticker switcher keeping profile + AI banner + charts above the fold |
+| Hero Grid (Gurus) | `min-h-40 sm:min-h-44`, avatar `size-12 sm:size-14` | Uniform card heights with single-row badges and centered avatar across all viewports |
+| GuruSelector strip | `w-60 sm:w-64` compact row, avatar `size-9` (36px) | Single-row horizontal ticker switcher keeping profile + AI banner + charts above the fold |
 | Profile panel | `w-full max-w-56 aspect-square` (224px) | Compact editorial portrait keeping badges, spec grid, and philosophy visible at first glance |
 
 상단 구루 선택기는 1행 컴팩트 스트립(`size-9` 아바타)으로 구성해 세로 공간을 절약하고, 프로필 패널 아바타는 `max-w-56`으로 정돈해 첫 화면에서 상태 배지·스펙·투자 철학이 함께 노출되도록 설계했습니다.

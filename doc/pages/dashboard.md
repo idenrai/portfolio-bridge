@@ -121,9 +121,9 @@ Automatically generated alerts. Each alert can be individually dismissed (persis
 
 ### P&L Ranked Bar-List Widget (`PnLWaterfallChart.tsx`)
 
-Modern fintech-styled bidirectional ranked bar-list widget visualizing profit and loss by aggregated holding (using `summary.holdings`). Features 0% text truncation with a 2-tier asset metadata display (Name + Market / Ticker / Asset Type), a zero-line centered bidirectional gauge (Loss in blue on left, Gain in red on right), tabular right-aligned P&L amount and return percentages, interactive sort controls (`By Impact`, `By Gain`, `By Return`), and a `Top 20 / Show All` item toggle. Synchronizes seamlessly with the top Filter Bar. Lazy loaded with `ChartSkeleton` fallback.
+Sharp `rounded-none` Bloomberg terminal bidirectional ranked bar-list widget visualizing profit and loss by aggregated holding (using `summary.holdings`). Uses a responsive 2-row stack on mobile (row 1: asset metadata + tabular P&L/return; row 2: full-width diverging gauge bar with centered zero-line) and a unified 3-column horizontal row (`sm:contents`) on desktop, paired with accessible `role="group"`/`aria-pressed` sort controls (`By Impact`, `By Gain`, `By Return`) and a `Top 20 / Show All` item toggle. Synchronizes seamlessly with the top Filter Bar. Lazy loaded with `ChartSkeleton` fallback.
 
-보유 종목별 손익을 시각화하는 모던 핀테크 스타일의 양방향 게이지 바 리스트 위젯입니다 (`summary.holdings` 기반). 2열 종목 메타데이터(이름 + 시장/티커/자산유형)를 통해 텍스트 잘림을 완전히 해소하고, 중앙 제로 기준선 중심의 양방향 게이지(좌측 파란색 손실, 우측 빨간색 수익)와 우측 표 형식의 손익/수익률 컬럼을 제공합니다. 인터랙티브 정렬 세그먼트(`절댓값순`, `수익순`, `수익률순`) 및 `상위 20개 / 전체 보기` 토글을 지원하며, 상단 필터 바와 완벽하게 연동됩니다. `ChartSkeleton` 스켈레톤 UI를 통해 지연 로딩됩니다.
+보유 종목별 손익을 시각화하는 직각(`rounded-none`) 블룸버그 터미널 양방향 게이지 바 리스트 위젯입니다 (`summary.holdings` 기반). 모바일에서는 2단 스택(1행: 종목 메타데이터·손익/수익률, 2행: 전폭 양방향 게이지 바)으로, 데스크톱에서는 단일 3열 수평 행(`sm:contents`)으로 반응형 전환되며, `role="group"`·`aria-pressed` 접근성이 적용된 정렬 세그먼트(`절댓값순`, `수익순`, `수익률순`) 및 `상위 20개 / 전체 보기` 토글을 제공합니다. 상단 필터 바와 완벽하게 연동되며 `ChartSkeleton` 스켈레톤 UI를 통해 지연 로딩됩니다.
 
 ### Portfolio History Chart (`PortfolioHistoryChart.tsx`)
 

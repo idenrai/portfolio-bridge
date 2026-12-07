@@ -83,7 +83,7 @@ export function FireInputForm() {
             }
             className="cursor-pointer border-r border-zinc-800 px-3 py-2 text-left transition-colors hover:bg-zinc-900/60 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
           >
-            <span className="flex items-center gap-1.5 text-4xs font-semibold tracking-wider text-zinc-500 uppercase">
+            <span className="flex items-center gap-1.5 text-xs font-medium tracking-wider text-zinc-400 uppercase">
               <span
                 className={cn(
                   "inline-block size-1.5 rounded-none",
@@ -92,7 +92,7 @@ export function FireInputForm() {
               />
               {usePortfolioAssets ? t.fire_context_portfolio_linked : t.fire_context_manual}
             </span>
-            <p className="mt-0.5 truncate text-xs font-bold text-zinc-100 tabular-nums">
+            <p className="mt-1 truncate text-sm font-bold text-zinc-100 tabular-nums">
               {formatCurrency(activeAssetsInBase, baseCurrency, true)}
             </p>
           </button>
@@ -104,7 +104,7 @@ export function FireInputForm() {
             onClick={() => openAdvancedAndFocus("fire-current-age")}
             className="cursor-pointer px-3 py-2 text-left transition-colors hover:bg-zinc-900/60 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
           >
-            <span className="flex items-center gap-1.5 text-4xs font-semibold tracking-wider text-zinc-500 uppercase">
+            <span className="flex items-center gap-1.5 text-xs font-medium tracking-wider text-zinc-400 uppercase">
               <span
                 className={cn(
                   "inline-block size-1.5 rounded-none",
@@ -113,7 +113,7 @@ export function FireInputForm() {
               />
               {t.fire_age_label}
             </span>
-            <p className="mt-0.5 truncate text-xs font-bold text-zinc-100 tabular-nums">
+            <p className="mt-1 truncate text-sm font-bold text-zinc-100 tabular-nums">
               {effectiveAge !== null ? `${effectiveAge}${t.fire_age_unit}` : t.fire_context_age_unset}
             </p>
           </button>
@@ -122,7 +122,7 @@ export function FireInputForm() {
         {/* 핵심 1: 월 저축 가능 금액 */}
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <label htmlFor="fire-monthly-savings" className="text-xs font-semibold text-zinc-300">
+            <label htmlFor="fire-monthly-savings" className="text-sm font-semibold text-zinc-200">
               {t.fire_monthly_savings}
             </label>
             {profileMonthlyBudget !== null && profileMonthlyBudget > 0 && (
@@ -131,7 +131,7 @@ export function FireInputForm() {
                 onClick={() =>
                   setMonthlySavings(toKRW(profileMonthlyBudget, baseCurrency, exchangeRates))
                 }
-                className="cursor-pointer rounded-none border border-amber-500/30 bg-amber-500/10 px-2 py-1 font-mono text-3xs font-medium text-amber-300 transition-colors hover:border-amber-400 hover:bg-amber-400 hover:text-black focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
+                className="cursor-pointer rounded-none border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-mono text-xs font-medium text-amber-300 transition-colors hover:border-amber-400 hover:bg-amber-400 hover:text-black focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
               >
                 {t.fire_profile_budget_apply(
                   formatCurrency(profileMonthlyBudget, baseCurrency, true),
@@ -144,7 +144,7 @@ export function FireInputForm() {
               id="fire-monthly-savings"
               type="text"
               inputMode="numeric"
-              className="w-full rounded-none border border-zinc-800 bg-black px-3 py-2 pr-14 font-mono text-sm font-medium text-white tabular-nums transition-colors focus:border-amber-400 focus:outline-none"
+              className="w-full rounded-none border border-zinc-800 bg-black px-3 py-2 pr-14 font-mono text-base font-medium text-white tabular-nums transition-colors focus:border-amber-400 focus:outline-none"
               value={
                 monthlySavings
                   ? formatWithComma(
@@ -158,7 +158,7 @@ export function FireInputForm() {
                 )
               }
             />
-            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-2xs font-semibold text-zinc-500">
+            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-xs font-semibold text-zinc-400">
               {baseCurrency}
             </span>
           </div>
@@ -169,7 +169,7 @@ export function FireInputForm() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label
               htmlFor={mode === "expense" ? "fire-monthly-expense" : "fire-target-amount"}
-              className="text-xs font-semibold text-zinc-300"
+              className="text-sm font-semibold text-zinc-200"
             >
               {t.fire_goal_label}
             </label>
@@ -183,10 +183,10 @@ export function FireInputForm() {
                 aria-pressed={mode === "expense"}
                 onClick={() => setMode("expense")}
                 className={cn(
-                  "cursor-pointer rounded-none px-2.5 py-1 text-3xs font-semibold transition-colors focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none",
+                  "cursor-pointer rounded-none px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none",
                   mode === "expense"
                     ? "bg-amber-500/20 text-amber-300"
-                    : "text-zinc-500 hover:text-zinc-200",
+                    : "text-zinc-400 hover:text-zinc-200",
                 )}
               >
                 {t.fire_mode_expense_short}
@@ -196,10 +196,10 @@ export function FireInputForm() {
                 aria-pressed={mode === "target"}
                 onClick={() => setMode("target")}
                 className={cn(
-                  "cursor-pointer rounded-none px-2.5 py-1 text-3xs font-semibold transition-colors focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none",
+                  "cursor-pointer rounded-none px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none",
                   mode === "target"
                     ? "bg-amber-500/20 text-amber-300"
-                    : "text-zinc-500 hover:text-zinc-200",
+                    : "text-zinc-400 hover:text-zinc-200",
                 )}
               >
                 {t.fire_mode_target_short}
@@ -214,7 +214,7 @@ export function FireInputForm() {
                   id="fire-monthly-expense"
                   type="text"
                   inputMode="numeric"
-                  className="w-full rounded-none border border-zinc-800 bg-black px-3 py-2 pr-14 font-mono text-sm font-medium text-white tabular-nums transition-colors focus:border-amber-400 focus:outline-none"
+                  className="w-full rounded-none border border-zinc-800 bg-black px-3 py-2 pr-14 font-mono text-base font-medium text-white tabular-nums transition-colors focus:border-amber-400 focus:outline-none"
                   value={
                     monthlyExpense
                       ? formatWithComma(Number(monthlyExpenseInBase.toFixed(0)))
@@ -226,12 +226,12 @@ export function FireInputForm() {
                     )
                   }
                 />
-                <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-2xs font-semibold text-zinc-500">
+                <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-xs font-semibold text-zinc-400">
                   {baseCurrency}
                 </span>
               </div>
               {impliedTargetInBase > 0 && (
-                <p className="font-mono text-2xs text-amber-400/90 tabular-nums">
+                <p className="font-mono text-xs font-medium text-amber-400 tabular-nums">
                   → {t.fire_implied_target(
                     formatCurrency(impliedTargetInBase, baseCurrency, true),
                     safeWithdrawalRate,
@@ -245,7 +245,7 @@ export function FireInputForm() {
                 id="fire-target-amount"
                 type="text"
                 inputMode="numeric"
-                className="w-full rounded-none border border-zinc-800 bg-black px-3 py-2 pr-14 font-mono text-sm font-medium text-white tabular-nums transition-colors focus:border-amber-400 focus:outline-none"
+                className="w-full rounded-none border border-zinc-800 bg-black px-3 py-2 pr-14 font-mono text-base font-medium text-white tabular-nums transition-colors focus:border-amber-400 focus:outline-none"
                 value={
                   targetAmount
                     ? formatWithComma(
@@ -259,7 +259,7 @@ export function FireInputForm() {
                   )
                 }
               />
-              <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-2xs font-semibold text-zinc-500">
+              <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-xs font-semibold text-zinc-400">
                 {baseCurrency}
               </span>
             </div>
@@ -268,14 +268,14 @@ export function FireInputForm() {
 
         {/* 핵심 3: 통합 운용 시나리오 (3종 원클릭 프리셋) */}
         <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-2 font-mono">
-            <span className="font-sans text-xs font-semibold text-zinc-300">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
+            <span className="font-sans text-sm font-semibold text-zinc-200">
               {t.fire_scenario_label}
             </span>
             <span
               className={cn(
-                "text-3xs font-semibold tabular-nums",
-                matchedScenario ? "text-zinc-400" : "text-amber-400",
+                "text-xs font-semibold tabular-nums",
+                matchedScenario ? "text-zinc-300" : "text-amber-400",
               )}
             >
               {matchedScenario
@@ -296,16 +296,21 @@ export function FireInputForm() {
                     setSafeWithdrawalRate(s.swr);
                   }}
                   className={cn(
-                    "min-w-0 cursor-pointer rounded-none border p-2 text-center transition-colors focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none",
+                    "min-w-0 cursor-pointer rounded-none border px-2 py-2.5 text-center transition-colors focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none",
                     active
                       ? "border-amber-400 bg-amber-500/15 text-amber-300"
-                      : "border-zinc-800 bg-zinc-900/50 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200",
+                      : "border-zinc-800 bg-zinc-900/50 text-zinc-300 hover:border-zinc-700 hover:text-white",
                   )}
                 >
-                  <span className="block truncate text-2xs font-bold sm:text-xs">
+                  <span className="block truncate font-sans text-xs font-bold sm:text-sm">
                     {t[s.labelKey]}
                   </span>
-                  <span className="mt-0.5 block text-4xs tabular-nums opacity-80">
+                  <span
+                    className={cn(
+                      "mt-1 block text-xs font-medium whitespace-nowrap tabular-nums",
+                      active ? "text-amber-200" : "text-zinc-400",
+                    )}
+                  >
                     {s.ret}% / {s.swr}%
                   </span>
                 </button>
@@ -321,7 +326,7 @@ export function FireInputForm() {
             aria-expanded={showAdvanced}
             aria-controls="fire-advanced-panel"
             onClick={() => setShowAdvanced((prev) => !prev)}
-            className="flex w-full cursor-pointer items-center justify-between rounded-none border border-zinc-800 bg-zinc-900/40 px-3 py-2 font-mono text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-700 hover:text-white focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
+            className="flex w-full cursor-pointer items-center justify-between rounded-none border border-zinc-800 bg-zinc-900/40 px-3 py-2.5 font-mono text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-700 hover:text-white focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none sm:text-sm"
           >
             <span className="flex items-center gap-1.5">
               <SlidersHorizontal aria-hidden="true" className="size-3.5 text-amber-400" />

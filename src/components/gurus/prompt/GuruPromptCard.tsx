@@ -78,7 +78,7 @@ export function GuruPromptCard({
             onClick={() => onModeChange("full")}
             onKeyDown={handleTabKeyDown}
             className={cn(
-              "cursor-pointer rounded-none border px-3 py-1.5 font-mono text-xs font-semibold whitespace-nowrap transition-colors",
+              "cursor-pointer rounded-none border px-3 py-1.5 font-mono text-xs font-semibold whitespace-nowrap transition-colors focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none",
               !isFollowUp
                 ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
                 : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:bg-zinc-800 hover:text-zinc-200",
@@ -98,7 +98,7 @@ export function GuruPromptCard({
             onClick={() => onModeChange("followup")}
             onKeyDown={handleTabKeyDown}
             className={cn(
-              "cursor-pointer rounded-none border px-3 py-1.5 font-mono text-xs font-semibold whitespace-nowrap transition-colors",
+              "cursor-pointer rounded-none border px-3 py-1.5 font-mono text-xs font-semibold whitespace-nowrap transition-colors focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none",
               isFollowUp
                 ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-300"
                 : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:bg-zinc-800 hover:text-zinc-200",
@@ -117,10 +117,10 @@ export function GuruPromptCard({
         {/* Baseline Reset Button (when previous session exists) */}
         {prevSessionDate && (
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 font-mono text-3xs text-zinc-500">
-              <Calendar className="size-3 text-zinc-500" />
+            <span className="inline-flex items-center gap-1 font-mono text-xs text-zinc-400">
+              <Calendar aria-hidden="true" className="size-3.5 text-zinc-400" />
               <span className="tracking-wider uppercase">Base:</span>
-              <span className="text-zinc-300">{prevSessionDate}</span>
+              <span className="text-zinc-200">{prevSessionDate}</span>
             </span>
 
             <button
@@ -128,7 +128,7 @@ export function GuruPromptCard({
               onClick={onResetBaseline}
               title={t.guru_ai_baseline_reset_desc}
               className={cn(
-                "inline-flex cursor-pointer items-center gap-1 rounded-none border px-2 py-1 font-mono text-3xs font-medium whitespace-nowrap transition-colors",
+                "inline-flex cursor-pointer items-center gap-1 rounded-none border px-2 py-1 font-mono text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none",
                 baselineResetFeedback
                   ? "border-emerald-500/60 bg-emerald-500/20 text-emerald-300"
                   : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-700 hover:bg-zinc-800 hover:text-zinc-200",
@@ -136,12 +136,12 @@ export function GuruPromptCard({
             >
               {baselineResetFeedback ? (
                 <>
-                  <Check className="size-3 text-emerald-400" />
+                  <Check aria-hidden="true" className="size-3 text-emerald-400" />
                   <span>{t.guru_ai_session_saved}</span>
                 </>
               ) : (
                 <>
-                  <RefreshCw className="size-3 text-zinc-400" />
+                  <RefreshCw aria-hidden="true" className="size-3 text-zinc-400" />
                   <span>{t.guru_ai_baseline_reset}</span>
                 </>
               )}
@@ -163,7 +163,7 @@ export function GuruPromptCard({
       >
         {activeAssetsCount === 0 ? (
           <div className="flex items-center gap-2 rounded-none border border-amber-500/30 bg-amber-500/10 p-3 font-mono text-xs text-amber-400">
-            <AlertTriangle className="size-4 shrink-0" />
+            <AlertTriangle aria-hidden="true" className="size-4 shrink-0" />
             <span>{t.guru_ai_scope_empty_warning}</span>
           </div>
         ) : isFollowUp && !hasFollowUp ? (
@@ -173,7 +173,7 @@ export function GuruPromptCard({
             <button
               type="button"
               onClick={() => onModeChange("full")}
-              className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-none border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-300 hover:bg-amber-500/20"
+              className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-none border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-300 hover:bg-amber-500/20 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
             >
               <span>&gt; {t.guru_ai_tab_full}</span>
             </button>
@@ -196,7 +196,7 @@ export function GuruPromptCard({
               type="button"
               onClick={onCopy}
               className={cn(
-                "absolute right-3 bottom-3 shrink-0 cursor-pointer rounded-none border px-3 py-1.5 font-mono text-xs font-semibold shadow-none transition-colors",
+                "absolute right-3 bottom-3 shrink-0 cursor-pointer rounded-none border px-3 py-1.5 font-mono text-xs font-semibold shadow-none transition-colors focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none",
                 isFollowUp
                   ? "border-emerald-600/60 bg-emerald-900/80 text-emerald-100 hover:bg-emerald-800"
                   : "border-zinc-700 bg-zinc-900 text-white hover:border-zinc-500 hover:bg-zinc-800",
@@ -224,9 +224,9 @@ export function GuruPromptCard({
       </div>
 
       {/* ─── Search Warning Banner ───────────────────────────────────── */}
-      <div className="mt-1 flex items-start gap-2 rounded-none border border-yellow-500/20 bg-yellow-500/10 p-2.5 font-mono">
-        <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-yellow-500" />
-        <span className="text-2xs leading-relaxed text-yellow-500/90 sm:text-xs-plus">
+      <div className="mt-1 flex items-start gap-2 rounded-none border border-amber-500/30 bg-amber-500/10 p-2.5 font-mono">
+        <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-400" />
+        <span className="text-xs leading-relaxed text-amber-300">
           {t.guru_ai_search_warn}
         </span>
       </div>

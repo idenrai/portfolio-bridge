@@ -25,6 +25,10 @@ Dials: DESIGN_VARIANCE: 3 | MOTION_INTENSITY: 2 | VISUAL_DENSITY: 9
   - ❌ 둥근 모서리 남발 금지 (`rounded-none` 직각 테두리 고수)
   - ❌ 장식성 AI 아이콘 배제 (`Sparkles` 등 배제, 터미널 프롬프트 `>` 브래킷 `[ ]` 사용)
   - ❌ 카드 그림자 배제 (`shadow-*` 대신 1px 헤어라인 `border-zinc-800`)
+  - ❌ 10px 미만 극소 폰트 및 판독 불가 CJK 소형 텍스트 금지:
+    - `text-4xs`, `text-3xs`, `text-[8px]`, `text-[9px]`, SVG/차트 `fontSize < 11` 사용 금지
+    - `text-2xs`(10px)는 좁은 카드 내 영문·숫자 축약 배지(`QUANT`, `HIST`, `RET`, `AI`, `USD`)에만 제한 허용 (한글/일본어 라벨·설명·경고문 적용 금지)
+    - 모든 UI 라벨·보조문·타임라인·토글·경고문 기본 하한선은 `text-xs`(12px) 이상 (고밀도 테이블 헤더·컴팩트 CJK 배지에 한해 최소 `text-xs-plus` 11px 허용)
 
 상세 컬러 및 사이니지 토큰은 [블룸버그 디자인 토큰 참조서](./references/terminal-tokens.md)를 확인합니다.
 
@@ -43,6 +47,6 @@ Dials: DESIGN_VARIANCE: 3 | MOTION_INTENSITY: 2 | VISUAL_DENSITY: 9
 
 ## 3. UI 구현 4단계 실행 절차
 1. **마크업 & 직각 레이아웃 구성**: `rounded-none`, 1px 헤어라인, 고밀도 그리드/플렉스 배치.
-2. **타이포그래피 & 수치 정렬**: `font-mono tabular-nums` (`Fira Code`) 적용.
+2. **타이포그래피 & 수치 정렬**: `font-mono tabular-nums` (`Fira Code`) 적용 및 CJK 가독성 하한선 준수(라벨/보조문 최소 `text-xs` 12px, 컴팩트 테이블/배지 최소 `text-xs-plus` 11px).
 3. **WAI-ARIA 접근성 탑재**: 키보드 트래버설(`Tab`, `Enter`, `Escape`), 포커스 링, `aria-*` 속성 적용.
 4. **다국어(i18n) 동기화**: 신규 문자열 발생 시 `src/i18n/{ko,en,ja,de}.ts` 4개 국어 즉시 반영.

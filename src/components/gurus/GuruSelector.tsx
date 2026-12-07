@@ -118,7 +118,7 @@ export function GuruSelector({
         <div
           ref={isCustomSelected ? (el) => { selectedCardRef.current = el; } : null}
           className={cn(
-            "relative flex w-56 shrink-0 snap-start items-center gap-1 overflow-hidden rounded-none border transition-colors sm:w-60",
+            "relative flex w-60 shrink-0 snap-start items-center gap-1 overflow-hidden rounded-none border transition-colors sm:w-64",
             isCustomSelected
               ? "border-amber-400 bg-zinc-900 text-white"
               : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-amber-400/40",
@@ -148,11 +148,11 @@ export function GuruSelector({
             <div className="min-w-0 flex-1 font-mono">
               <div className="flex items-center gap-1">
                 <Terminal aria-hidden="true" className="size-2.5 shrink-0 text-amber-400" />
-                <span className="truncate text-3xs font-bold tracking-wider text-amber-400 uppercase">
+                <span className="truncate text-xs font-bold tracking-wider text-amber-400 uppercase">
                   {customGuruConfig.name || t.custom_guru_default_name}
                 </span>
               </div>
-              <p className="mt-0.5 truncate text-3xs tracking-wider text-zinc-400">
+              <p className="mt-0.5 truncate text-xs-plus tracking-wider text-zinc-400">
                 {strategyLabel}
               </p>
             </div>
@@ -161,7 +161,7 @@ export function GuruSelector({
           <div className="flex shrink-0 items-center gap-1 pr-2 font-mono">
             <span
               className={cn(
-                "rounded-none border px-1 py-0.5 text-4xs font-bold",
+                "rounded-none border px-1 py-0.5 text-2xs font-bold",
                 isCustomSelected
                   ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
                   : "border-zinc-800 bg-zinc-900 text-zinc-400",
@@ -202,7 +202,7 @@ export function GuruSelector({
               onClick={() => onSelect(guru)}
               aria-label={`${guruName(guru)}, ${guru.firm}`}
               className={cn(
-                "relative flex w-56 shrink-0 cursor-pointer snap-start items-center gap-2.5 overflow-hidden rounded-none border px-3 py-2.5 text-left transition-colors focus-visible:border-transparent focus-visible:ring-1 focus-visible:ring-amber-400 focus-visible:outline-none sm:w-60",
+                "relative flex w-60 shrink-0 cursor-pointer snap-start items-center gap-2.5 overflow-hidden rounded-none border px-3 py-2.5 text-left transition-colors focus-visible:border-transparent focus-visible:ring-1 focus-visible:ring-amber-400 focus-visible:outline-none sm:w-64",
                 isSelected
                   ? "border-amber-400 bg-zinc-900 text-white"
                   : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-600",
@@ -242,26 +242,26 @@ export function GuruSelector({
                 <GuruFirm
                   firm={guru.firm}
                   className={cn(
-                    "mt-0.5 font-mono text-3xs tracking-wider transition-colors",
-                    isSelected ? "text-zinc-400" : "text-zinc-500",
+                    "mt-0.5 font-mono text-xs-plus tracking-wider transition-colors",
+                    isSelected ? "text-zinc-300" : "text-zinc-400",
                   )}
                 />
               </div>
 
               <div className="flex shrink-0 flex-col items-end gap-0.5 font-mono leading-tight">
                 {statusTag ? (
-                  <span className="rounded-none border border-zinc-700 bg-zinc-900 px-1 py-0.5 text-4xs font-semibold text-zinc-400">
+                  <span className="rounded-none border border-zinc-700 bg-zinc-900 px-1 py-0.5 text-2xs font-semibold text-zinc-300">
                     {statusTag}
                   </span>
                 ) : (
-                  <span className="text-4xs tracking-wider text-zinc-500 uppercase">
+                  <span className="text-2xs tracking-wider text-zinc-400 uppercase">
                     Since
                   </span>
                 )}
                 <span
                   className={cn(
-                    "text-3xs font-bold tabular-nums transition-colors",
-                    isSelected ? "text-amber-400" : "text-zinc-500",
+                    "text-xs-plus font-bold tabular-nums transition-colors",
+                    isSelected ? "text-amber-400" : "text-zinc-400",
                   )}
                 >
                   ’{GURU_SINCE_YEARS[guru.id] || "26"}

@@ -70,7 +70,7 @@ export function InsightsPanel({ summary }: Props) {
               <p className="truncate text-xs font-semibold text-zinc-100">
                 {t.custom_guru_dash_banner_title}
               </p>
-              <p className="truncate text-3xs text-zinc-400">
+              <p className="truncate text-xs text-zinc-400">
                 {t.custom_guru_dash_banner_desc}
               </p>
             </div>
@@ -113,7 +113,7 @@ export function InsightsPanel({ summary }: Props) {
                   type="button"
                   onClick={() => dismiss(i)}
                   className={cn(
-                    "shrink-0 cursor-pointer rounded-sm text-base leading-none transition-colors focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-1 focus-visible:ring-offset-zinc-900 focus-visible:outline-none",
+                    "shrink-0 cursor-pointer rounded-none text-base leading-none transition-colors focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-1 focus-visible:ring-offset-zinc-900 focus-visible:outline-none",
                     CLOSE_BTN[insight.type],
                   )}
                   aria-label="dismiss"

@@ -32,11 +32,11 @@ export function GuruScopeSelector({
           <p className="font-mono text-xs font-semibold text-zinc-200">
             {t.guru_ai_scope_title}
           </p>
-          <p className="font-mono text-2xs text-zinc-400">
+          <p className="font-mono text-xs text-zinc-400">
             {t.guru_ai_scope_desc}
           </p>
         </div>
-        <div className="flex items-center gap-2 font-mono text-2xs font-medium">
+        <div className="flex items-center gap-2 font-mono text-xs font-medium">
           <button
             type="button"
             onClick={selectAll}
@@ -64,7 +64,7 @@ export function GuruScopeSelector({
       </div>
 
       {availableAssets.length === 0 ? (
-        <p className="py-2 text-center font-mono text-xs text-zinc-500">{t.guru_empty_desc}</p>
+        <p className="py-2 text-center font-mono text-xs text-zinc-400">{t.guru_empty_desc}</p>
       ) : (
         <div className="grid max-h-60 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
           {availableAssets.map((asset) => {
@@ -80,7 +80,7 @@ export function GuruScopeSelector({
                   "flex cursor-pointer items-center gap-2.5 rounded-none border p-2 text-xs transition-all select-none",
                   isSelected
                     ? "border-amber-400/60 bg-amber-500/10 text-zinc-100"
-                    : "border-zinc-800/80 bg-zinc-900/30 text-zinc-500 opacity-60 hover:border-zinc-700",
+                    : "border-zinc-800/80 bg-zinc-900/30 text-zinc-400 hover:border-zinc-700",
                 )}
               >
                 <input
@@ -93,12 +93,12 @@ export function GuruScopeSelector({
                   <div className="flex items-center gap-1.5">
                     <span className="truncate font-medium">{asset.name}</span>
                     {asset.ticker && (
-                      <span className="shrink-0 font-mono text-3xs text-zinc-500">
+                      <span className="shrink-0 font-mono text-xs-plus text-zinc-400">
                         {asset.ticker}
                       </span>
                     )}
                   </div>
-                  <div className="mt-0.5 flex items-center gap-2 text-3xs text-zinc-400">
+                  <div className="mt-0.5 flex items-center gap-2 text-xs-plus text-zinc-400">
                     <span>
                       {t.category_labels[asset.categories[0]] ??
                         t.asset_type_labels[asset.type] ??
@@ -114,7 +114,7 @@ export function GuruScopeSelector({
                 {vis !== "all" && (
                   <span
                     className={cn(
-                      "shrink-0 rounded-none border px-1.5 py-0.5 font-mono text-4xs font-medium uppercase",
+                      "shrink-0 rounded-none border px-1.5 py-0.5 font-mono text-xs-plus font-medium uppercase",
                       vis === "dashboard_only" &&
                         "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
                       vis === "guru_only" &&
