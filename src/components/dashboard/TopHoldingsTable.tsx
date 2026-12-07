@@ -1,4 +1,4 @@
-import { useState, memo } from "react";
+import { useState, useMemo, memo } from "react";
 import { Card } from "@/components/common";
 import { formatCurrency, formatPercent, fromKRW, cn } from "@/utils";
 import { useSettingsStore } from "@/stores";
@@ -26,18 +26,22 @@ export const TopHoldingsTable = memo(function TopHoldingsTable({ summary }: Prop
 
   const convert = (krw: number) => fromKRW(krw, baseCurrency, rates);
 
-  const sorted = [...summary.holdings].sort((a, b) => {
-    switch (sortKey) {
-      case "pnl":
-        return b.pnlKRW - a.pnlKRW;
-      case "return":
-        return b.returnPercent - a.returnPercent;
-      case "weight":
-        return b.weightPercent - a.weightPercent;
-      default:
-        return b.valueKRW - a.valueKRW;
-    }
-  });
+  const sorted = useMemo(
+    () =>
+      [...summary.holdings].sort((a, b) => {
+        switch (sortKey) {
+          case "pnl":
+            return b.pnlKRW - a.pnlKRW;
+          case "return":
+            return b.returnPercent - a.returnPercent;
+          case "weight":
+            return b.weightPercent - a.weightPercent;
+          default:
+            return b.valueKRW - a.valueKRW;
+        }
+      }),
+    [summary.holdings, sortKey],
+  );
 
   const DEFAULT_LIMIT = 20;
   const display = showAll ? sorted : sorted.slice(0, DEFAULT_LIMIT);
@@ -47,12 +51,13 @@ export const TopHoldingsTable = memo(function TopHoldingsTable({ summary }: Prop
   const tdCls = "px-3 py-2 text-right text-sm tabular-nums";
 
   const sortBtn = (key: SortKey, label: string) => (
-    <th className="p-0">
+    <th aria-sort={sortKey === key ? "descending" : "none"} className="p-0">
       <button
+        type="button"
         onClick={() => setSortKey(key)}
         className={cn(
           thCls,
-          "w-full cursor-pointer hover:text-white",
+          "w-full cursor-pointer hover:text-white focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none focus-visible:ring-inset",
           sortKey === key ? "font-bold text-white" : "",
         )}
       >
@@ -68,8 +73,9 @@ export const TopHoldingsTable = memo(function TopHoldingsTable({ summary }: Prop
       action={
         sorted.length > DEFAULT_LIMIT && (
           <button
+            type="button"
             onClick={() => setShowAll(!showAll)}
-            className="cursor-pointer text-xs text-zinc-400 transition-colors hover:text-zinc-100"
+            className="cursor-pointer text-xs text-zinc-400 transition-colors hover:text-zinc-100 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
           >
             {showAll
               ? t.holdings_show_top(DEFAULT_LIMIT)
@@ -111,21 +117,21 @@ export const TopHoldingsTable = memo(function TopHoldingsTable({ summary }: Prop
                         }[h.currency as CurrencyCode] ?? h.name)
                       : h.name}
                   </div>
-                  <div className="text-2xs text-zinc-500">
+                  <div className="text-xs-plus text-zinc-400">
                     {h.ticker && <span>{h.ticker}</span>}
                     {h.category && (
-                      <span className="ml-1 rounded bg-zinc-800/80 px-1 py-0.5 text-3xs text-zinc-300">
+                      <span className="ml-1 rounded-none bg-zinc-800/80 px-1 py-0.5 text-xs-plus text-zinc-300">
                         {t.category_labels[h.category as AssetCategory] ??
                           h.category}
                       </span>
                     )}
                   </div>
                 </td>
-                <td className="px-3 py-2 text-left text-xs-plus whitespace-nowrap text-zinc-400">
+                <td className="px-3 py-2 text-left text-xs-plus whitespace-nowrap text-zinc-300">
                   <div>
                     {t.asset_type_labels[h.type as AssetType] ?? h.type}
                   </div>
-                  <div className="text-2xs text-zinc-500">
+                  <div className="text-xs-plus text-zinc-400">
                     {t.market_labels[h.market as Market] ?? h.market}
                   </div>
                 </td>
@@ -169,7 +175,7 @@ export const TopHoldingsTable = memo(function TopHoldingsTable({ summary }: Prop
                         }}
                       />
                     </div>
-                    <span className="w-10 text-right text-xs-plus text-zinc-500">
+                    <span className="w-10 text-right text-xs-plus text-zinc-400">
                       {h.weightPercent.toFixed(1)}%
                     </span>
                   </div>

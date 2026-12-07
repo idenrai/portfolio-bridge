@@ -27,6 +27,8 @@ const RANGE_DAYS: Record<Exclude<HistoryRange, "ALL">, number> = {
   "1Y": 365,
 };
 
+const HISTORY_AXIS_TICK = { fontSize: 11, fill: "#a1a1aa" } as const;
+
 export function PortfolioHistoryChart() {
   const t = useT();
   const snapshots = useSnapshotStore((s) => s.snapshots);
@@ -99,7 +101,7 @@ export function PortfolioHistoryChart() {
             {periodPerformance && (
               <span
                 className={cn(
-                  "rounded px-1.5 py-0.5 font-mono text-2xs font-semibold tabular-nums",
+                  "rounded-none px-1.5 py-0.5 font-mono text-xs-plus font-semibold tabular-nums",
                   periodPerformance.diff >= 0
                     ? "border border-red-500/20 bg-red-500/10 text-red-400"
                     : "border border-blue-500/20 bg-blue-500/10 text-blue-400",
@@ -116,16 +118,21 @@ export function PortfolioHistoryChart() {
             )}
           </div>
           {/* 기간 필터 세그먼트 버튼 */}
-          <div className="flex items-center rounded-lg border border-zinc-800 bg-zinc-900/80 p-0.5">
+          <div
+            role="group"
+            aria-label={t.history_title}
+            className="flex items-center rounded-none border border-zinc-800 bg-zinc-900/80 p-0.5"
+          >
             {ranges.map((r) => (
               <button
                 key={r.id}
                 type="button"
+                aria-pressed={range === r.id}
                 onClick={() => setRange(r.id)}
                 className={cn(
-                  "rounded-md px-2 py-0.5 text-3xs font-medium transition-colors",
+                  "cursor-pointer rounded-none px-2 py-0.5 text-xs-plus font-medium transition-colors focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none",
                   range === r.id
-                    ? "bg-zinc-800 font-semibold text-white shadow-xs"
+                    ? "bg-zinc-800 font-semibold text-white shadow-none"
                     : "text-zinc-400 hover:text-zinc-200",
                 )}
               >
@@ -155,14 +162,14 @@ export function PortfolioHistoryChart() {
           <XAxis
             dataKey="date"
             tickFormatter={formatDate}
-            tick={{ fontSize: 9, fill: "#71717a" }}
+            tick={HISTORY_AXIS_TICK}
             tickLine={false}
             axisLine={false}
             interval="preserveStartEnd"
           />
           <YAxis
             tickFormatter={(v) => formatCurrency(v, baseCurrency, true)}
-            tick={{ fontSize: 9, fill: "#71717a" }}
+            tick={HISTORY_AXIS_TICK}
             tickLine={false}
             axisLine={false}
             width={72}
@@ -185,7 +192,7 @@ export function PortfolioHistoryChart() {
 
               return (
                 <div className="rounded-none border border-zinc-800 bg-zinc-950 p-2.5 font-mono text-xs shadow-none">
-                  <p className="mb-2 font-mono text-2xs font-semibold text-zinc-400">
+                  <p className="mb-2 font-mono text-xs font-semibold text-zinc-300">
                     {formattedDate}
                   </p>
                   <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 tabular-nums">
@@ -238,7 +245,7 @@ export function PortfolioHistoryChart() {
           />
         </AreaChart>
       </ResponsiveContainer>
-      <div className="mt-2 flex items-center justify-between gap-4 font-mono text-2xs text-zinc-400">
+      <div className="mt-2 flex items-center justify-between gap-4 font-mono text-xs text-zinc-300">
         <div className="flex items-center gap-4">
           <span className="flex items-center gap-1.5">
             <span className="inline-block h-1 w-3 rounded-none bg-amber-500" />
@@ -249,7 +256,7 @@ export function PortfolioHistoryChart() {
             {t.history_cost}
           </span>
         </div>
-        <span className="rounded-none border border-zinc-800 bg-zinc-950 px-1.5 py-0.5 font-mono text-4xs text-zinc-400">
+        <span className="rounded-none border border-zinc-800 bg-zinc-950 px-1.5 py-0.5 font-mono text-xs-plus text-zinc-400">
           {t.history_all_portfolio_badge}
         </span>
       </div>
