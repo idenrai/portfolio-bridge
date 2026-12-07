@@ -61,7 +61,7 @@ export function AnalyzerCard<CKey extends string>(props: AnalyzerCardProps<CKey>
 
   return (
     <Card title={texts.title}>
-      <p className="mb-3 text-xs leading-relaxed text-zinc-500">{texts.desc}</p>
+      <p className="mb-3 text-xs leading-relaxed text-zinc-400">{texts.desc}</p>
 
       {/* 모드 탭 */}
       <div role="tablist" aria-label={texts.title} className="mb-3 flex gap-1.5">
@@ -203,7 +203,7 @@ export function AnalyzerCard<CKey extends string>(props: AnalyzerCardProps<CKey>
               }}
             />
           </div>
-          <p className="mt-0.5 text-right font-mono text-2xs text-zinc-300">
+          <p className="mt-0.5 text-right font-mono text-xs-plus text-zinc-300">
             {progress.done} / {progress.total}
           </p>
         </div>
@@ -237,7 +237,7 @@ export function AnalyzerCard<CKey extends string>(props: AnalyzerCardProps<CKey>
                         ? "text-zinc-300"
                         : idx === 2
                           ? "text-amber-600"
-                          : "text-zinc-500",
+                          : "text-zinc-400",
                   )}
                 >
                   {idx + 1}.
@@ -251,7 +251,7 @@ export function AnalyzerCard<CKey extends string>(props: AnalyzerCardProps<CKey>
                 {r.totalScore >= 70 && (
                   <span
                     className={cn(
-                      "shrink-0 rounded-none px-2 py-0.5 font-mono text-2xs font-bold",
+                      "shrink-0 rounded-none px-2 py-0.5 font-mono text-xs-plus font-bold",
                       colors.highScoreBadge,
                     )}
                   >
@@ -283,7 +283,7 @@ export function AnalyzerCard<CKey extends string>(props: AnalyzerCardProps<CKey>
               {/* 기준별 힌트 */}
               <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5">
                 {r.criteria.map((c) => (
-                  <span key={c.key} className="text-3xs text-zinc-300">
+                  <span key={c.key} className="text-xs-plus text-zinc-300">
                     {criterionLabel(c.key as CKey)}: {criterionHints[c.key as CKey]} ({c.score}/{c.maxScore}pt)
                   </span>
                 ))}
@@ -291,7 +291,7 @@ export function AnalyzerCard<CKey extends string>(props: AnalyzerCardProps<CKey>
             </li>
           ))}
 
-          <p className="pt-1 text-2xs text-zinc-300">{texts.disclaimer}</p>
+          <p className="pt-1 text-xs text-zinc-400">{texts.disclaimer}</p>
         </ul>
       )}
 

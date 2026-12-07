@@ -195,14 +195,14 @@ export function GuruAIPromptBanner({
             <p className="font-mono text-xs font-semibold text-zinc-100">
               {t.guru_ai_banner_title}
             </p>
-            <p className="mt-0.5 font-mono text-xs text-zinc-500">
+            <p className="mt-0.5 font-mono text-xs text-zinc-400">
               {t.guru_ai_banner_desc}
             </p>
           </div>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
           {/* Scope Selector Button */}
           <button
             type="button"
@@ -210,21 +210,25 @@ export function GuruAIPromptBanner({
             aria-expanded={showScopeSelector}
             aria-pressed={showScopeSelector}
             className={cn(
-              "inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-none border px-2.5 py-2 text-center font-mono text-xs font-medium whitespace-nowrap shadow-none transition-all focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none sm:flex-none",
+              "inline-flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-none border px-2.5 py-2 font-mono text-xs font-medium whitespace-nowrap shadow-none transition-all focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none sm:w-auto sm:justify-center",
               showScopeSelector || isCustomScope
                 ? "border-amber-400 bg-amber-500/10 text-amber-300"
                 : "border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-white",
             )}
           >
-            <SlidersHorizontal aria-hidden="true" className="size-3.5 shrink-0 text-amber-400" />
-            <span className="truncate">{t.guru_ai_scope_title}</span>
-            <span className="shrink-0 rounded-none border border-zinc-800 bg-zinc-800 px-1.5 py-0.5 font-mono text-3xs text-zinc-200 tabular-nums">
-              {selectedAssetIds.size}/{availableAssets.length}
+            <span className="flex min-w-0 items-center gap-1.5">
+              <SlidersHorizontal aria-hidden="true" className="size-3.5 shrink-0 text-amber-400" />
+              <span className="truncate">{t.guru_ai_scope_title}</span>
             </span>
-            <ChevronDown
-              aria-hidden="true"
-              className={cn("size-3.5 shrink-0 text-zinc-400 transition-transform", showScopeSelector && "rotate-180")}
-            />
+            <span className="flex shrink-0 items-center gap-1.5">
+              <span className="rounded-none border border-zinc-800 bg-zinc-800 px-1.5 py-0.5 font-mono text-xs-plus text-zinc-200 tabular-nums">
+                {selectedAssetIds.size}/{availableAssets.length}
+              </span>
+              <ChevronDown
+                aria-hidden="true"
+                className={cn("size-3.5 shrink-0 text-zinc-400 transition-transform", showScopeSelector && "rotate-180")}
+              />
+            </span>
           </button>
 
           {/* Mode 1: Full Review Prompt Button */}
@@ -234,7 +238,7 @@ export function GuruAIPromptBanner({
             aria-expanded={isOpen && mode === "full"}
             aria-pressed={isOpen && mode === "full"}
             className={cn(
-              "min-w-0 flex-1 cursor-pointer rounded-none border px-2.5 py-2 text-center font-mono text-xs font-semibold whitespace-nowrap shadow-none transition-all focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none sm:flex-none",
+              "w-full min-w-0 cursor-pointer truncate rounded-none border px-2.5 py-2 text-center font-mono text-xs font-semibold shadow-none transition-all focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none sm:w-auto",
               isOpen && mode === "full"
                 ? "border-amber-400 bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/50"
                 : "border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-400 hover:text-black",
@@ -250,7 +254,7 @@ export function GuruAIPromptBanner({
             aria-expanded={isOpen && mode === "followup"}
             aria-pressed={isOpen && mode === "followup"}
             className={cn(
-              "min-w-0 flex-1 cursor-pointer rounded-none border px-2.5 py-2 text-center font-mono text-xs font-medium whitespace-nowrap shadow-none transition-all focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none sm:flex-none",
+              "w-full min-w-0 cursor-pointer rounded-none border px-2.5 py-2 text-center font-mono text-xs font-medium shadow-none transition-all focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none sm:w-auto",
               isOpen && mode === "followup"
                 ? "border-emerald-400 bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/50"
                 : prevSession
@@ -258,12 +262,12 @@ export function GuruAIPromptBanner({
                   : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200",
             )}
           >
-            <span className="flex items-center justify-center gap-1.5">
-              <span>[ 02: {t.guru_ai_tab_followup}</span>
+            <span className="flex min-w-0 items-center justify-center gap-1.5">
+              <span className="truncate">[ 02: {t.guru_ai_tab_followup}</span>
               {prevSession && (
-                <span className="inline-block size-1.5 rounded-none bg-emerald-400" aria-hidden="true" />
+                <span className="inline-block size-1.5 shrink-0 rounded-none bg-emerald-400" aria-hidden="true" />
               )}
-              <span>]</span>
+              <span className="shrink-0">]</span>
             </span>
           </button>
         </div>
