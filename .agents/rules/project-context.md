@@ -223,7 +223,7 @@ npm run lint
 ### Styling
 
 - Use **Tailwind CSS v4** utility classes exclusively; avoid inline `style` props unless computing purely dynamic values.
-- Global base styles and Tailwind v4 `@theme` tokens (micro typography `text-4xs`, `text-3xs`, `text-2xs`, `text-xs-plus`, aspect ratio `aspect-card`) live in `src/style.css`.
+- Global base styles and Tailwind v4 `@theme` tokens (`text-2xs` for ASCII micro badges, `text-xs-plus` 11px CJK compact floor, aspect ratio `aspect-card`) live in `src/style.css`. Sub-10px fonts (`text-4xs`, `text-3xs`, `text-[8px]`, `text-[9px]`) are forbidden across the app.
 - Merge component class names safely using `@/utils/cn` (`tailwind-merge` + `clsx`).
 
 ### i18n

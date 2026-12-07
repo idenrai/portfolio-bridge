@@ -18,6 +18,7 @@ tools: [read_file, run_command, search_web]
    - 1px hairline border (`border-border`), Fira Code 모노스페이스 숫자 정렬(`tabular-nums`).
    - 제네릭 보라/보라빛 그라데이션 절대 금지, 터미널 엠버/에메랄드/시안 텔레메트리 팔레트 준수 여부.
    - 여백 남발 금지 (패딩 `p-2`~`p-3` 중심, 컴팩트 밀도).
+   - **가독성 타이포그래피 하한선 (Critical Blocker)**: 10px 미만 텍스트(`text-4xs`, `text-3xs`, `text-[8px]`, `text-[9px]`, 차트 `fontSize < 11`), CJK 라벨/본문에 `text-2xs`(10px) 사용, `bg-black` 위 `text-zinc-500`+소형 폰트 저대비 조합 차단.
 
 2. **접근성 및 인터랙션 (WAI-ARIA Accessibility)**:
    - 커스텀 셀렉트, 드롭다운, 모달의 키보드 네비게이션 (`Escape`, `Enter`, `ArrowUp/Down`) 지원.
