@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback } from "react";
 import {
   GURU_PROFILES,
   GURU_METADATA,
+  GURU_SHORT_FIRMS,
   GURU_STATUS_KEYS,
   GURU_TAG_KEYS,
   type GuruCategoryTag,
@@ -52,6 +53,7 @@ export function useGuruFilter(
         const localizedName = guruName(guru).toLowerCase();
         const rawName = guru.name.toLowerCase();
         const firm = guru.firm.toLowerCase();
+        const shortFirm = GURU_SHORT_FIRMS[guru.id].toLowerCase();
         const tagLabel = (t[GURU_TAG_KEYS[meta.category]] as string).toLowerCase();
         const secTagLabel = meta.secondaryCategory
           ? (t[GURU_TAG_KEYS[meta.secondaryCategory]] as string).toLowerCase()
@@ -65,6 +67,7 @@ export function useGuruFilter(
           localizedName.includes(q) ||
           rawName.includes(q) ||
           firm.includes(q) ||
+          shortFirm.includes(q) ||
           tagLabel.includes(q) ||
           secTagLabel.includes(q) ||
           statusLabel.includes(q) ||
@@ -97,6 +100,7 @@ export function useGuruFilter(
       const matches =
         customName.includes(q) ||
         strategyLabel.includes(q) ||
+        GURU_SHORT_FIRMS.custom.toLowerCase().includes(q) ||
         customGuruConfig.strategy.toLowerCase().includes(q) ||
         customCategory.toLowerCase().includes(q) ||
         q.includes("ai") ||
