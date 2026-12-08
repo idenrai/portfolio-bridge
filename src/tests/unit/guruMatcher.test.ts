@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { matchGurus } from "@/utils/guruMatcher";
-import { GURU_METADATA } from "@/utils/guruMetadata";
+import { GURU_METADATA, GURU_SHORT_FIRMS, stripParenthetical } from "@/utils/guruMetadata";
 import { GURU_PROFILES, getGuruDetails } from "@/utils/gurus";
 import { en } from "@/i18n";
 
@@ -18,7 +18,17 @@ describe("guruMatcher", () => {
       const details = getGuruDetails(guru.id);
       expect(details).not.toBeNull();
       expect(en[details!.philosophyKey as keyof typeof en]).toBeDefined();
+      expect(GURU_SHORT_FIRMS[guru.id]).toBeTruthy();
+      expect(GURU_SHORT_FIRMS[guru.id].length).toBeLessThanOrEqual(16);
     }
+    expect(GURU_SHORT_FIRMS.custom).toBeTruthy();
+    expect(GURU_SHORT_FIRMS.custom.length).toBeLessThanOrEqual(16);
+  });
+
+  it("strips both half-width and full-width parenthetical suffixes via stripParenthetical", () => {
+    expect(stripParenthetical("Berkshire Hathaway (Chairman Emeritus, hist.)")).toBe("Berkshire Hathaway");
+    expect(stripParenthetical("オールウェザー戦略（景気サイクル分散）")).toBe("オールウェザー戦略");
+    expect(stripParenthetical("  Fidelity Investments  ")).toBe("Fidelity Investments");
   });
 
   it("marks deceased gurus as historical with hist. firm attribution and Burry as closed/retired", () => {
