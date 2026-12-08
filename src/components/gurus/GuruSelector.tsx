@@ -15,10 +15,11 @@ import {
   GURU_PROFILES,
   GURU_SINCE_YEARS,
   GURU_METADATA,
+  GURU_TAG_KEYS,
   createCustomGuruProfile,
+  stripParenthetical,
   cn,
 } from "@/utils";
-import { GuruFirm } from "./GuruFirm";
 import { CustomGuruAvatarIcon } from "./CustomGuruAvatarIcon";
 import type { GuruProfile } from "@/types";
 
@@ -48,6 +49,7 @@ export function GuruSelector({
   const isCustomSelected = selectedGuru?.id === "custom";
   const strategyKey = CUSTOM_GURU_STRATEGY_KEYS[customGuruConfig.strategy];
   const strategyLabel = (t[strategyKey] as string) ?? customGuruConfig.strategy;
+  const shortStrategyLabel = stripParenthetical(strategyLabel);
 
   const guruName = (guru: GuruProfile) =>
     guru.id === "custom"
@@ -118,7 +120,7 @@ export function GuruSelector({
         <div
           ref={isCustomSelected ? (el) => { selectedCardRef.current = el; } : null}
           className={cn(
-            "relative flex w-60 shrink-0 snap-start items-center gap-1 overflow-hidden rounded-none border transition-colors sm:w-64",
+            "relative flex w-56 shrink-0 snap-start items-center gap-1 overflow-hidden rounded-none border transition-colors sm:w-60",
             isCustomSelected
               ? "border-amber-400 bg-zinc-900 text-white"
               : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-amber-400/40",
@@ -152,8 +154,11 @@ export function GuruSelector({
                   {customGuruConfig.name || t.custom_guru_default_name}
                 </span>
               </div>
-              <p className="mt-0.5 truncate text-xs-plus tracking-wider text-zinc-400">
-                {strategyLabel}
+              <p
+                title={strategyLabel}
+                className="mt-0.5 truncate font-sans text-xs-plus font-medium text-zinc-400"
+              >
+                {shortStrategyLabel}
               </p>
             </div>
           </button>
@@ -187,6 +192,8 @@ export function GuruSelector({
           const avatarUrl = guru.avatar || "/fallback-avatar.svg";
           const isSelected = selectedGuru?.id === guru.id;
           const meta = GURU_METADATA[guru.id];
+          const name = guruName(guru);
+          const categoryLabel = meta ? (t[GURU_TAG_KEYS[meta.category]] as string) : "";
           const statusTag =
             meta?.status === "historical"
               ? "HIST"
@@ -200,9 +207,18 @@ export function GuruSelector({
               ref={isSelected ? (el) => { selectedCardRef.current = el; } : null}
               aria-current={isSelected ? "true" : undefined}
               onClick={() => onSelect(guru)}
-              aria-label={`${guruName(guru)}, ${guru.firm}`}
+              title={
+                categoryLabel
+                  ? `${name} — ${categoryLabel} (${guru.firm})`
+                  : `${name} — ${guru.firm}`
+              }
+              aria-label={
+                categoryLabel
+                  ? `${name}, ${categoryLabel}, ${guru.firm}`
+                  : `${name}, ${guru.firm}`
+              }
               className={cn(
-                "relative flex w-60 shrink-0 cursor-pointer snap-start items-center gap-2.5 overflow-hidden rounded-none border px-3 py-2.5 text-left transition-colors focus-visible:border-transparent focus-visible:ring-1 focus-visible:ring-amber-400 focus-visible:outline-none sm:w-64",
+                "relative flex w-52 shrink-0 cursor-pointer snap-start items-center gap-2.5 overflow-hidden rounded-none border px-3 py-2.5 text-left transition-colors focus-visible:border-transparent focus-visible:ring-1 focus-visible:ring-amber-400 focus-visible:outline-none sm:w-56",
                 isSelected
                   ? "border-amber-400 bg-zinc-900 text-white"
                   : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-600",
@@ -218,7 +234,7 @@ export function GuruSelector({
               >
                 <img
                   src={avatarUrl}
-                  alt={guruName(guru)}
+                  alt={name}
                   width={36}
                   height={36}
                   className={cn(
@@ -237,15 +253,18 @@ export function GuruSelector({
                     isSelected ? "text-white" : "text-zinc-200",
                   )}
                 >
-                  {guruName(guru)}
+                  {name}
                 </p>
-                <GuruFirm
-                  firm={guru.firm}
-                  className={cn(
-                    "mt-0.5 font-mono text-xs-plus tracking-wider transition-colors",
-                    isSelected ? "text-zinc-300" : "text-zinc-400",
-                  )}
-                />
+                {categoryLabel && (
+                  <p
+                    className={cn(
+                      "mt-0.5 truncate font-sans text-xs-plus font-medium transition-colors",
+                      isSelected ? "text-amber-300" : "text-zinc-400",
+                    )}
+                  >
+                    {categoryLabel}
+                  </p>
+                )}
               </div>
 
               <div className="flex shrink-0 flex-col items-end gap-0.5 font-mono leading-tight">

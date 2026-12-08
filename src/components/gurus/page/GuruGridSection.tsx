@@ -5,8 +5,10 @@ import { CUSTOM_GURU_STRATEGY_KEYS } from "@/stores";
 import {
   GURU_SINCE_YEARS,
   GURU_METADATA,
+  GURU_SHORT_FIRMS,
   GURU_STATUS_KEYS,
   GURU_TAG_KEYS,
+  stripParenthetical,
 } from "@/utils";
 import { GuruFirm } from "../GuruFirm";
 import { CustomGuruAvatarIcon } from "../CustomGuruAvatarIcon";
@@ -35,6 +37,7 @@ export function GuruGridSection({
 }: GuruGridSectionProps) {
   const strategyKey = CUSTOM_GURU_STRATEGY_KEYS[customGuruConfig.strategy];
   const strategyLabel = (t[strategyKey] as string) ?? customGuruConfig.strategy;
+  const shortStrategyLabel = stripParenthetical(strategyLabel);
 
   if (filteredGurus.length === 0 && !showCustomGuruCard) {
     return (
@@ -83,8 +86,11 @@ export function GuruGridSection({
               <p className="truncate font-mono text-xs font-bold tracking-wider text-white uppercase sm:text-sm">
                 {customGuruConfig.name || t.custom_guru_default_name}
               </p>
-              <p className="truncate font-mono text-xs-plus tracking-wider text-amber-400/90">
-                {strategyLabel}
+              <p
+                title={strategyLabel}
+                className="truncate font-sans text-xs-plus font-medium text-amber-400"
+              >
+                {shortStrategyLabel}
               </p>
             </div>
 
@@ -155,7 +161,8 @@ export function GuruGridSection({
                 </p>
                 <GuruFirm
                   firm={guru.firm}
-                  className="font-mono text-xs-plus tracking-wider text-zinc-400 transition-colors duration-200 group-hover:text-zinc-300"
+                  shortName={GURU_SHORT_FIRMS[guru.id]}
+                  className="text-xs-plus text-zinc-400 transition-colors duration-200 group-hover:text-zinc-300"
                 />
               </div>
 
