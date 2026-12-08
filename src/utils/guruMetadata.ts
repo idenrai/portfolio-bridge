@@ -38,6 +38,39 @@ export const GURU_TAG_KEYS: Record<GuruCategoryTag, keyof Translations> = {
   hedge: "guru_tag_hedge",
 };
 
+export const GURU_SHORT_FIRMS: Record<GuruId, string> = {
+  buffett: "Berkshire",
+  munger: "Berkshire",
+  lynch: "Fidelity",
+  graham: "Graham",
+  dalio: "Bridgewater",
+  lilu: "Himalaya",
+  ackman: "Pershing",
+  burry: "Scion",
+  fisher: "Fisher",
+  cohen: "Point72",
+  marks: "Oaktree",
+  klarman: "Baupost",
+  templeton: "Templeton",
+  soros: "Soros Fund",
+  wood: "ARK Invest",
+  druckenmiller: "Duquesne",
+  smith: "Fundsmith",
+  greenblatt: "Gotham",
+  piotroski: "Stanford",
+  oneil: "IBD",
+  bogle: "Vanguard",
+  swensen: "Yale",
+  taleb: "Universa",
+  griffin: "Citadel",
+  custom: "Custom AI",
+};
+
+/** 괄호(반각/전각) 이후 부가 설명·직함을 제거하고 앞부분만 반환 */
+export function stripParenthetical(text: string): string {
+  return text.split(/[（(]/)[0].trim();
+}
+
 export interface GuruMetadata {
   id: GuruId;
   status: GuruStatus;

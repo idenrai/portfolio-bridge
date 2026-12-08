@@ -28,10 +28,12 @@ export {
 } from "./gurus";
 export {
   GURU_METADATA,
+  GURU_SHORT_FIRMS,
   GURU_STATUS_KEYS,
   GURU_RISK_KEYS,
   GURU_HORIZON_KEYS,
   GURU_TAG_KEYS,
+  stripParenthetical,
   type GuruCategoryTag,
   type GuruMetadata,
   type GuruStatus,
