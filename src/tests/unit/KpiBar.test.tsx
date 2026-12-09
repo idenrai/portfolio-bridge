@@ -58,5 +58,38 @@ describe('KpiBar Component', () => {
     expect(container.textContent).not.toContain('+-');
     expect(screen.getByText('(-3.5%)')).toBeTruthy();
   });
+
+  it('displays cost basis and cash balance telemetry alongside total value', () => {
+    renderWithProviders(
+      <KpiBar
+        summary={{
+          ...sampleSummary,
+          cashPercent: 10.0,
+          holdings: [
+            {
+              id: 'cash-krw',
+              name: 'KRW Cash',
+              type: 'cash',
+              market: 'KR',
+              currency: 'KRW',
+              quantity: 4458671,
+              avgBuyPrice: 1,
+              currentPrice: 1,
+              category: 'cash',
+              valueKRW: 4458671,
+              costKRW: 4458671,
+              pnlKRW: 0,
+              returnPercent: 0,
+              weightPercent: 10.0,
+            },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByText(/매입원금|Cost Basis/)).toBeTruthy();
+    expect(screen.getByText(/41,741,790/)).toBeTruthy();
+    expect(screen.getByText('10.0%')).toBeTruthy();
+  });
 });
 
