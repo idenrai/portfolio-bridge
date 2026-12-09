@@ -27,7 +27,7 @@ export function usePortfolioSnapshot({
     if (isFiltered) return;
     if (assetCount === 0 || summary.totalValueKRW === 0 || isInitialLoading) return;
 
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Date().toLocaleDateString("en-CA");
     upsertSnapshot({
       date: today,
       totalValueKRW: summary.totalValueKRW,

@@ -12,6 +12,8 @@ interface SnapshotState {
   snapshots: PortfolioSnapshot[];
   /** 오늘 날짜 기준으로 스냅샷 추가/갱신 */
   upsertSnapshot: (snapshot: PortfolioSnapshot) => void;
+  /** 기존 스냅샷이 비어 있을 때만 초기 시드 데이터 일괄 등록 */
+  seedSnapshots: (snapshots: PortfolioSnapshot[]) => void;
   clearSnapshots: () => void;
 }
 
@@ -26,6 +28,21 @@ export const useSnapshotStore = create<SnapshotState>()(
             (s) => s.date !== snapshot.date,
           );
           const next = [...others, snapshot]
+            .sort((a, b) => a.date.localeCompare(b.date))
+            .slice(-365);
+          return { snapshots: next };
+        }),
+
+      seedSnapshots: (snapshots) =>
+        set((state) => {
+          if (state.snapshots.length > 0 || snapshots.length === 0) {
+            return state;
+          }
+          const byDate = new Map<string, PortfolioSnapshot>();
+          for (const snap of snapshots) {
+            byDate.set(snap.date, snap);
+          }
+          const next = Array.from(byDate.values())
             .sort((a, b) => a.date.localeCompare(b.date))
             .slice(-365);
           return { snapshots: next };

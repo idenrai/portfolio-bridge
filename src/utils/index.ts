@@ -39,7 +39,13 @@ export {
   type GuruStatus,
 } from "./guruMetadata";
 export { matchGurus, type GuruMatchAnswer, type GuruMatchResult } from "./guruMatcher";
-export { SAMPLE_ASSETS } from "./sampleData";
+export {
+  SAMPLE_ASSETS,
+  SAMPLE_BROKERS,
+  generateSampleSnapshots,
+  type SampleAssetSeed,
+  type SampleBrokerKey,
+} from "./sampleData";
 export {
   searchTicker,
   fetchCurrentPrice,

@@ -6,7 +6,7 @@ import { STORAGE_KEYS } from "@/constants";
 
 interface BrokerState {
   accounts: BrokerAccount[];
-  addAccount: (data: Omit<BrokerAccount, "id">) => void;
+  addAccount: (data: Omit<BrokerAccount, "id">) => string;
   updateAccount: (id: string, data: Partial<Omit<BrokerAccount, "id">>) => void;
   deleteAccount: (id: string) => void;
 }
@@ -16,10 +16,13 @@ export const useBrokerStore = create<BrokerState>()(
     (set) => ({
       accounts: [],
 
-      addAccount: (data) =>
+      addAccount: (data) => {
+        const id = uuidv4();
         set((state) => ({
-          accounts: [...state.accounts, { ...data, id: uuidv4() }],
-        })),
+          accounts: [...state.accounts, { ...data, id }],
+        }));
+        return id;
+      },
 
       updateAccount: (id, data) =>
         set((state) => ({
