@@ -88,7 +88,7 @@ export function DataRefreshSection() {
 
         {/* 환율 표시 */}
         <div>
-          <p className="mb-2 text-xs font-medium text-zinc-500">
+          <p className="mb-2 text-xs font-medium text-zinc-400">
             {t.settings_fx_title}
           </p>
           <div className="space-y-1">
@@ -107,12 +107,12 @@ export function DataRefreshSection() {
                 return (
                   <div
                     key={code}
-                    className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-x-1 py-0.5 sm:gap-x-2"
+                    className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-x-1.5 py-0.5 sm:gap-x-2"
                   >
-                    <span className="truncate text-xs text-zinc-400 sm:text-sm">
+                    <span className="truncate text-xs text-zinc-300 sm:text-sm">
                       {currencyName} ({code})
                     </span>
-                    <span className="text-right text-2xs text-zinc-400 tabular-nums sm:text-xs">
+                    <span className="text-right font-mono text-xs text-zinc-400 tabular-nums">
                       {unit} {code} =
                     </span>
                     <span className="text-right font-mono text-xs text-zinc-100 tabular-nums sm:text-sm">
@@ -120,7 +120,7 @@ export function DataRefreshSection() {
                         maximumSignificantDigits: 4,
                       })}
                     </span>
-                    <span className="text-xs text-zinc-400">
+                    <span className="font-mono text-xs text-zinc-400">
                       {baseCurrency}
                     </span>
                   </div>
@@ -146,7 +146,7 @@ export function DataRefreshSection() {
           </div>
         )}
         {!isLoading && lastUpdated && totalCount > 0 && (
-          <p className="text-xs text-green-600">
+          <p className="font-mono text-xs text-emerald-400">
             {t.settings_data_refresh_result(updatedCount, totalCount)}
           </p>
         )}

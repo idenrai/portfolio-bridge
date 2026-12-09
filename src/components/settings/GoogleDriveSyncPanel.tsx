@@ -8,16 +8,22 @@ function formatTimestamp(ts: string, fmt: string): string {
   return Number.isNaN(d.getTime()) ? "-" : format(d, fmt);
 }
 
-export function GoogleDriveSyncPanel() {
+interface GoogleDriveSyncPanelProps {
+  hideTitle?: boolean;
+}
+
+export function GoogleDriveSyncPanel({ hideTitle = false }: GoogleDriveSyncPanelProps) {
   const t = useT();
   const drive = useGoogleDrive();
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-zinc-400">
-        <Cloud className="size-3.5 text-cyan-400" />
-        {t.settings_data_drive_subtitle}
-      </div>
+    <div className="space-y-2.5">
+      {!hideTitle && (
+        <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-zinc-400">
+          <Cloud className="size-3.5 text-cyan-400" />
+          {t.settings_data_drive_subtitle}
+        </div>
+      )}
       {drive.isConnected ? (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -99,24 +105,24 @@ export function GoogleDriveSyncPanel() {
         </div>
       ) : (
         <div className="space-y-2">
-          <p className="text-sm text-zinc-500">{t.drive_desc}</p>
+          <p className="text-sm text-zinc-400">{t.drive_desc}</p>
           <Button size="sm" variant="secondary" onClick={drive.connect}>
             {t.drive_connect}
           </Button>
         </div>
       )}
       <div className="space-y-1 rounded-none border border-zinc-800 bg-zinc-900/50 px-3 py-2.5">
-        <p className="text-xs font-medium text-zinc-400">
+        <p className="text-xs font-medium text-zinc-300">
           {t.settings_data_drive_title}
         </p>
-        <p className="text-xs leading-relaxed text-zinc-500">
+        <p className="text-xs leading-relaxed text-zinc-400">
           {t.settings_data_drive_note}
         </p>
         <a
           href="https://myaccount.google.com/permissions"
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-0.5 inline-block font-mono text-xs text-zinc-400 transition-colors hover:text-zinc-100"
+          className="mt-0.5 inline-block rounded-none font-mono text-xs text-zinc-400 transition-colors hover:text-zinc-100 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
         >
           myaccount.google.com/permissions →
         </a>

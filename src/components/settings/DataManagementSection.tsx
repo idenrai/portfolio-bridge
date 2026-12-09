@@ -110,86 +110,123 @@ export function DataManagementSection() {
   };
 
   return (
-    <Card
-      title={
-        <div className="flex items-center gap-2">
-          <Cloud className="size-4 text-amber-400" />
-          {t.settings_data_title}
-        </div>
-      }
-    >
-      <div className="space-y-5">
-        {/* 실시간 로컬 자동 저장 안내 배너 */}
-        <div className="flex items-start gap-2.5 rounded-none border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 font-mono text-xs text-emerald-400">
-          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-400" />
-          <span className="leading-relaxed font-medium">
-            {t.settings_data_local_auto_note}
-          </span>
-        </div>
+    <div className="space-y-4 md:space-y-6">
+      {/* 1. 로컬 저장소 상태 & 지속성 진단 */}
+      <Card
+        title={
+          <div className="flex items-center gap-2">
+            <HardDrive aria-hidden="true" className="size-4 text-amber-400" />
+            <span>{t.settings_storage_title}</span>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          <div className="flex items-start gap-2.5 rounded-none border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 font-mono text-xs text-emerald-400">
+            <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-400" />
+            <span className="leading-relaxed font-medium">
+              {t.settings_data_local_auto_note}
+            </span>
+          </div>
 
-        {/* 로컬 스토리지 진단 및 지속성 상태 */}
-        <div className="space-y-2.5 rounded-none border border-zinc-800 bg-zinc-900/50 p-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <HardDrive className="size-4 text-amber-400" />
-              <span className="font-mono text-xs font-semibold text-zinc-300">
-                {t.storage_usage_label(
-                  formattedLocalUsage,
-                  formattedBrowserQuota || "50MB+",
-                )}
-              </span>
-            </div>
-            {isPersisted ? (
-              <span className="inline-flex items-center gap-1 rounded-none border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-2xs font-medium text-emerald-400">
-                <ShieldCheck className="size-3" />
-                {t.storage_persisted_active}
-              </span>
-            ) : (
+          <div className="space-y-2.5 rounded-none border border-zinc-800 bg-zinc-900/50 p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-none border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 font-mono text-2xs font-medium text-amber-400">
-                  <AlertTriangle className="size-3" />
-                  {t.storage_persisted_inactive}
+                <HardDrive aria-hidden="true" className="size-4 text-amber-400" />
+                <span className="font-mono text-xs font-semibold text-zinc-200 tabular-nums">
+                  {t.storage_usage_label(
+                    formattedLocalUsage,
+                    formattedBrowserQuota || "50MB+",
+                  )}
                 </span>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  className="h-6 px-2 text-2xs"
-                  onClick={requestPersistence}
-                  disabled={isRequesting}
-                >
-                  {t.storage_request_persist}
-                </Button>
               </div>
-            )}
+              {isPersisted ? (
+                <span className="inline-flex items-center gap-1 rounded-none border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-xs font-medium text-emerald-400">
+                  <ShieldCheck aria-hidden="true" className="size-3.5" />
+                  {t.storage_persisted_active}
+                </span>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-none border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 font-mono text-xs font-medium text-amber-400">
+                    <AlertTriangle aria-hidden="true" className="size-3.5" />
+                    {t.storage_persisted_inactive}
+                  </span>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="h-7 px-2.5 text-xs"
+                    onClick={requestPersistence}
+                    disabled={isRequesting}
+                  >
+                    {t.storage_request_persist}
+                  </Button>
+                </div>
+              )}
+            </div>
+            <p className="text-xs leading-relaxed text-zinc-400">
+              {t.storage_persisted_desc}
+            </p>
           </div>
-          <p className="text-2xs leading-relaxed text-zinc-400">
-            {t.storage_persisted_desc}
-          </p>
         </div>
+      </Card>
 
-        <GoogleDriveSyncPanel />
+      {/* 2. 클라우드 동기화 & 로컬 JSON 백업 (2열 분리) */}
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 lg:gap-6">
+        <Card
+          title={
+            <div className="flex items-center gap-2">
+              <Cloud aria-hidden="true" className="size-4 text-cyan-400" />
+              <span>{t.settings_data_drive_subtitle}</span>
+            </div>
+          }
+        >
+          <GoogleDriveSyncPanel hideTitle />
+        </Card>
 
-        <hr className="border-zinc-800" />
+        <Card
+          title={
+            <div className="flex items-center gap-2">
+              <FileJson aria-hidden="true" className="size-4 text-amber-400" />
+              <span>{t.backup_json_title}</span>
+            </div>
+          }
+        >
+          <LocalBackupPanel
+            hideTitle
+            onSelectBackupContent={handleSelectBackupContent}
+            onReadError={handleBackupReadError}
+          />
+        </Card>
+      </div>
 
-        <LocalBackupPanel
-          onSelectBackupContent={handleSelectBackupContent}
-          onReadError={handleBackupReadError}
-        />
-
-        <hr className="border-zinc-800" />
-
-        {/* 로컬 스토리지 초기화 */}
-        <div className="space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-zinc-400">
-            <HardDrive className="size-3.5 text-rose-400" />
-            {t.settings_data_local_title}
+      {/* 3. 위험 구역 (전체 데이터 초기화 시각적 격리) */}
+      <Card
+        className="border-rose-500/30 bg-rose-950/10"
+        title={
+          <div className="flex items-center gap-2 text-rose-400">
+            <AlertTriangle aria-hidden="true" className="size-4" />
+            <span>{t.settings_danger_zone_title}</span>
           </div>
-          <p className="text-xs text-zinc-500">{t.settings_data_desc}</p>
-          <Button variant="danger" size="sm" onClick={handleResetAll}>
+        }
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <p className="text-xs font-semibold text-zinc-200">
+              {t.settings_data_local_title}
+            </p>
+            <p className="text-xs leading-relaxed text-zinc-400">
+              {t.settings_data_desc}
+            </p>
+          </div>
+          <Button
+            variant="danger"
+            size="sm"
+            className="shrink-0 self-start sm:self-center"
+            onClick={handleResetAll}
+          >
             {t.settings_data_reset}
           </Button>
         </div>
-      </div>
+      </Card>
 
       {/* 확인 모달 */}
       <Modal
@@ -265,6 +302,6 @@ export function DataManagementSection() {
           </div>
         </div>
       </Modal>
-    </Card>
+    </div>
   );
 }

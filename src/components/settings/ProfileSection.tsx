@@ -45,7 +45,7 @@ export function ProfileSection() {
   ]);
 
   const inputCls =
-    "w-full rounded-md border border-zinc-800 bg-zinc-900/50 px-3 py-2 text-sm text-zinc-200 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition-colors";
+    "w-full rounded-none border border-zinc-800 bg-zinc-900/50 px-3 py-2 text-sm text-zinc-200 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition-colors";
 
   const plans = [
     { key: "plan3y" as const, label: t.profile_plan3y_label, placeholder: t.profile_plan3y_placeholder, value: plan3y },
@@ -74,7 +74,7 @@ export function ProfileSection() {
     >
       <div className="space-y-5">
         {/* 설명 */}
-        <p className="text-sm leading-relaxed text-zinc-500">
+        <p className="text-sm leading-relaxed text-zinc-400">
           {t.profile_desc}
         </p>
 
