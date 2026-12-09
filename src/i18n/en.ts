@@ -54,12 +54,13 @@ export const en: Translations = {
     "💡 Fully responsive and optimized for all mobile, tablet, and desktop viewports.",
   dash_sample_btn: "Explore with sample data",
   dash_sample_hint:
-    "Sample data can be removed via Settings › Local Data Management › Reset All Data.",
+    "You can remove sample data anytime via Settings › Data & Backup › Reset All Data.",
   dash_refresh: "Refresh All",
   dash_refreshing: "Fetching…",
   dash_updated_at: (time) => `${time}`,
 
   kpi_total_value: "Total Value",
+  kpi_total_cost: "Cost Basis",
   kpi_pnl: "Unrealized P&L",
   kpi_cash_weight: "Cash",
   kpi_fx_exposure: "FX Exposure",
@@ -100,7 +101,6 @@ export const en: Translations = {
   fx_col_rate: "Rate",
   fx_scenario_title: "±5% FX Scenario",
 
-  rebalance_title: "Rebalance Suggestions",
   rebalance_ok: "Allocation is close to target",
   rebalance_buy: "Buy",
   rebalance_sell: "Sell",
@@ -220,6 +220,11 @@ export const en: Translations = {
   guru_ai_tab_followup: "Changes & Follow-up",
   guru_ai_baseline_reset: "Reset Baseline",
   guru_ai_baseline_reset_desc: "Set current portfolio as the new comparison baseline.",
+  guru_ai_turn_badge: (turn) => `#${turn}`,
+  guru_ai_auto_advanced: (nextTurn) =>
+    `Copied · Baseline auto-updated for check-in #${nextTurn}.`,
+  guru_ai_baseline_undo: "Undo baseline",
+  guru_ai_baseline_restored: "Restored previous baseline.",
   guru_ai_no_prev_session: "No previous review history yet. Copy the [Full Portfolio Review] first to start your chat with AI, which will automatically save a baseline.",
   guru_all_scoped_out_notice: "All assets are currently set to 'Dashboard Only' or 'Hidden', so no holdings are included by default. Select a Guru and choose holdings in the banner above.",
 
@@ -748,9 +753,16 @@ export const en: Translations = {
   buffett_indicator_desc: "The Buffett Indicator is the ratio of total US stock market capitalization to GDP. Buffett called it 'probably the best single measure of where valuations stand at any given moment.' Below 75% signals a buying opportunity; above 200% is 'playing with fire.'",
 
   settings_title: "Settings",
+  settings_tab_app: "App Preferences",
+  settings_tab_investment: "Investment",
+  settings_tab_data: "Data & Backup",
+  settings_display_title: "Currency & Language",
   settings_display_currency_title: "Display Currency",
   settings_display_currency_desc:
-    "Select the base currency for displaying portfolio values.",
+    "Select the base currency and interface language for your portfolio dashboard.",
+  settings_language_label: "Display Language",
+  settings_storage_title: "Local Storage Status",
+  settings_danger_zone_title: "Danger Zone",
   settings_fx_title: "Exchange Rates",
   settings_fx_cache_warn: (time) =>
     `Rate fetch failed — using cached value (as of ${time})`,
@@ -896,6 +908,8 @@ export const en: Translations = {
   history_pnl: "P&L",
   history_return: "Return",
   history_no_data: "Collecting data. The chart will appear from tomorrow.",
+  history_auto_record_hint:
+    "Daily portfolio history is recorded automatically when you visit the Dashboard.",
   history_range_1m: "1M",
   history_range_3m: "3M",
   history_range_6m: "6M",
@@ -911,7 +925,6 @@ export const en: Translations = {
   pnl_sort_abs: "By Impact",
   pnl_sort_profit: "By Gain",
   pnl_sort_return: "By Return",
-  pnl_show_top20: "Top 20",
   pnl_show_all: (count) => `Show All (${count})`,
   pnl_summary_win_loss: (win, loss) => `Gain ${win} · Loss ${loss}`,
 
