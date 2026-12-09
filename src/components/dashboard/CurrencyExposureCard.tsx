@@ -31,19 +31,19 @@ export const CurrencyExposureCard = memo(function CurrencyExposureCard({ summary
     <Card title={t.fx_title}>
       {/* 환율 노출 테이블 */}
       <div className="-mx-4 mb-4 overflow-x-auto px-4 md:-mx-5 md:px-5">
-        <table className="w-full text-sm">
+        <table className="w-full font-mono text-sm tabular-nums">
           <thead>
             <tr className="border-b border-zinc-800">
-              <th className="px-2 py-1.5 text-left text-xs-plus font-medium text-zinc-500">
+              <th className="px-2 py-1.5 text-left text-xs-plus font-medium text-zinc-400">
                 {t.fx_col_currency}
               </th>
-              <th className="px-2 py-1.5 text-right text-xs-plus font-medium text-zinc-500">
+              <th className="px-2 py-1.5 text-right text-xs-plus font-medium text-zinc-400">
                 {t.fx_col_value}
               </th>
-              <th className="px-2 py-1.5 text-right text-xs-plus font-medium text-zinc-500">
+              <th className="px-2 py-1.5 text-right text-xs-plus font-medium text-zinc-400">
                 {t.fx_col_weight}
               </th>
-              <th className="px-2 py-1.5 text-right text-xs-plus font-medium text-zinc-500">
+              <th className="px-2 py-1.5 text-right text-xs-plus font-medium text-zinc-400">
                 {t.fx_col_rate}
               </th>
             </tr>
@@ -52,7 +52,7 @@ export const CurrencyExposureCard = memo(function CurrencyExposureCard({ summary
             {summary.currencyExposure.map((exp) => (
               <tr key={exp.currency} className="border-b border-zinc-800/50">
                 <td className="px-2 py-1.5 text-left">
-                  <span className="font-medium text-zinc-300">
+                  <span className="font-medium text-zinc-200">
                     {exp.currency}
                   </span>
                 </td>
@@ -74,7 +74,7 @@ export const CurrencyExposureCard = memo(function CurrencyExposureCard({ summary
                     </span>
                   </div>
                 </td>
-                <td className="px-2 py-1.5 text-right text-xs-plus text-zinc-500">
+                <td className="px-2 py-1.5 text-right text-xs-plus text-zinc-400">
                   {exp.currency === baseCurrency
                     ? "-"
                     : `${CURRENCY_SYMBOLS[baseCurrency]}${fromKRW(exp.rate, baseCurrency, rates).toLocaleString(undefined, { maximumFractionDigits: baseCurrency === "USD" ? 4 : 0 })}`}
@@ -88,19 +88,19 @@ export const CurrencyExposureCard = memo(function CurrencyExposureCard({ summary
       {/* ±5% 환율 시나리오 */}
       {scenarioMap.size > 0 && (
         <div>
-          <h4 className="mb-2 text-xs-plus font-medium text-zinc-500">
+          <h4 className="mb-2 text-xs-plus font-medium text-zinc-400">
             {t.fx_scenario_title}
           </h4>
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid grid-cols-1 gap-2 font-mono tabular-nums">
             {[...scenarioMap.entries()].map(([currency, { up, down }]) => (
               <div key={currency} className="flex items-center gap-3 text-xs">
                 <span className="w-8 font-medium text-zinc-300">
                   {currency}
                 </span>
-                <span className="flex-1 text-right text-rose-400">
+                <span className="flex-1 text-right text-red-400">
                   +5% → {formatCurrency(convert(up), baseCurrency, true)}
                 </span>
-                <span className="flex-1 text-right text-sky-400">
+                <span className="flex-1 text-right text-blue-400">
                   -5% → {formatCurrency(convert(down), baseCurrency, true)}
                 </span>
               </div>

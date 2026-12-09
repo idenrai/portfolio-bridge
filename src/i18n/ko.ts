@@ -54,12 +54,13 @@ export const ko: Translations = {
     "💡 모바일과 데스크톱 모든 환경에서 반응형 레이아웃으로 최적화되어 제공됩니다.",
   dash_sample_btn: "샘플 데이터로 둘러보기",
   dash_sample_hint:
-    "샘플 데이터는 '설정 › 로컬 저장 데이터 관리 › 전체 데이터 초기화'로 제거할 수 있습니다.",
+    "샘플 데이터는 '설정 › 데이터 · 백업 › 전체 데이터 초기화'로 제거할 수 있습니다.",
   dash_refresh: "환율 · 시세 갱신",
   dash_refreshing: "조회 중…",
   dash_updated_at: (time) => `${time}`,
 
   kpi_total_value: "총 평가액",
+  kpi_total_cost: "매입원금",
   kpi_pnl: "평가 손익",
   kpi_cash_weight: "현금 비중",
   kpi_fx_exposure: "외화 노출",
@@ -100,7 +101,6 @@ export const ko: Translations = {
   fx_col_rate: "환율",
   fx_scenario_title: "환율 ±5% 시나리오",
 
-  rebalance_title: "리밸런스 제안",
   rebalance_ok: "배분이 목표에 근접합니다",
   rebalance_buy: "매수",
   rebalance_sell: "매도",
@@ -219,6 +219,11 @@ export const ko: Translations = {
   guru_ai_tab_followup: "변동사항 피드백",
   guru_ai_baseline_reset: "기준점 갱신",
   guru_ai_baseline_reset_desc: "현재 포트폴리오를 새로운 비교 기준점으로 설정합니다.",
+  guru_ai_turn_badge: (turn) => `${turn}차`,
+  guru_ai_auto_advanced: (nextTurn) =>
+    `복사됨 · 다음(${nextTurn}차) 질문을 위해 기준점이 자동 갱신되었습니다.`,
+  guru_ai_baseline_undo: "직전 기준점 되돌리기",
+  guru_ai_baseline_restored: "직전 기준점으로 복원되었습니다.",
   guru_ai_no_prev_session: "아직 이전 분석 이력이 없습니다. [전체 포트폴리오 분석]을 복사하여 AI와 첫 대화를 시작하면 기준점이 자동으로 저장됩니다.",
   guru_all_scoped_out_notice: "현재 모든 자산이 '대시보드 전용' 또는 '숨김'으로 설정되어 있어 기본 상담 대상 종목이 없습니다. 구루를 선택한 후 상단 배너에서 상담에 포함할 종목을 직접 선택할 수 있습니다.",
 
@@ -746,9 +751,16 @@ export const ko: Translations = {
   buffett_indicator_desc: "버핏 지수는 미국 전체 주식시장 시가총액을 GDP로 나눈 값입니다. 워렌 버핏이 '아마 가장 좋은 단일 밸류에이션 지표'라고 언급했으며, 75% 미만이면 저평가, 200% 이상이면 '불장난'에 비유한 바 있습니다.",
 
   settings_title: "설정",
+  settings_tab_app: "앱 설정",
+  settings_tab_investment: "투자 정보",
+  settings_tab_data: "데이터 · 백업",
+  settings_display_title: "표시 화폐 · 언어",
   settings_display_currency_title: "표시 화폐",
   settings_display_currency_desc:
-    "대시보드 금액을 표시할 기준 통화를 선택합니다.",
+    "대시보드 금액을 표시할 기준 통화와 앱 언어를 선택합니다.",
+  settings_language_label: "표시 언어",
+  settings_storage_title: "로컬 저장소 상태",
+  settings_danger_zone_title: "위험 구역",
   settings_fx_title: "환율",
   settings_fx_cache_warn: (time) =>
     `환율 조회 실패 — 캐시값 사용 중 (${time} 기준)`,
@@ -894,6 +906,7 @@ export const ko: Translations = {
   history_pnl: "손익",
   history_return: "수익률",
   history_no_data: "데이터를 수집 중입니다. 내일부터 추이를 확인할 수 있어요.",
+  history_auto_record_hint: "대시보드 방문 시 일별 자산 추이가 자동으로 기록됩니다.",
   history_range_1m: "1개월",
   history_range_3m: "3개월",
   history_range_6m: "6개월",
@@ -909,7 +922,6 @@ export const ko: Translations = {
   pnl_sort_abs: "절댓값순",
   pnl_sort_profit: "수익순",
   pnl_sort_return: "수익률순",
-  pnl_show_top20: "상위 20개",
   pnl_show_all: (count) => `전체 보기 (${count})`,
   pnl_summary_win_loss: (win, loss) => `수익 ${win} · 손실 ${loss}`,
 

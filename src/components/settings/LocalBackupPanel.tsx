@@ -7,11 +7,13 @@ import { exportFullBackupAsJson } from "@/utils";
 interface LocalBackupPanelProps {
   onSelectBackupContent: (content: string) => void;
   onReadError: () => void;
+  hideTitle?: boolean;
 }
 
 export function LocalBackupPanel({
   onSelectBackupContent,
   onReadError,
+  hideTitle = false,
 }: LocalBackupPanelProps) {
   const t = useT();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -43,11 +45,13 @@ export function LocalBackupPanel({
 
   return (
     <div className="space-y-2.5">
-      <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-zinc-400">
-        <FileJson className="size-3.5 text-amber-400" />
-        {t.backup_json_title}
-      </div>
-      <p className="text-xs leading-relaxed text-zinc-500">
+      {!hideTitle && (
+        <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-zinc-400">
+          <FileJson className="size-3.5 text-amber-400" />
+          {t.backup_json_title}
+        </div>
+      )}
+      <p className="text-sm leading-relaxed text-zinc-400">
         {t.backup_json_desc}
       </p>
       <div className="flex flex-wrap items-center gap-2">

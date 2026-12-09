@@ -43,7 +43,7 @@ export const TopHoldingsTable = memo(function TopHoldingsTable({ summary }: Prop
     [summary.holdings, sortKey],
   );
 
-  const DEFAULT_LIMIT = 20;
+  const DEFAULT_LIMIT = 10;
   const display = showAll ? sorted : sorted.slice(0, DEFAULT_LIMIT);
 
   const thCls =

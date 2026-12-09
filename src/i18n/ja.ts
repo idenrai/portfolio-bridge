@@ -54,12 +54,13 @@ export const ja: Translations = {
     "💡 モバイル・タブレット・デスクトップの全画面サイズに対応したレスポンシブレイアウトで提供されています。",
   dash_sample_btn: "サンプルデータで確認",
   dash_sample_hint:
-    "サンプルデータは「設定 › ローカル保存データ管理 › 全データ初期化」で削除できます。",
+    "サンプルデータは「設定 › データ・バックアップ › 全データ初期化」でいつでも削除できます。",
   dash_refresh: "為替・時価更新",
   dash_refreshing: "取得中…",
   dash_updated_at: (time) => `${time}`,
 
   kpi_total_value: "総評価額",
+  kpi_total_cost: "取得原価",
   kpi_pnl: "評価損益",
   kpi_cash_weight: "現金比率",
   kpi_fx_exposure: "外貨エクスポージャー",
@@ -100,7 +101,6 @@ export const ja: Translations = {
   fx_col_rate: "為替レート",
   fx_scenario_title: "為替 ±5% シナリオ",
 
-  rebalance_title: "リバランス提案",
   rebalance_ok: "配分は目標に近い状態です",
   rebalance_buy: "買い",
   rebalance_sell: "売り",
@@ -220,6 +220,11 @@ export const ja: Translations = {
   guru_ai_tab_followup: "変更点のフィードバック",
   guru_ai_baseline_reset: "基準点を更新",
   guru_ai_baseline_reset_desc: "現在のポートフォリオを新しい比較基準として設定します。",
+  guru_ai_turn_badge: (turn) => `${turn}回目`,
+  guru_ai_auto_advanced: (nextTurn) =>
+    `コピー完了・次回(${nextTurn}回目)の質問向けに基準点を自動更新しました。`,
+  guru_ai_baseline_undo: "直前の基準点に戻す",
+  guru_ai_baseline_restored: "直前の基準点に復元しました。",
   guru_ai_no_prev_session: "前回の分析履歴がまだありません。[ポートフォリオ全体分析]をコピーしてAIとの対話を開始すると、比較基準が自動保存されます。",
   guru_all_scoped_out_notice: "現在すべての資産が「ダッシュボード専用」または「非表示」に設定されているため、デフォルトの相談対象銘柄がありません。グルを選択後、バナーから相談に含める銘柄を選択してください。",
 
@@ -746,9 +751,16 @@ export const ja: Translations = {
   buffett_indicator_desc: "バフェット指標は、米国株式市場全体の時価総額をGDPで割った値です。バフェットは『おそらく最も良い単一の評価指標』と呼んでおり、75%未満は買い機会、200%超えは『火遊び』と述べました。",
 
   settings_title: "設定",
+  settings_tab_app: "アプリ設定",
+  settings_tab_investment: "投資情報",
+  settings_tab_data: "データ・バックアップ",
+  settings_display_title: "表示通貨・言語",
   settings_display_currency_title: "表示通貨",
   settings_display_currency_desc:
-    "ダッシュボードの金額表示に使用する基準通貨を選択します。",
+    "ダッシュボードの金額表示に使用する基準通貨と表示言語を選択します。",
+  settings_language_label: "表示言語",
+  settings_storage_title: "ローカルストレージ状態",
+  settings_danger_zone_title: "危険ゾーン",
   settings_fx_title: "為替レート",
   settings_fx_cache_warn: (time) =>
     `為替レート取得失敗 — キャッシュ値使用中（${time} 時点基準）`,
@@ -895,6 +907,8 @@ export const ja: Translations = {
   history_pnl: "損益",
   history_return: "リターン",
   history_no_data: "データを収集中です。明日からグラフが表示されます。",
+  history_auto_record_hint:
+    "ダッシュボード訪問時に日次の資産推移が自動で記録されます。",
   history_range_1m: "1ヶ月",
   history_range_3m: "3ヶ月",
   history_range_6m: "6ヶ月",
@@ -910,7 +924,6 @@ export const ja: Translations = {
   pnl_sort_abs: "絶対値順",
   pnl_sort_profit: "利益順",
   pnl_sort_return: "リターン順",
-  pnl_show_top20: "上位20件",
   pnl_show_all: (count) => `全件表示 (${count})`,
   pnl_summary_win_loss: (win, loss) => `利益 ${win} · 損失 ${loss}`,
 

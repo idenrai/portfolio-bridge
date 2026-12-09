@@ -130,26 +130,31 @@ to prevent free-text input from influencing prompt behavior (prompt injection pr
 
 ### Key Capabilities / 핵심 기능
 
-1. **Custom Guru Delta Persona / 커스텀 구루 델타 페르소나 연동**:
+1. **Multi-Turn Rolling Checkpoint & Current Anchor / 멀티턴 롤링 기준점 및 현재 포트폴리오 앵커**:
+   - `useGuruPromptSession` tracks check-in turn numbers (`reviewCount`, starting at `1`) and stores a 1-step Undo backup (`previousSnapshot`) in `useGuruSessionStore`.
+   - Copying a follow-up prompt uses a **Frozen Copy Buffer**: the copied delta text remains visible on screen while `advanceSession()` updates the comparison baseline to the current portfolio for turn #3+, preventing repeated cumulative deltas. An inline `[Undo baseline]` action restores the previous checkpoint via `rollbackSession()`.
+   - `buildGuruFollowUpPrompt` declares `follow-up check-in #N` (instructing the LLM not to re-litigate earlier turns) and injects a lightweight `--- CURRENT PORTFOLIO ANCHOR ---` summary (total value, cost basis, return, cash %, and top 10 holdings) so long multi-turn chats stay grounded.
+   - `useGuruPromptSession`은 상담 차수(`reviewCount`)와 1단계 되돌리기 스냅샷(`previousSnapshot`)을 관리합니다. 팔로우업 복사 시 화면의 텍스트는 그대로 유지한 채(Frozen Copy Buffer) 내부 비교 기준점만 다음 차수로 자동 전진(`advanceSession`)시켜 3차 이상 질문에서 과거 매매가 반복 보고되는 문제를 차단하며, 실수 시 `[직전 기준점 되돌리기]`로 즉시 복구할 수 있습니다. 또한 `CURRENT PORTFOLIO ANCHOR` 경량 요약 블록을 함께 주입해 장기 대화에서도 현재 포트폴리오 구성을 정확히 인지하도록 보장합니다.
+2. **Custom Guru Delta Persona / 커스텀 구루 델타 페르소나 연동**:
    - Seamlessly passes `customConfig` so custom gurus maintain their custom coaching philosophy, strategy focus, and tone during follow-up reviews.
    - 커스텀 구루의 경우 `customConfig`를 전달받아 사용자가 설정한 고유 철학, 위험 성향, 코칭 톤이 팔로우업 프롬프트에서도 온전히 유지됩니다.
-2. **Trade Detection vs. Price Drift Distinction / 능동 매매 및 시세 드리프트 구분**:
+3. **Trade Detection vs. Price Drift Distinction / 능동 매매 및 시세 드리프트 구분**:
    - Differentiates active rebalancing (`[TRADE DETECTED]`) from passive market movements (`[PRICE DRIFT ONLY]`).
    - Generates a top-level summary notice distinguishing active transactions from passive market fluctuations.
    - 능동적 리밸런싱/매매(`[TRADE DETECTED]`)와 단순 시세/환율 변동(`[PRICE DRIFT ONLY]`)을 구분하여 태깅하며, 상단 요약문에서 능동 매매 유무를 명시합니다.
-2. **Refined Sensitivity Thresholds / 완화된 감지 임계값**:
+4. **Refined Sensitivity Thresholds / 완화된 감지 임계값**:
    - Position weight changes: lowered from ≥1.5%p to ≥0.5%p.
    - Return rate shifts: lowered from ≥5pp to ≥2pp.
    - Category and market allocation shifts: lowered from ≥1.0%p to ≥0.5%p.
    - 비중 변동 감지 기준을 기존 1.5%p에서 0.5%p로, 수익률 변동 기준을 5pp에서 2pp로 완화하여 미세한 포트폴리오 변화도 놓치지 않고 포착합니다.
-3. **Multi-Account Tax Wrapper Breakdown / 복수 계좌 세무 래퍼 분기**:
+5. **Multi-Account Tax Wrapper Breakdown / 복수 계좌 세무 래퍼 분기**:
    - Displays position changes split across registered accounts with tax wrapper tags (`[Tax-Free]`, `[Tax-Deferred Pension]`, `[Taxable]`).
    - Injects explicit `Tax-Efficient Asset Location` directives.
    - 복수 증권 계좌에 분산된 종목의 변동을 세무 래퍼 태그와 함께 표시하고, 절세 계좌 최적 배치 지침을 프롬프트에 포함합니다.
-4. **Normalized Holding Identity / 정규화된 종목 식별 키 (`getNormalizedHoldingKey`)**:
+6. **Normalized Holding Identity / 정규화된 종목 식별 키 (`getNormalizedHoldingKey`)**:
    - Resolves tickers defensively by trimming whitespace and uppercase normalizing (`t:TICKER`), or fallback name/currency keying (`n:name__CURRENCY`), preventing accidental duplicate classification.
    - 대소문자/공백 차이로 인한 동일 종목 오분류를 방지하도록 정규화 키를 사용합니다.
-5. **Standardized 4-Section Output Format / 표준 4단계 응답 형식**:
+7. **Standardized 4-Section Output Format / 표준 4단계 응답 형식**:
    - Directs the LLM to structure feedback into: `1. Overall Verdict`, `2. Critique of Active Trades & Market Drift`, `3. Verdict on New & Modified Positions`, and `4. Next Priority Rebalancing Step`.
    - LLM이 4개의 표준 마크다운 섹션(종합 판정, 매매 vs 시세 드리프트 비판, 종목별 액션 제언, 최우선 리밸런싱 1순위)으로 일관되게 응답하도록 유도합니다.
 
@@ -162,7 +167,7 @@ to prevent free-text input from influencing prompt behavior (prompt injection pr
 
 --- CONTEXT ---
 Today's date: [ISO date]
-This is a follow-up review. Previous review date: [prev.date]
+This is follow-up check-in #N. Previous assessment (check-in #N-1) date: [prev.date]
 [TRADE DETECTED] and [PRICE DRIFT ONLY] distinction rules
 
 --- YOUR TASK ---
@@ -172,8 +177,11 @@ This is a follow-up review. Previous review date: [prev.date]
 4. [Directional Verdict with conditional rebalancing guidance]
 [Guru-specific inquiries]
 
---- PORTFOLIO PERFORMANCE SINCE LAST REVIEW ---
+--- PORTFOLIO PERFORMANCE SINCE CHECK-IN #N-1 ---
 [value delta, P&L delta, return delta, position count, cash %]
+
+--- CURRENT PORTFOLIO ANCHOR (AS OF [ISO date]) ---
+[total value, cost basis, return, cash %, top 10 holdings snapshot]
 
 --- YOUR IDEAL ALLOCATION vs. CURRENT ---
 --- NEW POSITIONS ADDED ---

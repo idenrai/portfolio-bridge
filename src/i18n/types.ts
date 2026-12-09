@@ -65,6 +65,7 @@ export interface Translations {
 
   // ─── KPI Bar ───────────────────────────────────────────────────────────────
   kpi_total_value: string;
+  kpi_total_cost: string;
   kpi_pnl: string;
   kpi_cash_weight: string;
   kpi_fx_exposure: string;
@@ -109,8 +110,7 @@ export interface Translations {
   fx_col_rate: string;
   fx_scenario_title: string;
 
-  // ─── RebalanceCard ─────────────────────────────────────────────────────────
-  rebalance_title: string;
+  // ─── CategoryAnalysisCard & Rebalancing ─────────────────────────────────────
   rebalance_ok: string;
   rebalance_buy: string;
   rebalance_sell: string;
@@ -227,6 +227,10 @@ export interface Translations {
   guru_ai_tab_followup: string;
   guru_ai_baseline_reset: string;
   guru_ai_baseline_reset_desc: string;
+  guru_ai_turn_badge: (turn: number) => string;
+  guru_ai_auto_advanced: (nextTurn: number) => string;
+  guru_ai_baseline_undo: string;
+  guru_ai_baseline_restored: string;
   guru_ai_no_prev_session: string;
   guru_all_scoped_out_notice: string;
 
@@ -542,8 +546,15 @@ export interface Translations {
 
   // ─── Settings Page ─────────────────────────────────────────────────────────
   settings_title: string;
+  settings_tab_app: string;
+  settings_tab_investment: string;
+  settings_tab_data: string;
+  settings_display_title: string;
   settings_display_currency_title: string;
   settings_display_currency_desc: string;
+  settings_language_label: string;
+  settings_storage_title: string;
+  settings_danger_zone_title: string;
   settings_fx_title: string;
   settings_fx_cache_warn: (time: string) => string;
   settings_data_refresh_title: string;
@@ -675,6 +686,7 @@ export interface Translations {
   history_pnl: string;
   history_return: string;
   history_no_data: string;
+  history_auto_record_hint: string;
   history_range_1m: string;
   history_range_3m: string;
   history_range_6m: string;
@@ -691,7 +703,6 @@ export interface Translations {
   pnl_sort_abs: string;
   pnl_sort_profit: string;
   pnl_sort_return: string;
-  pnl_show_top20: string;
   pnl_show_all: (count: number) => string;
   pnl_summary_win_loss: (win: number, loss: number) => string;
 

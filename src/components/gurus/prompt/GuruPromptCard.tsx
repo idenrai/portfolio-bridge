@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { AlertTriangle, Check, Copy, RefreshCw, Calendar } from "lucide-react";
+import { AlertTriangle, Check, Copy, RefreshCw, Calendar, RotateCcw } from "lucide-react";
 import { FeedbackIconText } from "@/components/common";
 import { cn } from "@/utils";
 import type { Translations } from "@/i18n";
@@ -14,11 +14,16 @@ interface GuruPromptCardProps {
   fullPromptText: string;
   followUpPromptText: string | null;
   prevSessionDate?: string;
+  prevSessionTurn?: number;
+  autoAdvancedNextTurn?: number | null;
+  canRollback?: boolean;
   activeAssetsCount: number;
   copied: boolean;
   onCopy: () => void;
   onResetBaseline: () => void;
+  onUndoBaseline?: () => void;
   baselineResetFeedback: boolean;
+  undoFeedback?: boolean;
   t: Translations;
 }
 
@@ -28,11 +33,16 @@ export function GuruPromptCard({
   fullPromptText,
   followUpPromptText,
   prevSessionDate,
+  prevSessionTurn,
+  autoAdvancedNextTurn,
+  canRollback,
   activeAssetsCount,
   copied,
   onCopy,
   onResetBaseline,
+  onUndoBaseline,
   baselineResetFeedback,
+  undoFeedback,
   t,
 }: GuruPromptCardProps) {
   const isFollowUp = mode === "followup";
@@ -114,14 +124,41 @@ export function GuruPromptCard({
           </button>
         </div>
 
-        {/* Baseline Reset Button (when previous session exists) */}
+        {/* Baseline Reset & Undo Controls (when previous session exists) */}
         {prevSessionDate && (
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 font-mono text-xs text-zinc-400">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs text-zinc-400">
               <Calendar aria-hidden="true" className="size-3.5 text-zinc-400" />
               <span className="tracking-wider uppercase">Base:</span>
-              <span className="text-zinc-200">{prevSessionDate}</span>
+              <span className="text-zinc-200 tabular-nums">{prevSessionDate}</span>
+              {prevSessionTurn !== undefined && (
+                <span className="rounded-none border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 text-xs-plus font-semibold text-amber-300 tabular-nums">
+                  {t.guru_ai_turn_badge(prevSessionTurn)}
+                </span>
+              )}
             </span>
+
+            {undoFeedback ? (
+              <span
+                role="status"
+                className="inline-flex items-center gap-1 rounded-none border border-emerald-500/60 bg-emerald-500/20 px-2 py-1 font-mono text-xs font-medium whitespace-nowrap text-emerald-300"
+              >
+                <Check aria-hidden="true" className="size-3 text-emerald-400" />
+                <span>{t.guru_ai_baseline_restored}</span>
+              </span>
+            ) : (
+              canRollback &&
+              onUndoBaseline && (
+                <button
+                  type="button"
+                  onClick={onUndoBaseline}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-none border border-zinc-800 bg-zinc-900 px-2 py-1 font-mono text-xs font-medium whitespace-nowrap text-zinc-300 transition-colors hover:border-zinc-600 hover:bg-zinc-800 hover:text-white focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
+                >
+                  <RotateCcw aria-hidden="true" className="size-3 text-zinc-400" />
+                  <span>{t.guru_ai_baseline_undo}</span>
+                </button>
+              )
+            )}
 
             <button
               type="button"
@@ -149,6 +186,19 @@ export function GuruPromptCard({
           </div>
         )}
       </div>
+
+      {/* ─── Auto-Advanced Rolling Notice ───────────────────────────── */}
+      {isFollowUp && autoAdvancedNextTurn && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-none border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 font-mono text-xs text-emerald-300"
+        >
+          <span className="flex items-center gap-1.5">
+            <Check aria-hidden="true" className="size-3.5 shrink-0 text-emerald-400" />
+            <span>{t.guru_ai_auto_advanced(autoAdvancedNextTurn)}</span>
+          </span>
+        </div>
+      )}
 
       {/* ─── Mode Description ────────────────────────────────────────── */}
       <p className="font-mono text-xs leading-relaxed text-zinc-400">

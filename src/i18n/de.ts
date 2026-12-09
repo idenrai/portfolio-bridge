@@ -54,12 +54,13 @@ export const de: Translations = {
     "💡 Vollständig responsiv und für Mobilgeräte, Tablets und Desktops optimiert.",
   dash_sample_btn: "Mit Beispieldaten erkunden",
   dash_sample_hint:
-    "Beispieldaten können über Einstellungen › Lokale Datenverwaltung › Alle Daten zurücksetzen entfernt werden.",
+    "Beispieldaten können unter Einstellungen › Daten & Backup › Alle Daten zurücksetzen entfernt werden.",
   dash_refresh: "Alles aktualisieren",
   dash_refreshing: "Abruf…",
   dash_updated_at: (time) => `${time}`,
 
   kpi_total_value: "Gesamtwert",
+  kpi_total_cost: "Einstandswert",
   kpi_pnl: "Nicht realisierter G&V",
   kpi_cash_weight: "Bargeld",
   kpi_fx_exposure: "Währungsexponierung",
@@ -100,7 +101,6 @@ export const de: Translations = {
   fx_col_rate: "Kurs",
   fx_scenario_title: "±5% Währungsszenario",
 
-  rebalance_title: "Neuausrichtungsvorschläge",
   rebalance_ok: "Allokation liegt nahe am Ziel",
   rebalance_buy: "Kaufen",
   rebalance_sell: "Verkaufen",
@@ -223,6 +223,11 @@ export const de: Translations = {
   guru_ai_tab_followup: "Änderungen & Follow-up",
   guru_ai_baseline_reset: "Basislinie zurücksetzen",
   guru_ai_baseline_reset_desc: "Setzt das aktuelle Portfolio als neue Vergleichsbasis.",
+  guru_ai_turn_badge: (turn) => `#${turn}`,
+  guru_ai_auto_advanced: (nextTurn) =>
+    `Kopiert · Basis für Check-in #${nextTurn} automatisch aktualisiert.`,
+  guru_ai_baseline_undo: "Basis rückgängig",
+  guru_ai_baseline_restored: "Vorherige Basis wiederhergestellt.",
   guru_ai_no_prev_session: "Noch kein bisheriger Analyseverlauf. Kopieren Sie zuerst die [Vollständige Portfolio-Analyse], um das Gespräch mit der KI zu beginnen. Die Basislinie wird automatisch gespeichert.",
   guru_all_scoped_out_notice: "Alle Vermögenswerte sind derzeit auf 'Nur Dashboard' oder 'Ausgeblendet' gesetzt. Wählen Sie einen Guru und passen Sie die Positionen im oberen Banner an.",
 
@@ -750,9 +755,16 @@ export const de: Translations = {
   buffett_indicator_desc: "Der Buffett-Indikator ist das Verhältnis der gesamten US-Aktienmarktkapitalisierung zum BIP. Buffett nannte ihn 'wahrscheinlich den besten Einzelindikator'. Unter 75% signalisiert eine Kaufgelegenheit; über 200% bedeutet 'Spiel mit dem Feuer'.",
 
   settings_title: "Einstellungen",
+  settings_tab_app: "App-Einstellungen",
+  settings_tab_investment: "Investment",
+  settings_tab_data: "Daten & Backup",
+  settings_display_title: "Währung & Sprache",
   settings_display_currency_title: "Anzeigewährung",
   settings_display_currency_desc:
-    "Wählen Sie die Basiswährung für die Anzeige von Portfoliowerten.",
+    "Wählen Sie die Basiswährung und Sprache für die Anzeige Ihres Portfolios.",
+  settings_language_label: "Anzeigesprache",
+  settings_storage_title: "Lokaler Speicherstatus",
+  settings_danger_zone_title: "Gefahrenbereich",
   settings_fx_title: "Wechselkurse",
   settings_fx_cache_warn: (time) =>
     `Kursabruf fehlgeschlagen — gecachten Wert verwenden (Stand: ${time})`,
@@ -903,6 +915,8 @@ export const de: Translations = {
   history_return: "Rendite",
   history_no_data:
     "Daten werden gesammelt. Ab morgen wird das Chart angezeigt.",
+  history_auto_record_hint:
+    "Der tägliche Depotverlauf wird beim Besuch des Dashboards automatisch erfasst.",
   history_range_1m: "1M",
   history_range_3m: "3M",
   history_range_6m: "6M",
@@ -918,7 +932,6 @@ export const de: Translations = {
   pnl_sort_abs: "Nach Betrag",
   pnl_sort_profit: "Nach Gewinn",
   pnl_sort_return: "Nach Rendite",
-  pnl_show_top20: "Top 20",
   pnl_show_all: (count) => `Alle (${count})`,
   pnl_summary_win_loss: (win, loss) => `Gewinn ${win} · Verlust ${loss}`,
 

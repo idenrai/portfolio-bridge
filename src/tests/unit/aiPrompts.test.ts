@@ -304,6 +304,18 @@ describe("AI Prompt Security & Quality Hardening", () => {
       "en",
     );
     expect(followUp).toContain("Japan: 25.0% → 0.0% (-25.0%p)");
+    expect(followUp).toContain("This is follow-up check-in #2.");
+    expect(followUp).toContain("CURRENT PORTFOLIO ANCHOR");
+
+    const turn3FollowUp = buildGuruFollowUpPrompt(
+      customGuru,
+      { ...prevSnapshot, reviewCount: 2 },
+      mockSummary,
+      "en",
+    );
+    expect(turn3FollowUp).toContain("This is follow-up check-in #3. Your previous assessment (check-in #2) was on 2026-10-01.");
+    expect(turn3FollowUp).toContain("Do NOT re-litigate earlier trades already addressed in prior turns.");
+    expect(turn3FollowUp).toContain("PORTFOLIO PERFORMANCE SINCE CHECK-IN #2 (2026-10-01)");
 
     // 첫 코드 펜스가 JSON이 아니고, 배열 내 null/원시값/대문자 카테고리/후행 대괄호가 포함된 응답 방어
     const trickyResponse = `Note: check \`\`\`text\nnon-json example\n\`\`\`

@@ -78,8 +78,9 @@ export function PortfolioHistoryChart() {
   if (snapshots.length < 2) {
     return (
       <Card title={t.history_title}>
-        <div className="flex h-50 items-center justify-center text-sm text-zinc-400">
-          {t.history_no_data}
+        <div className="flex flex-col items-center justify-center gap-1.5 py-8 text-center">
+          <p className="text-sm text-zinc-300">{t.history_no_data}</p>
+          <p className="text-xs text-zinc-400">{t.history_auto_record_hint}</p>
         </div>
       </Card>
     );

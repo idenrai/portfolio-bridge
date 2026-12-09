@@ -126,4 +126,40 @@ describe("GuruPromptCard component", () => {
     fireEvent.click(copyBtn);
     expect(onCopy).toHaveBeenCalledTimes(1);
   });
+
+  it("renders turn badge, auto-advance notice, and triggers onUndoBaseline", () => {
+    const onUndoBaseline = vi.fn();
+    render(
+      <GuruPromptCard
+        {...defaultProps}
+        mode="followup"
+        prevSessionTurn={2}
+        autoAdvancedNextTurn={3}
+        canRollback={true}
+        onUndoBaseline={onUndoBaseline}
+      />,
+    );
+
+    expect(screen.getByText(ko.guru_ai_turn_badge(2))).toBeDefined();
+    expect(screen.getByText(ko.guru_ai_auto_advanced(3))).toBeDefined();
+
+    const undoBtn = screen.getByRole("button", { name: ko.guru_ai_baseline_undo });
+    fireEvent.click(undoBtn);
+    expect(onUndoBaseline).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders restoration status feedback even after canRollback becomes false", () => {
+    render(
+      <GuruPromptCard
+        {...defaultProps}
+        mode="followup"
+        prevSessionTurn={1}
+        canRollback={false}
+        undoFeedback={true}
+      />,
+    );
+
+    const status = screen.getByRole("status");
+    expect(status.textContent).toContain(ko.guru_ai_baseline_restored);
+  });
 });

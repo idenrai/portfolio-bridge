@@ -87,18 +87,31 @@ export function GuruAIPromptBanner({
     baseCurrency,
   });
 
+  const sessionContextKey =
+    selectedGuru.id === "custom"
+      ? `${lang}|${JSON.stringify(customGuruConfig)}`
+      : lang;
+
   const {
     prevSession,
+    frozenFollowUpText,
+    displayBaseDate,
+    displayBaseTurn,
+    autoAdvancedNextTurn,
+    canRollback,
     copied,
     baselineResetFeedback,
+    undoFeedback,
     copyPrompt,
     resetBaseline,
+    undoBaseline,
   } = useGuruPromptSession({
     selectedGuru,
     activeSummary,
     activeAssets,
     baseCurrency,
     rates,
+    contextKey: sessionContextKey,
   });
 
   const selectedPhilosophyKey =
@@ -293,13 +306,18 @@ export function GuruAIPromptBanner({
           mode={mode}
           onModeChange={setMode}
           fullPromptText={fullPromptText}
-          followUpPromptText={followUpPromptText}
-          prevSessionDate={prevSession?.date}
+          followUpPromptText={frozenFollowUpText ?? followUpPromptText}
+          prevSessionDate={displayBaseDate}
+          prevSessionTurn={displayBaseTurn}
+          autoAdvancedNextTurn={autoAdvancedNextTurn}
+          canRollback={canRollback}
           activeAssetsCount={activeAssets.length}
           copied={copied}
           onCopy={() => void copyPrompt(mode, fullPromptText, followUpPromptText)}
           onResetBaseline={resetBaseline}
+          onUndoBaseline={undoBaseline}
           baselineResetFeedback={baselineResetFeedback}
+          undoFeedback={undoFeedback}
           t={t}
         />
       )}

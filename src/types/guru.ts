@@ -27,6 +27,12 @@ export interface GuruSessionSnapshot {
   guruId: string;
   /** 스냅샷 생성 날짜 (YYYY-MM-DD) */
   date: string;
+  /** 누적 상담 차수 (1차 전체 분석 = 1, 팔로우업마다 +1) */
+  reviewCount?: number;
+  /** 스냅샷 갱신 시각 (ISO-8601) */
+  updatedAt?: string;
+  /** 1단계 되돌리기(Undo)용 직전 스냅샷 */
+  previousSnapshot?: Omit<GuruSessionSnapshot, "previousSnapshot">;
   totalValueKRW: number;
   totalCostKRW: number;
   totalPnLKRW: number;

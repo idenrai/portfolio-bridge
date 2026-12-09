@@ -8,22 +8,22 @@
 | Stores | `useSettingsStore`, `useProfileStore`, `useGoogleDriveStore` |
 
 ## Page Structure
- 
-`Settings.tsx` acts as a 100% full-width responsive workspace (`space-y-4 md:space-y-6`), organizing settings into a 2-column desktop layout (`lg:grid-cols-12 lg:gap-6`):
-- **Left column (`lg:order-1 lg:col-span-5`)**: System & data controls (`DisplaySection`, `TargetAllocationSection`, `DataRefreshSection`, `DataManagementSection`).
-- **Right column (`lg:order-2 lg:col-span-7`)**: Investor profile & long-term plans (`ProfileSection`).
-- **Mobile ordering (`< lg`)**: `ProfileSection` appears first (`order-1`) for fast personal profile access, while system and backup controls appear below (`order-2`).
 
-`Settings.tsx`는 100% 전폭 반응형 워크스페이스(`space-y-4 md:space-y-6`)로 동작하며, 데스크톱 환경에서는 2열 그리드(`lg:grid-cols-12 lg:gap-6`)로 구성됩니다:
-- **좌측 컬럼 (`lg:order-1 lg:col-span-5`)**: 시스템 및 데이터 설정 (`DisplaySection`, `TargetAllocationSection`, `DataRefreshSection`, `DataManagementSection`).
-- **우측 컬럼 (`lg:order-2 lg:col-span-7`)**: 투자자 프로필 및 장기 계획 (`ProfileSection`).
-- **모바일 순서 (`< lg`)**: 빠른 프로필 확인을 위해 `ProfileSection`이 상단(`order-1`)에 먼저 노출되고, 시스템 및 백업 설정이 하단(`order-2`)에 자연스럽게 배치됩니다.
+`Settings.tsx` acts as a 100% full-width responsive workspace (`space-y-4 md:space-y-6`), organizing settings into an accessible WAI-ARIA 3-tab interface synchronized with the URL `?tab=` parameter (`app` | `investment` | `data`):
+- **Tab `01` (`?tab=app` — App Preferences)**: `DisplaySection` (base currency + UI language, `lg:col-span-5`) and `DataRefreshSection` (exchange rates & quote refresh, `lg:col-span-7`).
+- **Tab `02` (`?tab=investment` — Investment)**: `TargetAllocationSection` (target weights, `lg:col-span-5`) and `ProfileSection` (investor profile & multi-year plans for AI prompts, `lg:col-span-7`).
+- **Tab `03` (`?tab=data` — Data & Backup)**: Split cleanly into a **Local Storage Status** card, a 2-column **Google Drive Sync + Local JSON Backup** grid, and an isolated **Danger Zone** card for full local reset.
 
-1. **DisplaySection**: Base display currency configuration.
+`Settings.tsx`는 100% 전폭 반응형 워크스페이스(`space-y-4 md:space-y-6`)로 동작하며, URL `?tab=` 쿼리와 동기화되는 WAI-ARIA 3탭 구조(`app` | `investment` | `data`)로 관심사를 명확히 분리합니다:
+- **탭 `01` (`?tab=app` — 앱 설정)**: `DisplaySection` (표시 화폐 + 표시 언어 통합, `lg:col-span-5`) 및 `DataRefreshSection` (환율·시세 갱신, `lg:col-span-7`).
+- **탭 `02` (`?tab=investment` — 투자 정보)**: `TargetAllocationSection` (목표 비중 배분, `lg:col-span-5`) 및 `ProfileSection` (투자자 프로필·장기 계획, `lg:col-span-7`).
+- **탭 `03` (`?tab=data` — 데이터 · 백업)**: **로컬 저장소 상태** 카드, 2열 **Google Drive 동기화 + 로컬 JSON 백업** 카드, 그리고 시각적으로 격리된 **위험 구역(전체 데이터 초기화)** 카드로 구성됩니다.
+
+1. **DisplaySection**: Base display currency and interface language configuration.
 2. **TargetAllocationSection**: Portfolio target allocation view, sum indicator, and launch point for `TargetAllocationModal`.
 3. **ProfileSection**: Investor profile and long-term financial plans for AI prompt injection.
 4. **DataRefreshSection**: Market quote and exchange rate auto-refresh controls & status.
-5. **DataManagementSection**: Google Drive backup/restore, and full data reset.
+5. **DataManagementSection**: Storage persistence diagnostics, Google Drive backup/restore, local JSON backup/restore, and an isolated Danger Zone for full data reset.
 
 ---
 
@@ -78,18 +78,16 @@ when injected into AI prompts to prevent prompt injection.
 자유 입력 필드는 AI 프롬프트에 주입될 때 `[INVESTOR DATA START]` / `[INVESTOR DATA END]` 마커로 감싸서
 프롬프트 인젝션을 방지합니다.
 
-## Display Currency
+## Display Currency & Language
 
-**Store**: `useSettingsStore.baseCurrency`
+**Store**: `useSettingsStore.baseCurrency`, `useLanguageStore.lang`
 **Component**: `DisplaySection` (`src/components/settings/DisplaySection.tsx`)
 
-Options: `KRW` · `JPY` · `USD` · `EUR`
+Currency options: `KRW` · `JPY` · `USD` · `EUR` | Language options: `ko` · `en` · `ja` · `de`
 
-All monetary values across the app are converted to and displayed in the selected baseCurrency.
-This setting is independent of the UI language.
+All monetary values across the app are converted to and displayed in the selected baseCurrency, while UI labels follow the selected language (synchronized with the top header switcher).
 
-앱 전체의 모든 금액이 선택한 baseCurrency로 변환되어 표시됩니다.
-이 설정은 UI 언어(한국어, 영어 등)와 독립적으로 동작합니다.
+앱 전체의 모든 금액은 선택한 `baseCurrency`로 변환되어 표시되며, 인터페이스 언어 선택기(상단 헤더와 단일 상태 동기화)도 함께 제공합니다.
 
 ## Exchange Rates & Price Refresh
 
@@ -111,12 +109,12 @@ The refresh button shows: last-updated time, updated count, total asset count, a
 새로고침 버튼에는 마지막 업데이트 시간, 업데이트 수, 전체 자산 수, 실패한 티커가 표시됩니다.
 
 ## Data Backup & Management
- 
-**Store**: `useSettingsStore.targetAllocations`, `useGoogleDriveStore`
-**Component**: `DataManagementSection` (`src/components/settings/DataManagementSection.tsx`), composing `GoogleDriveSyncPanel` and `LocalBackupPanel`
 
-Features a top notice banner confirming all data is automatically and securely saved to browser `localStorage` in real time.
-모든 자산 및 설정 데이터는 브라우저 `localStorage`에 실시간으로 안전하게 자동 저장된다는 상단 안내 배너를 제공합니다.
+**Store**: `useSettingsStore.targetAllocations`, `useGoogleDriveStore`
+**Component**: `DataManagementSection` (`src/components/settings/DataManagementSection.tsx`), composing three dedicated cards: Local Storage Status, 2-column `GoogleDriveSyncPanel` + `LocalBackupPanel`, and an isolated Danger Zone card (`border-rose-500/30`).
+
+Features a top notice banner confirming all data is automatically and securely saved to browser `localStorage` in real time alongside storage persistence diagnostics (`navigator.storage.persist()`).
+모든 자산 및 설정 데이터는 브라우저 `localStorage`에 실시간으로 안전하게 자동 저장된다는 상단 안내 배너와 영속성 진단 카드, Google Drive·JSON 백업 2열 카드, 그리고 시각적으로 격리된 위험 구역 카드로 구성됩니다.
 
 ### Google Drive Backup & Restore
 

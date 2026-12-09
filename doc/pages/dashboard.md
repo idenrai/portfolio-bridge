@@ -39,10 +39,10 @@ Five summary metrics in a horizontal bar. All monetary values converted to `base
 
 | Slot | Metric | Description |
 | --- | --- | --- |
-| 1 | Total portfolio value / 총 평가액 | Sum of all assets |
+| 1 | Total portfolio value & Cost basis / 총 평가액 · 매입원금 | Sum of all assets + total cost basis |
 | 2 | Total P&L / 총 손익 | Amount + percentage |
 | 3 | Number of holdings / 보유 종목 수 | Excludes cash positions |
-| 4 | Cash ratio / 현금 비중 | Cash assets as % of total value |
+| 4 | Cash ratio & balance / 현금 비중 · 보유액 | Cash % of total value + total cash balance |
 | 5 | FX exposure / 외화 노출 | Non-baseCurrency assets as % of total value |
 
 ### Allocation Pie Charts (`AllocationPieCharts.tsx`)
@@ -60,9 +60,9 @@ Features a standalone SVG donut chart paired with a clean 2-column HTML grid leg
 
 ### Holdings Table (`TopHoldingsTable.tsx`)
 
-Sortable table of all positions (including cash). Defaults to displaying the top 20 positions to maintain visual balance with the sidebar, with an inline toggle to view all holdings.
+Sortable table of all positions (including cash). Defaults to displaying the top 10 positions to maintain visual balance with the sidebar, with an inline toggle to view all holdings.
 
-모든 포지션(현금 포함)을 정렬 가능한 테이블로 표시합니다. 우측 사이드바와의 시각적 균형을 위해 기본 상위 20개 종목을 노출하며, 전체 보기/상위 20개 토글을 제공합니다.
+모든 포지션(현금 포함)을 정렬 가능한 테이블로 표시합니다. 우측 사이드바와의 시각적 균형을 위해 기본 상위 10개 종목을 노출하며, 전체 보기/상위 10개 토글을 제공합니다.
 
 | Column | Description |
 | --- | --- |
@@ -77,38 +77,26 @@ Sort options: value / P&L / return / weight (descending default).
 
 정렬 옵션: 평가액 / 손익 / 수익률 / 비중 (기본값: 내림차순).
 
-### Category Analysis Card (`CategoryAnalysisCard.tsx`)
+### Category Analysis & Rebalancing Card (`CategoryAnalysisCard.tsx`)
 
-Shows target allocation vs actual for each category with visual deviation bars.
+Shows target allocation vs actual for each category with visual deviation bars and inline buy/sell rebalancing amounts when deviation exceeds ±1%p (previously separated in `RebalanceCard.tsx`, now merged into a unified card).
 Target allocations are configured via the shared `TargetAllocationModal.tsx` directly from the card header, as well as in Settings (`TargetAllocationSection.tsx`) and the Custom Guru modal.
 
-각 카테고리의 목표 배분 대비 실제 배분을 편차 바로 시각화합니다.
+각 카테고리의 목표 배분 대비 실제 배분을 편차 바로 시각화하고, 목표 대비 ±1%p를 초과할 경우 매수·매도 필요 금액을 각 행에 인라인으로 통합 표시합니다 (기존 `RebalanceCard.tsx`를 통합하여 중복 제거).
 목표 배분은 카드 헤더의 목표 설정 버튼을 통해 공용 `TargetAllocationModal.tsx` 모달로 즉시 설정할 수 있으며, 설정 페이지(`TargetAllocationSection.tsx`) 및 맞춤 구루 모달과 실시간 연동됩니다.
 
 ### Currency Exposure Card (`CurrencyExposureCard.tsx`)
 
-Table of currency exposure percentages with ±5% FX scenario analysis showing the
+Table of currency exposure percentages with tabular numerals and ±5% FX scenario analysis showing the
 monetary impact on total portfolio value.
 
-통화별 노출 비중 테이블과 ±5% 환율 변동 시나리오 분석(총 포트폴리오 가치 영향액)을 제공합니다.
+`font-mono tabular-nums`가 적용된 통화별 노출 비중 테이블과 ±5% 환율 변동 시나리오 분석(총 포트폴리오 가치 영향액)을 제공합니다.
 
-### Rebalance Card (`RebalanceCard.tsx`)
+### Custom Guru Banner Card (`CustomGuruBannerCard.tsx`) & Insights Panel (`InsightsPanel.tsx`)
 
-Buy/sell amount suggestions to bring current allocation back to configured targets.
+`CustomGuruBannerCard.tsx` serves as a standalone terminal action card at the top of the right sidebar linking directly to `/gurus?guru=custom`, separated from `InsightsPanel.tsx` so risk alerts remain uncluttered and focused. Each alert in `InsightsPanel.tsx` can be individually dismissed (persisted for the session).
 
-현재 배분을 목표 배분으로 되돌리기 위한 매수·매도 금액 제안을 제공합니다.
-
-| Column | Description |
-| --- | --- |
-| Category / 카테고리 | Category to rebalance |
-| Direction / 방향 | `buy` or `sell` |
-| Amount / 금액 | Amount in baseCurrency |
-
-### Insights Panel (`InsightsPanel.tsx`)
-
-Automatically generated alerts. Each alert can be individually dismissed (persisted for the session).
-
-자동 생성 경고 알림입니다. 각 알림은 개별적으로 닫을 수 있으며, 세션 동안 유지됩니다.
+우측 사이드바 최상단의 독립 액션 카드 `CustomGuruBannerCard.tsx`가 `/gurus?guru=custom` 상담 진입점을 전담하며, `InsightsPanel.tsx`는 리스크·편차 경고 알림에만 집중합니다. 각 경고 알림은 개별적으로 닫을 수 있으며 세션 동안 유지됩니다.
 
 | Alert Type / 경고 유형 | Trigger Condition / 발동 조건 |
 | --- | --- |
@@ -121,9 +109,9 @@ Automatically generated alerts. Each alert can be individually dismissed (persis
 
 ### P&L Ranked Bar-List Widget (`PnLWaterfallChart.tsx`)
 
-Sharp `rounded-none` Bloomberg terminal bidirectional ranked bar-list widget visualizing profit and loss by aggregated holding (using `summary.holdings`). Uses a responsive 2-row stack on mobile (row 1: asset metadata + tabular P&L/return; row 2: full-width diverging gauge bar with centered zero-line) and a unified 3-column horizontal row (`sm:contents`) on desktop, paired with accessible `role="group"`/`aria-pressed` sort controls (`By Impact`, `By Gain`, `By Return`) and a `Top 20 / Show All` item toggle. Synchronizes seamlessly with the top Filter Bar. Lazy loaded with `ChartSkeleton` fallback.
+Sharp `rounded-none` Bloomberg terminal bidirectional ranked bar-list widget visualizing profit and loss by aggregated holding (using `summary.holdings`). Uses a responsive 2-row stack on mobile (row 1: asset metadata + tabular P&L/return; row 2: full-width diverging gauge bar with centered zero-line) and a unified 3-column horizontal row (`sm:contents`) on desktop, paired with accessible `role="group"`/`aria-pressed` sort controls (`By Impact`, `By Gain`, `By Return`) and a `Top 10 / Show All` item toggle. Synchronizes seamlessly with the top Filter Bar. Lazy loaded with `ChartSkeleton` fallback.
 
-보유 종목별 손익을 시각화하는 직각(`rounded-none`) 블룸버그 터미널 양방향 게이지 바 리스트 위젯입니다 (`summary.holdings` 기반). 모바일에서는 2단 스택(1행: 종목 메타데이터·손익/수익률, 2행: 전폭 양방향 게이지 바)으로, 데스크톱에서는 단일 3열 수평 행(`sm:contents`)으로 반응형 전환되며, `role="group"`·`aria-pressed` 접근성이 적용된 정렬 세그먼트(`절댓값순`, `수익순`, `수익률순`) 및 `상위 20개 / 전체 보기` 토글을 제공합니다. 상단 필터 바와 완벽하게 연동되며 `ChartSkeleton` 스켈레톤 UI를 통해 지연 로딩됩니다.
+보유 종목별 손익을 시각화하는 직각(`rounded-none`) 블룸버그 터미널 양방향 게이지 바 리스트 위젯입니다 (`summary.holdings` 기반). 모바일에서는 2단 스택(1행: 종목 메타데이터·손익/수익률, 2행: 전폭 양방향 게이지 바)으로, 데스크톱에서는 단일 3열 수평 행(`sm:contents`)으로 반응형 전환되며, `role="group"`·`aria-pressed` 접근성이 적용된 정렬 세그먼트(`절댓값순`, `수익순`, `수익률순`) 및 `상위 10개만 / 전체 보기` 토글을 제공합니다. 상단 필터 바와 완벽하게 연동되며 `ChartSkeleton` 스켈레톤 UI를 통해 지연 로딩됩니다.
 
 ### Portfolio History Chart (`PortfolioHistoryChart.tsx`)
 
@@ -150,8 +138,8 @@ See [../features/ai-prompts.md](../features/ai-prompts.md) for the full prompt s
 ### Onboarding
 
 When the asset list is empty, the dashboard displays an onboarding state with a
-"Try with sample data" button.
-Sample data is loaded from `src/utils/sampleData.ts`.
+"Explore with sample data" button.
+Sample data is loaded from `src/utils/sampleData.ts`, seeding realistic 4-market assets (KR, US, JP, DE + cash/dividend/bond ETFs), 3 sample brokerage accounts (`SAMPLE_BROKERS`), and 90-day portfolio snapshots (`generateSampleSnapshots`).
 
 자산 목록이 비어 있을 때, 대시보드는 "샘플 데이터로 둘러보기" 버튼이 있는 온보딩 화면을 표시합니다.
-샘플 데이터는 `src/utils/sampleData.ts`에서 로드됩니다.
+`src/utils/sampleData.ts`에서 4개국(한국·미국·일본·독일 및 현금·배당·채권 ETF) 현실적 샘플 종목, 3개 샘플 증권 계좌(`SAMPLE_BROKERS`), 최근 90일 추이 스냅샷(`generateSampleSnapshots`)을 함께 시딩합니다.

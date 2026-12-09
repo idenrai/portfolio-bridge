@@ -73,7 +73,20 @@ export function buildGuruFollowUpPrompt(
   );
 
   const fmt = (n: number) => formatInBase(n, baseCurrency, rates);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date().toLocaleDateString("en-CA");
+  const prevTurn = prev.reviewCount ?? 1;
+  const currentTurn = prevTurn + 1;
+
+  const anchorHoldings = [...current.holdings]
+    .filter((h) => h.type !== "cash")
+    .sort((a, b) => b.valueKRW - a.valueKRW)
+    .slice(0, 10)
+    .map((h) => {
+      const safeName = sanitizePromptField(h.name, 80);
+      const safeTicker = h.ticker ? ` [${sanitizePromptField(h.ticker, 30)}]` : "";
+      return `  - ${safeName}${safeTicker}: ${h.weightPercent.toFixed(1)}% weight | ${sign(h.returnPercent)}${h.returnPercent.toFixed(1)}% return`;
+    })
+    .join("\n");
 
   const addressLine = buildAddressLine(
     profile?.nickname,
@@ -124,7 +137,8 @@ ${communicationStyle}
 
 --- CONTEXT ---
 Today's date: ${today}
-This is a follow-up review. You previously assessed this investor's portfolio on ${prev.date}. The data below covers ONLY the changes since that date.
+This is follow-up check-in #${currentTurn}. Your previous assessment (check-in #${prevTurn}) was on ${prev.date}.
+The data below covers ONLY incremental changes since check-in #${prevTurn} (${prev.date}). Do NOT re-litigate earlier trades already addressed in prior turns.
 Items tagged with [TRADE DETECTED] represent active rebalancing or buying/selling by the investor.
 Items tagged with [PRICE DRIFT ONLY] represent passive market price movements with no changes in share quantity.
 
@@ -137,12 +151,18 @@ Evaluate the changes from YOUR perspective as ${guruName}. This is a focused che
 
 ${specificInquiries}
 
---- PORTFOLIO PERFORMANCE SINCE LAST REVIEW (${prev.date}) ---
+--- PORTFOLIO PERFORMANCE SINCE CHECK-IN #${prevTurn} (${prev.date}) ---
 ${wrapInvestorData(`Portfolio value change (${baseCurrency}): ${sign(valueDelta)}${fmt(valueDelta)} (${sign(valueDeltaPct)}${valueDeltaPct.toFixed(2)}%)
 P&L change (${baseCurrency}): ${sign(pnlDelta)}${fmt(pnlDelta)}
 Return rate: ${sign(prev.totalReturnPercent)}${prev.totalReturnPercent.toFixed(2)}% → ${sign(current.totalReturnPercent)}${current.totalReturnPercent.toFixed(2)}% (${sign(returnDelta)}${returnDelta.toFixed(2)}pp)
 Positions: ${prev.holdingCount} → ${current.holdingCount}
 Cash %: ${prev.cashPercent.toFixed(1)}% → ${current.cashPercent.toFixed(1)}% (${sign(cashDiff)}${cashDiff.toFixed(1)}%p)
+
+--- CURRENT PORTFOLIO ANCHOR (AS OF ${today}) ---
+Total Value (${baseCurrency}): ${fmt(current.totalValueKRW)} (Cost Basis: ${fmt(current.totalCostKRW)})
+Overall Return: ${sign(current.totalReturnPercent)}${current.totalReturnPercent.toFixed(2)}% | Positions: ${current.holdingCount} | Cash: ${current.cashPercent.toFixed(1)}%
+Top Holdings Snapshot:
+${anchorHoldings || "  (cash only)"}
 
 --- YOUR IDEAL ALLOCATION vs. CURRENT ---
 ${idealAllocSection}
