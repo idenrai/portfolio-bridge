@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useMemo } from "react";
 import { useSettingsStore } from "@/stores";
 import { formatCurrency, formatPercent, fromKRW, cn } from "@/utils";
 import { useT, useExchangeRates } from "@/hooks";
@@ -16,6 +16,16 @@ export const KpiBar = memo(function KpiBar({ summary, isInitialLoading }: Props)
   const t = useT();
 
   const convert = (krw: number) => fromKRW(krw, baseCurrency, rates);
+
+  const cashValueKRW = useMemo(() => {
+    const sumFromHoldings = summary.holdings
+      .filter((h) => h.type === "cash")
+      .reduce((sum, h) => sum + h.valueKRW, 0);
+    if (sumFromHoldings > 0 || (summary.cashPercent || 0) === 0) {
+      return sumFromHoldings;
+    }
+    return (summary.totalValueKRW * (summary.cashPercent || 0)) / 100;
+  }, [summary.holdings, summary.cashPercent, summary.totalValueKRW]);
 
   // 외화 노출 합산 (baseCurrency 제외)
   const foreignCurrencies = summary.currencyExposure.filter((e) => e.currency !== baseCurrency);
@@ -48,7 +58,7 @@ export const KpiBar = memo(function KpiBar({ summary, isInitialLoading }: Props)
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-size-[16px_16px] opacity-50" />
         
         <div className="relative z-10">
-          <p className="mb-2 text-sm font-bold tracking-widest text-zinc-500 uppercase">{t.kpi_total_value}</p>
+          <p className="mb-2 text-sm font-bold tracking-widest text-zinc-400 uppercase">{t.kpi_total_value}</p>
           <div className="flex flex-wrap items-baseline gap-3">
             <h2
               className="font-mono text-4xl font-light tracking-tighter whitespace-nowrap text-white tabular-nums md:text-6xl"
@@ -57,10 +67,16 @@ export const KpiBar = memo(function KpiBar({ summary, isInitialLoading }: Props)
               {formatCurrency(convert(summary.totalValueKRW), baseCurrency)}
             </h2>
           </div>
+          <p className="mt-2 font-mono text-xs text-zinc-400 tabular-nums">
+            {t.kpi_total_cost}:{" "}
+            <span className="text-zinc-300">
+              {formatCurrency(convert(summary.totalCostKRW), baseCurrency)}
+            </span>
+          </p>
         </div>
 
         <div className="relative z-10 flex flex-col md:items-end">
-          <p className="mb-1 text-sm font-bold tracking-widest text-zinc-500 uppercase md:mb-2">{t.kpi_pnl}</p>
+          <p className="mb-1 text-sm font-bold tracking-widest text-zinc-400 uppercase md:mb-2">{t.kpi_pnl}</p>
           <div
             className="flex flex-wrap items-baseline gap-2 md:justify-end"
             aria-label={`${t.kpi_pnl}: ${formatCurrency(convert(summary.totalPnLKRW), baseCurrency, false, true)} (${formatPercent(summary.totalReturnPercent)})`}
@@ -90,29 +106,32 @@ export const KpiBar = memo(function KpiBar({ summary, isInitialLoading }: Props)
       {/* 보조 지표 그리드 */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:gap-6">
         <div className="border border-zinc-800 bg-black px-4 py-3">
-          <p className="mb-1 text-xs font-bold tracking-wider text-zinc-500 uppercase">{t.holdings_title}</p>
-          <p className="font-mono text-lg text-zinc-300 tabular-nums">
+          <p className="mb-1 text-xs font-bold tracking-wider text-zinc-400 uppercase">{t.holdings_title}</p>
+          <p className="font-mono text-lg text-zinc-200 tabular-nums">
             {summary.holdingCount ?? 0}{t.kpi_holdings_unit}
           </p>
-          <p className="mt-0.5 truncate font-mono text-xs text-zinc-500">
+          <p className="mt-0.5 truncate font-mono text-xs text-zinc-400">
             {summary.assetTypeCount ?? 0}{t.kpi_asset_type_unit}
           </p>
         </div>
         
         <div className="border border-zinc-800 bg-black px-4 py-3">
-          <p className="mb-1 text-xs font-bold tracking-wider text-zinc-500 uppercase">{t.kpi_cash_weight}</p>
-          <p className="font-mono text-lg text-zinc-300 tabular-nums">
+          <p className="mb-1 text-xs font-bold tracking-wider text-zinc-400 uppercase">{t.kpi_cash_weight}</p>
+          <p className="font-mono text-lg text-zinc-200 tabular-nums">
             {(summary.cashPercent || 0).toFixed(1)}%
+          </p>
+          <p className="mt-0.5 truncate font-mono text-xs text-zinc-400 tabular-nums">
+            {formatCurrency(convert(cashValueKRW), baseCurrency, true)}
           </p>
         </div>
 
         <div className="col-span-2 border border-zinc-800 bg-black px-4 py-3 md:col-span-1">
-          <p className="mb-1 text-xs font-bold tracking-wider text-zinc-500 uppercase">{t.kpi_fx_exposure}</p>
-          <p className="font-mono text-lg text-zinc-300 tabular-nums">
+          <p className="mb-1 text-xs font-bold tracking-wider text-zinc-400 uppercase">{t.kpi_fx_exposure}</p>
+          <p className="font-mono text-lg text-zinc-200 tabular-nums">
             {(fxExposure || 0).toFixed(1)}%
           </p>
           <p
-            className="mt-0.5 truncate font-mono text-xs text-zinc-500"
+            className="mt-0.5 truncate font-mono text-xs text-zinc-400"
             title={foreignCurrencySummary !== "-" ? foreignCurrencySummary : undefined}
           >
             {foreignCurrencySummary}

@@ -1,7 +1,5 @@
 import { useState, useCallback } from "react";
-import { Link } from "react-router-dom";
 import {
-  ArrowRight,
   AlertTriangle,
   TrendingDown,
   CircleDollarSign,
@@ -59,34 +57,6 @@ export function InsightsPanel({ summary }: Props) {
 
   return (
     <Card title={t.insights_title}>
-      {/* ── 커스텀 구루 1:1 상담 바로가기 배너 ── */}
-      <div className="mb-4 border border-zinc-800 bg-black p-3 font-mono sm:p-3.5">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex size-7 shrink-0 items-center justify-center border border-amber-500/30 bg-amber-500/10 text-xs font-bold text-amber-400">
-              {">"}
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-zinc-100">
-                {t.custom_guru_dash_banner_title}
-              </p>
-              <p className="truncate text-xs text-zinc-400">
-                {t.custom_guru_dash_banner_desc}
-              </p>
-            </div>
-          </div>
-          <Link
-            to="/gurus?guru=custom"
-            className="inline-flex shrink-0 items-center gap-1 border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-xs font-bold text-amber-400 transition-colors hover:border-amber-400 hover:bg-amber-400 hover:text-black focus-visible:ring-1 focus-visible:ring-amber-400 focus-visible:outline-none"
-          >
-            <span className="opacity-50">{"["}</span>
-            <span>{t.custom_guru_dash_banner_action}</span>
-            <span className="opacity-50">{"]"}</span>
-            <ArrowRight className="size-3" />
-          </Link>
-        </div>
-      </div>
-
       {/* ── 룰 기반 실시간 인사이트/경고 목록 ── */}
       {visible.length === 0 ? (
         <div className="py-4 text-center text-sm text-zinc-400">

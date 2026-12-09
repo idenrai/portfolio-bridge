@@ -69,7 +69,7 @@ export function PnLWaterfallChart({ holdings }: Props) {
     return { profitCount, lossCount };
   }, [processedData]);
 
-  const DEFAULT_LIMIT = 20;
+  const DEFAULT_LIMIT = 10;
   const displayedItems = showAll
     ? sortedData
     : sortedData.slice(0, DEFAULT_LIMIT);
@@ -225,14 +225,14 @@ export function PnLWaterfallChart({ holdings }: Props) {
           </span>
         </div>
 
-        {processedData.length > 20 && (
+        {processedData.length > DEFAULT_LIMIT && (
           <button
             type="button"
             onClick={() => setShowAll(!showAll)}
             className="cursor-pointer font-mono text-xs font-medium text-amber-400 transition-colors hover:text-amber-200 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none"
           >
             {showAll
-              ? t.pnl_show_top20
+              ? t.holdings_show_top(DEFAULT_LIMIT)
               : t.pnl_show_all(processedData.length)}
           </button>
         )}

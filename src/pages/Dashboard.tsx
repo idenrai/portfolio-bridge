@@ -1,9 +1,10 @@
 import { lazy, Suspense, useState, useMemo } from "react";
-import { usePortfolio, usePortfolioSnapshot, useDataRefresh, useT } from "@/hooks";
+import { usePortfolio, usePortfolioSnapshot, useDataRefresh, useExchangeRates, useT } from "@/hooks";
 import {
   useAssetStore,
   useLanguageStore,
   useBrokerStore,
+  useSnapshotStore,
 } from "@/stores";
 import { LANG_LOCALES } from "@/i18n";
 import {
@@ -12,11 +13,17 @@ import {
   TopHoldingsTable,
   CategoryAnalysisCard,
   CurrencyExposureCard,
-  RebalanceCard,
+  CustomGuruBannerCard,
   InsightsPanel,
 } from "@/components/dashboard";
 import { FilterBar, ChartSkeleton } from "@/components/common";
-import { SAMPLE_ASSETS } from "@/utils";
+import {
+  SAMPLE_ASSETS,
+  SAMPLE_BROKERS,
+  generateSampleSnapshots,
+  toKRW,
+  type SampleBrokerKey,
+} from "@/utils";
 import type { Market, AssetType, AssetCategory } from "@/types";
 
 const PortfolioHistoryChart = lazy(() =>
@@ -47,6 +54,9 @@ export function DashboardPage() {
   const baseAssets = useAssetStore((s) => s.assets);
   const addAsset = useAssetStore((s) => s.addAsset);
   const brokers = useBrokerStore((s) => s.accounts);
+  const addBrokerAccount = useBrokerStore((s) => s.addAccount);
+  const seedSnapshots = useSnapshotStore((s) => s.seedSnapshots);
+  const { data: rates } = useExchangeRates();
   const lang = useLanguageStore((s) => s.lang);
   const langLocale = LANG_LOCALES[lang];
   const t = useT();
@@ -90,7 +100,23 @@ export function DashboardPage() {
   });
 
   const handleLoadSample = () => {
-    SAMPLE_ASSETS.forEach((data) => addAsset(data));
+    const brokerIds: Partial<Record<SampleBrokerKey, string>> = {};
+    if (brokers.length === 0) {
+      (Object.keys(SAMPLE_BROKERS) as SampleBrokerKey[]).forEach((key) => {
+        brokerIds[key] = addBrokerAccount(SAMPLE_BROKERS[key]);
+      });
+    }
+
+    let sampleValueKRW = 0;
+    let sampleCostKRW = 0;
+    SAMPLE_ASSETS.forEach(({ sampleBrokerKey, ...assetData }) => {
+      const brokerId = sampleBrokerKey ? brokerIds[sampleBrokerKey] : undefined;
+      addAsset(brokerId ? { ...assetData, brokerId } : assetData);
+      sampleValueKRW += toKRW(assetData.quantity * assetData.currentPrice, assetData.currency, rates);
+      sampleCostKRW += toKRW(assetData.quantity * assetData.avgBuyPrice, assetData.currency, rates);
+    });
+
+    seedSnapshots(generateSampleSnapshots(sampleValueKRW, sampleCostKRW));
   };
 
   const handleClearFilters = () => {
@@ -215,13 +241,13 @@ export function DashboardPage() {
           </Suspense>
         </div>
         
-        {/* 우측 사이드바 영역 (요약 및 분석 위주) */}
+        {/* 우측 사이드바 영역 (액션 · 리스크 · 배분 분석) */}
         <div className="flex flex-col gap-4 lg:gap-6">
+          <CustomGuruBannerCard />
           <InsightsPanel summary={summary} />
           <AllocationPieCharts summary={summary} />
           <CurrencyExposureCard summary={summary} />
           <CategoryAnalysisCard rebalancing={rebalancing} />
-          <RebalanceCard rebalancing={rebalancing} />
         </div>
 
       </div>
