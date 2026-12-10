@@ -1,10 +1,11 @@
 import { useLanguageStore } from "@/stores";
-import { LayoutDashboard, Briefcase, Users, Target, Settings, Info, Globe, WifiOff } from "lucide-react";
+import { Globe, WifiOff } from "lucide-react";
 import { NavLink, Link } from "react-router-dom";
 import { useT, useNetworkStatus } from "@/hooks";
 import { CustomSelect } from "@/components/common";
 import { cn } from "@/utils/cn";
 import type { Lang } from "@/i18n";
+import { getNavItems } from "./navItems";
 
 const LANG_LABELS: Record<Lang, string> = {
   ko: "KR",
@@ -26,14 +27,7 @@ export function Header() {
   const t = useT();
   const { isOnline } = useNetworkStatus();
 
-  const NAV_ITEMS = [
-    { to: "/", label: t.nav_dashboard, icon: <LayoutDashboard className="size-4" /> },
-    { to: "/assets", label: t.nav_assets, icon: <Briefcase className="size-4" /> },
-    { to: "/gurus", label: t.nav_gurus, icon: <Users className="size-4" /> },
-    { to: "/fire", label: t.nav_fire, icon: <Target className="size-4" /> },
-    { to: "/settings", label: t.nav_settings, icon: <Settings className="size-4" /> },
-    { to: "/about", label: t.nav_about, icon: <Info className="size-4" /> },
-  ];
+  const NAV_ITEMS = getNavItems(t);
 
   return (
     <header className="sticky top-0 z-50 flex h-14 items-center justify-between border-b border-zinc-800 bg-black px-4 md:px-6">
@@ -54,10 +48,11 @@ export function Header() {
           </span>
         </Link>
         <nav className="flex items-center gap-1 font-mono">
-          {NAV_ITEMS.map(({ to, label, icon }) => (
+          {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
+              end={to === "/"}
               title={label}
               aria-label={label}
               className={({ isActive }) =>
@@ -69,7 +64,7 @@ export function Header() {
                 )
               }
             >
-              {icon}
+              <Icon className="size-4 shrink-0" aria-hidden="true" />
               <span className="hidden lg:inline">{label}</span>
             </NavLink>
           ))}
