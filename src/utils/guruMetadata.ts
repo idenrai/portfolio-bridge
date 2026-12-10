@@ -71,10 +71,22 @@ export function stripParenthetical(text: string): string {
   return text.split(/[（(]/)[0].trim();
 }
 
+export type StringTranslationKey = Exclude<
+  {
+    [K in keyof Translations]: Translations[K] extends string ? K : never;
+  }[keyof Translations],
+  undefined
+>;
+
+export interface GuruAnalyzerMeta {
+  code: string;
+  titleKey: StringTranslationKey;
+}
+
 export interface GuruMetadata {
   id: GuruId;
   status: GuruStatus;
-  hasAnalyzer?: boolean;
+  analyzer?: GuruAnalyzerMeta;
   category: GuruCategoryTag;
   secondaryCategory?: GuruCategoryTag;
   risk: "conservative" | "balanced" | "aggressive";
@@ -87,7 +99,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   buffett: {
     id: "buffett",
     status: "historical",
-    hasAnalyzer: true,
+    analyzer: { code: "MKT IDX", titleKey: "guru_tool_buffett" },
     category: "value",
     secondaryCategory: "passive",
     risk: "conservative",
@@ -108,7 +120,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   lynch: {
     id: "lynch",
     status: "retired",
-    hasAnalyzer: true,
+    analyzer: { code: "10X PEG", titleKey: "guru_tool_lynch" },
     category: "growth",
     secondaryCategory: "value",
     risk: "balanced",
@@ -119,7 +131,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   graham: {
     id: "graham",
     status: "historical",
-    hasAnalyzer: true,
+    analyzer: { code: "DEF 6PT", titleKey: "guru_tool_graham" },
     category: "value",
     risk: "conservative",
     horizon: "medium_term",
@@ -247,7 +259,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   smith: {
     id: "smith",
     status: "active",
-    hasAnalyzer: true,
+    analyzer: { code: "ROCE", titleKey: "guru_tool_smith" },
     category: "value",
     secondaryCategory: "growth",
     risk: "balanced",
@@ -258,7 +270,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   greenblatt: {
     id: "greenblatt",
     status: "active",
-    hasAnalyzer: true,
+    analyzer: { code: "MAGIC", titleKey: "guru_tool_greenblatt" },
     category: "quant",
     secondaryCategory: "value",
     risk: "balanced",
@@ -269,7 +281,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   piotroski: {
     id: "piotroski",
     status: "active",
-    hasAnalyzer: true,
+    analyzer: { code: "F-SCORE", titleKey: "guru_tool_piotroski" },
     category: "quant",
     secondaryCategory: "value",
     risk: "conservative",
@@ -280,7 +292,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
   oneil: {
     id: "oneil",
     status: "historical",
-    hasAnalyzer: true,
+    analyzer: { code: "CANSLIM", titleKey: "guru_tool_oneil" },
     category: "growth",
     secondaryCategory: "quant",
     risk: "aggressive",
@@ -336,3 +348,7 @@ export const GURU_METADATA: Record<GuruId, GuruMetadata> = {
     tagKey: "custom_guru_selector_badge",
   },
 };
+
+export const GURU_ANALYZER_COUNT = Object.values(GURU_METADATA).filter(
+  (meta) => Boolean(meta.analyzer),
+).length;

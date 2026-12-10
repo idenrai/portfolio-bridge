@@ -29,6 +29,7 @@ import { SmithQualityCard } from "../SmithQualityCard";
 import { PiotroskiFScoreCard } from "../PiotroskiFScoreCard";
 import { OneilCanSlimCard } from "../OneilCanSlimCard";
 import { CustomGuruAvatarIcon } from "../CustomGuruAvatarIcon";
+import { GuruAnalyzerBadge } from "../GuruAnalyzerBadge";
 
 interface GuruDetailViewProps {
   selectedGuru: GuruProfile;
@@ -185,6 +186,26 @@ export function GuruDetailView({
                           #{t[GURU_TAG_KEYS[guruMeta.secondaryCategory]] as string}
                         </span>
                       )}
+                      {guruMeta.analyzer && (
+                        <GuruAnalyzerBadge
+                          size="md"
+                          analyzer={guruMeta.analyzer}
+                          label={t[guruMeta.analyzer.titleKey]}
+                          jumpHint={t.guru_tool_jump_hint}
+                          onClick={() => {
+                            const target = document.getElementById("guru-analyzer-section");
+                            if (!target) return;
+                            const prefersReduced =
+                              typeof window.matchMedia === "function" &&
+                              window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                            target.scrollIntoView?.({
+                              behavior: prefersReduced ? "auto" : "smooth",
+                              block: "start",
+                            });
+                            target.focus?.({ preventScroll: true });
+                          }}
+                        />
+                      )}
                     </div>
                     <div className="mt-3 grid grid-cols-2 border border-zinc-800 bg-black/50 text-left font-mono">
                       <div className="border-r border-zinc-800 px-2.5 py-2">
@@ -271,13 +292,21 @@ export function GuruDetailView({
             guruRebalancing={guruRebalancing}
           />
 
-          {selectedGuru.id === "graham" && <GrahamDefensiveCard />}
-          {selectedGuru.id === "lynch" && <LynchTenBaggerCard />}
-          {selectedGuru.id === "buffett" && <BuffettIndicatorCard />}
-          {selectedGuru.id === "greenblatt" && <MagicFormulaCard />}
-          {selectedGuru.id === "smith" && <SmithQualityCard />}
-          {selectedGuru.id === "piotroski" && <PiotroskiFScoreCard />}
-          {selectedGuru.id === "oneil" && <OneilCanSlimCard />}
+          {guruMeta?.analyzer && (
+            <div
+              id="guru-analyzer-section"
+              tabIndex={-1}
+              className="scroll-mt-20 focus:outline-none"
+            >
+              {selectedGuru.id === "graham" && <GrahamDefensiveCard />}
+              {selectedGuru.id === "lynch" && <LynchTenBaggerCard />}
+              {selectedGuru.id === "buffett" && <BuffettIndicatorCard />}
+              {selectedGuru.id === "greenblatt" && <MagicFormulaCard />}
+              {selectedGuru.id === "smith" && <SmithQualityCard />}
+              {selectedGuru.id === "piotroski" && <PiotroskiFScoreCard />}
+              {selectedGuru.id === "oneil" && <OneilCanSlimCard />}
+            </div>
+          )}
         </div>
       </div>
     </>

@@ -1,4 +1,4 @@
-import { Search, X } from "lucide-react";
+import { Search, X, Gauge } from "lucide-react";
 import type { GuruCategoryTag } from "@/utils";
 import { cn } from "@/utils";
 import type { Translations } from "@/i18n";
@@ -7,6 +7,9 @@ import { CATEGORY_TABS } from "@/constants/guruCategoryTabs";
 interface GuruFilterToolbarProps {
   selectedCategory: GuruCategoryTag | "all";
   onSelectCategory: (cat: GuruCategoryTag | "all") => void;
+  onlyWithAnalyzer: boolean;
+  onToggleAnalyzerOnly: () => void;
+  analyzerCount: number;
   searchQuery: string;
   onSearchChange: (q: string) => void;
   totalCount: number;
@@ -16,6 +19,9 @@ interface GuruFilterToolbarProps {
 export function GuruFilterToolbar({
   selectedCategory,
   onSelectCategory,
+  onlyWithAnalyzer,
+  onToggleAnalyzerOnly,
+  analyzerCount,
   searchQuery,
   onSearchChange,
   totalCount,
@@ -23,7 +29,7 @@ export function GuruFilterToolbar({
 }: GuruFilterToolbarProps) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      {/* 카테고리 칩 목록 */}
+      {/* 카테고리 칩 목록 + 분석기 탑재 필터 */}
       <div role="group" aria-label={t.guru_filter_group_label} className="flex flex-wrap items-center gap-1.5">
         {CATEGORY_TABS.map((tab) => {
           const active = selectedCategory === tab.id;
@@ -44,6 +50,31 @@ export function GuruFilterToolbar({
             </button>
           );
         })}
+
+        <span aria-hidden="true" className="mx-0.5 hidden h-4 w-px bg-zinc-800 sm:inline-block" />
+
+        <button
+          type="button"
+          aria-pressed={onlyWithAnalyzer}
+          onClick={onToggleAnalyzerOnly}
+          className={cn(
+            "inline-flex cursor-pointer items-center gap-1.5 rounded-none border px-2.5 py-1 font-mono text-xs transition-colors focus-visible:ring-1 focus-visible:ring-cyan-400/50 focus-visible:outline-none",
+            onlyWithAnalyzer
+              ? "border-cyan-400 bg-cyan-500/15 font-bold text-cyan-300"
+              : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-cyan-500/40 hover:text-cyan-300",
+          )}
+        >
+          <Gauge aria-hidden="true" className="size-3 shrink-0" />
+          <span>{t.guru_filter_analyzer_only}</span>
+          <span
+            className={cn(
+              "tabular-nums",
+              onlyWithAnalyzer ? "text-cyan-200" : "text-zinc-400",
+            )}
+          >
+            ({analyzerCount})
+          </span>
+        </button>
       </div>
 
       {/* 검색 입력창 및 카운트 뱃지 */}

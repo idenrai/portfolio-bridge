@@ -39,6 +39,9 @@ export function GurusPage() {
   const {
     selectedCategory,
     setSelectedCategory,
+    onlyWithAnalyzer,
+    setOnlyWithAnalyzer,
+    analyzerCountInCategory,
     searchQuery,
     setSearchQuery,
     filteredGurus,
@@ -180,6 +183,9 @@ export function GurusPage() {
           <GuruFilterToolbar
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
+            onlyWithAnalyzer={onlyWithAnalyzer}
+            onToggleAnalyzerOnly={() => setOnlyWithAnalyzer((prev) => !prev)}
+            analyzerCount={analyzerCountInCategory}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             totalCount={totalCount}
@@ -195,6 +201,7 @@ export function GurusPage() {
             onSelectGuru={handleSelectGuru}
             onResetFilters={() => {
               setSelectedCategory("all");
+              setOnlyWithAnalyzer(false);
               setSearchQuery("");
             }}
             t={t}
