@@ -3,10 +3,8 @@ import type { GuruProfile } from "@/types";
 import type { CustomGuruConfig } from "@/stores";
 import { CUSTOM_GURU_STRATEGY_KEYS } from "@/stores";
 import {
-  GURU_SINCE_YEARS,
   GURU_METADATA,
   GURU_SHORT_FIRMS,
-  GURU_STATUS_KEYS,
   GURU_TAG_KEYS,
   stripParenthetical,
 } from "@/utils";
@@ -84,12 +82,12 @@ export function GuruGridSection({
 
           <div className="relative z-10 flex items-end justify-between gap-2">
             <div className="min-w-0 flex-1">
-              <p className="truncate font-mono text-xs font-bold tracking-wider text-white uppercase sm:text-sm">
+              <p className="truncate font-sans text-sm leading-snug font-bold tracking-tight text-amber-400">
                 {customGuruConfig.name || t.custom_guru_default_name}
               </p>
               <p
                 title={strategyLabel}
-                className="truncate font-sans text-xs-plus font-medium text-amber-400"
+                className="mt-0.5 truncate font-sans text-xs-plus font-medium text-zinc-400"
               >
                 {shortStrategyLabel}
               </p>
@@ -107,12 +105,6 @@ export function GuruGridSection({
 
       {filteredGurus.map((guru) => {
         const meta = GURU_METADATA[guru.id];
-        const statusTag =
-          meta?.status === "historical"
-            ? "HIST"
-            : meta?.status === "retired"
-              ? "RET"
-              : null;
         const analyzerLabel = meta?.analyzer
           ? t[meta.analyzer.titleKey]
           : undefined;
@@ -130,20 +122,20 @@ export function GuruGridSection({
           >
             <div className="pointer-events-none absolute inset-2 rounded-none border border-dashed border-zinc-800/40 transition-colors duration-200 group-hover:border-amber-500/30 sm:inset-2.5" />
 
-            <div className="relative z-10 flex min-h-6 items-center justify-between gap-1.5">
+            <div className="relative z-10 flex min-h-5 items-center justify-between gap-1.5">
+              {meta ? (
+                <span className="min-w-0 truncate font-sans text-xs-plus font-medium text-zinc-400 transition-colors group-hover:text-zinc-300">
+                  {t[GURU_TAG_KEYS[meta.category]] as string}
+                </span>
+              ) : (
+                <span aria-hidden="true" />
+              )}
               {meta?.analyzer && analyzerLabel ? (
                 <GuruAnalyzerBadge
                   analyzer={meta.analyzer}
                   label={analyzerLabel}
                 />
-              ) : (
-                <span aria-hidden="true" />
-              )}
-              {meta && (
-                <span className="max-w-full min-w-0 truncate rounded-none border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 font-mono text-xs-plus text-zinc-300 group-hover:text-zinc-200">
-                  {t[GURU_TAG_KEYS[meta.category]] as string}
-                </span>
-              )}
+              ) : null}
             </div>
 
             <div className="relative z-10 my-2 flex items-center justify-center">
@@ -160,35 +152,15 @@ export function GuruGridSection({
               </div>
             </div>
 
-            <div className="relative z-10 flex items-end justify-between gap-2">
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-mono text-xs font-bold tracking-wider text-white uppercase sm:text-sm">
-                  {guruName(guru)}
-                </p>
-                <GuruFirm
-                  firm={guru.firm}
-                  shortName={GURU_SHORT_FIRMS[guru.id]}
-                  className="text-xs-plus text-zinc-400 transition-colors duration-200 group-hover:text-zinc-300"
-                />
-              </div>
-
-              <div className="flex shrink-0 flex-col items-end gap-0.5 font-mono leading-tight">
-                {statusTag && meta ? (
-                  <span
-                    title={t[GURU_STATUS_KEYS[meta.status]] as string}
-                    className="rounded-none border border-zinc-700 bg-zinc-900 px-1 py-0.5 text-2xs font-semibold text-zinc-300"
-                  >
-                    {statusTag}
-                  </span>
-                ) : (
-                  <span className="text-2xs tracking-wider text-zinc-400 uppercase">
-                    Since
-                  </span>
-                )}
-                <span className="text-xs-plus font-bold text-zinc-400 tabular-nums transition-colors group-hover:text-amber-400">
-                  ’{GURU_SINCE_YEARS[guru.id] || "26"}
-                </span>
-              </div>
+            <div className="relative z-10 min-w-0">
+              <p className="truncate font-sans text-sm leading-snug font-bold tracking-tight text-zinc-100 transition-colors group-hover:text-amber-300">
+                {guruName(guru)}
+              </p>
+              <GuruFirm
+                firm={guru.firm}
+                shortName={GURU_SHORT_FIRMS[guru.id]}
+                className="mt-0.5 text-xs-plus text-zinc-400 transition-colors duration-200 group-hover:text-zinc-300"
+              />
             </div>
           </button>
         );

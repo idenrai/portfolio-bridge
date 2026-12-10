@@ -169,11 +169,9 @@ export function GuruDetailView({
                             : "rounded-none border border-zinc-700 bg-zinc-900 px-2 py-0.5 font-mono text-xs-plus font-semibold text-zinc-300"
                         }
                       >
-                        {guruMeta.status === "historical"
-                          ? "[ HIST ]"
-                          : guruMeta.status === "retired"
-                            ? "[ RET ]"
-                            : `● ${t.guru_status_active}`}
+                        {guruMeta.status === "active"
+                          ? `● ${t.guru_status_active}`
+                          : `[ ${t[GURU_STATUS_KEYS[guruMeta.status]] as string} ]`}
                       </span>
                       <span className="rounded-none border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-xs-plus font-semibold text-amber-400 tabular-nums">
                         SINCE ’{GURU_SINCE_YEARS[selectedGuru.id] || "26"}

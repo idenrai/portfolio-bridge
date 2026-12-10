@@ -212,12 +212,6 @@ export function GuruSelector({
             ? t[meta.analyzer.titleKey]
             : undefined;
           const shortFirm = GURU_SHORT_FIRMS[guru.id] ?? guru.firm;
-          const statusTag =
-            meta?.status === "historical"
-              ? "HIST"
-              : meta?.status === "retired"
-                ? "RET"
-                : "ACTIVE";
           const titleParts = [
             categoryLabel ? `${name} — ${categoryLabel}` : name,
             analyzerLabel ? `[${analyzerLabel}]` : null,
@@ -241,7 +235,7 @@ export function GuruSelector({
                   : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-600",
               )}
             >
-              {/* 1행: 좌측 투자 스타일(공통 채움) / 우측 모듈 배지(7명) or 상태 칩(17명) */}
+              {/* 1행: 좌측 투자 경향 / 우측 채점기 배지(7명만 표시, HIST/RET/ACTIVE 미표시) */}
               <div className="flex min-h-5 items-center justify-between gap-2">
                 {categoryLabel ? (
                   <span className="min-w-0 truncate font-sans text-xs-plus font-medium text-zinc-400">
@@ -256,11 +250,7 @@ export function GuruSelector({
                     analyzer={meta.analyzer}
                     label={analyzerLabel}
                   />
-                ) : (
-                  <span className="shrink-0 rounded-none border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 font-mono text-2xs leading-none font-semibold tracking-wider text-zinc-400 uppercase">
-                    {statusTag}
-                  </span>
-                )}
+                ) : null}
               </div>
 
               {/* 2행: 아바타 + Primary 이름(앰버 강조 통일) & Secondary 단축 소속명 */}
