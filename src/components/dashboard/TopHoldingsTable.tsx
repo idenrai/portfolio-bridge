@@ -8,7 +8,6 @@ import type {
   AssetCategory,
   AssetType,
   Market,
-  CurrencyCode,
 } from "@/types";
 
 interface Props {
@@ -23,6 +22,19 @@ export const TopHoldingsTable = memo(function TopHoldingsTable({ summary }: Prop
   const [sortKey, setSortKey] = useState<SortKey>("value");
   const [showAll, setShowAll] = useState(false);
   const t = useT();
+
+  const cashNames = useMemo<Record<string, string | undefined>>(
+    () => ({
+      KRW: t.currency_krw,
+      USD: t.currency_usd,
+      JPY: t.currency_jpy,
+      EUR: t.currency_eur,
+    }),
+    [t.currency_krw, t.currency_usd, t.currency_jpy, t.currency_eur],
+  );
+
+  const getHoldingDisplayName = (h: PortfolioSummary["holdings"][number]) =>
+    h.type === "cash" ? (cashNames[h.currency] ?? h.name) : h.name;
 
   const convert = (krw: number) => fromKRW(krw, baseCurrency, rates);
 
@@ -84,7 +96,97 @@ export const TopHoldingsTable = memo(function TopHoldingsTable({ summary }: Prop
         )
       }
     >
-      <div className="-mx-4 overflow-x-auto px-4 md:-mx-5 md:px-5">
+      {/* 모바일 전용 2줄 컴팩트 보유종목 리스트 (< sm) */}
+      <div className="space-y-3 sm:hidden">
+        <div className="flex flex-wrap items-center gap-1.5 font-mono">
+          {(
+            [
+              { key: "value", label: t.holdings_col_value },
+              { key: "pnl", label: t.holdings_col_pnl },
+              { key: "return", label: t.holdings_col_return },
+              { key: "weight", label: t.holdings_col_weight },
+            ] as { key: SortKey; label: string }[]
+          ).map(({ key, label }) => {
+            const active = sortKey === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setSortKey(key)}
+                className={cn(
+                  "min-h-11 cursor-pointer rounded-none border px-2.5 py-2 text-xs transition-colors focus-visible:ring-1 focus-visible:ring-amber-400 focus-visible:outline-none",
+                  active
+                    ? "border-amber-400 bg-amber-500/10 font-bold text-amber-300"
+                    : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-600 hover:text-zinc-200",
+                )}
+              >
+                {label}
+                {active && <span aria-hidden="true"> ↓</span>}
+              </button>
+            );
+          })}
+        </div>
+
+        <ul className="divide-y divide-zinc-900">
+          {display.map((h) => {
+            const holdingName = getHoldingDisplayName(h);
+            const isCash = h.type === "cash";
+            const retColor = isCash
+              ? "text-zinc-400"
+              : h.returnPercent >= 0
+                ? "text-red-500"
+                : "text-blue-500";
+            const pnlColor = isCash
+              ? "text-zinc-400"
+              : h.pnlKRW >= 0
+                ? "text-red-500"
+                : "text-blue-500";
+            return (
+              <li key={h.id} className="space-y-1 py-2.5 first:pt-1 last:pb-0">
+                <div className="flex items-start justify-between gap-2">
+                  <span
+                    className="min-w-0 truncate font-sans text-sm font-bold text-white"
+                    title={holdingName}
+                  >
+                    {holdingName}
+                  </span>
+                  <div className="shrink-0 text-right font-mono tabular-nums">
+                    <span className="text-sm font-bold text-white">
+                      {formatCurrency(convert(h.valueKRW), baseCurrency)}
+                    </span>
+                    {sortKey === "pnl" && (
+                      <p className={cn("text-xs font-semibold", pnlColor)}>
+                        {isCash ? "-" : formatCurrency(convert(h.pnlKRW), baseCurrency)}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-2 text-xs-plus">
+                  <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-zinc-400">
+                    {h.ticker && <span className="font-mono">{h.ticker}</span>}
+                    <span>{t.asset_type_labels[h.type as AssetType] ?? h.type}</span>
+                    {h.category && (
+                      <span className="rounded-none bg-zinc-800/80 px-1 py-0.5 text-zinc-300">
+                        {t.category_labels[h.category as AssetCategory] ?? h.category}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2 font-mono tabular-nums">
+                    <span className={cn("font-bold", retColor)}>
+                      {isCash ? "-" : formatPercent(h.returnPercent)}
+                    </span>
+                    <span className="text-zinc-400">{h.weightPercent.toFixed(1)}%</span>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      {/* 데스크톱 6열 테이블 (sm+) */}
+      <div className="-mx-4 hidden overflow-x-auto px-4 sm:block md:-mx-5 md:px-5">
         <table className="w-full min-w-160">
           <thead>
             <tr className="border-b border-zinc-800">
@@ -108,14 +210,7 @@ export const TopHoldingsTable = memo(function TopHoldingsTable({ summary }: Prop
               >
                 <td className="px-3 py-2 text-left">
                   <div className="max-w-72 text-sm font-bold wrap-break-word text-white">
-                    {h.type === "cash"
-                      ? ({
-                          KRW: t.currency_krw,
-                          USD: t.currency_usd,
-                          JPY: t.currency_jpy,
-                          EUR: t.currency_eur,
-                        }[h.currency as CurrencyCode] ?? h.name)
-                      : h.name}
+                    {getHoldingDisplayName(h)}
                   </div>
                   <div className="text-xs-plus text-zinc-400">
                     {h.ticker && <span>{h.ticker}</span>}

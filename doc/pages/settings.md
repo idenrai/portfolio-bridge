@@ -9,7 +9,7 @@
 
 ## Page Structure
 
-`Settings.tsx` acts as a 100% full-width responsive single-scroll workspace (`space-y-4 md:space-y-6`) without nested horizontal box tabs, pairing `SettingsOutlineNav` (an orthogonal `220px` sticky vertical outline rail on `lg:`, plus an inline underline jump bar on `< lg`) and a deterministic `requestAnimationFrame` Scroll-Spy across three numbered sections (`?tab=` deep-link scroll + focus transfer with `prefers-reduced-motion` support):
+`Settings.tsx` acts as a 100% full-width responsive single-scroll workspace (`space-y-4 md:space-y-6`) without nested horizontal box tabs, pairing `SettingsOutlineNav` (an orthogonal `220px` sticky vertical outline rail on `lg:`, plus a `sticky top-14` inline underline jump bar on `< lg`) and a deterministic `requestAnimationFrame` Scroll-Spy across three numbered sections (`?tab=` deep-link scroll + focus transfer with StrictMode-safe initial mount and `prefers-reduced-motion` support; sections use `scroll-mt-28 lg:scroll-mt-20`):
 - **Section `01` (`#settings-section-app` / `?tab=app` — App Preferences)**: `DisplaySection` (base currency + UI language, `xl:col-span-5`) and `DataRefreshSection` (exchange rates & quote refresh, `xl:col-span-7`).
 - **Section `02` (`#settings-section-investment` / `?tab=investment` — Investment)**: `TargetAllocationSection` (target weights, `xl:col-span-5`) and `ProfileSection` (investor profile & multi-year plans for AI prompts, `xl:col-span-7`).
 - **Section `03` (`#settings-section-data` / `?tab=data` — Data & Backup)**: `DataManagementSection`, split into a **Local Storage Status** card, a 2-column **Google Drive Sync + Local JSON Backup** grid, and an isolated **Danger Zone** card for full local reset.

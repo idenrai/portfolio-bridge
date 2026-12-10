@@ -30,13 +30,13 @@
 
 ## Asset Table (`AssetTable.tsx`)
 
-Displays all registered assets with columns: Name, Market, Category, Scope (Visibility), Qty, Avg Cost, Current Price, Value, P&L, Return.
-The Scope column features inline badge dropdowns with semantic tinting: Indigo (`all`), Emerald (`dashboard_only`), Purple (`guru_only`), and Zinc (`hidden`).
+Displays all registered assets with columns: Name, Market, Category, Scope (Visibility), Broker Account, Qty, Avg Cost, Current Price, Value, P&L, Return, Actions. On mobile (`< md`), renders a dedicated sort chip bar and compact terminal cards (`AssetMobileCard.tsx`) with inline category/scope/broker selectors so all metrics and edit/delete actions fit without horizontal scrolling; on desktop (`md+`), keeps the full 12-column table.
+The Scope column features inline badge dropdowns with semantic tinting: Zinc (`all`), Emerald (`dashboard_only`), Cyan (`guru_only`), and Muted Zinc (`hidden`).
 Actions per row: Edit, Delete.
 
-등록된 모든 자산을 표시합니다. 컬럼: 종목명, 시장, 카테고리, 표시 범위, 수량, 매입단가, 현재가, 평가액, 손익, 수익률.
-표시 범위 컬럼은 시맨틱 틴트가 적용된 인라인 배지 드롭다운(전체: 인디고, 대시보드 전용: 에메랄드, 구루 전용: 퍼플, 숨김: 징크)을 제공합니다.
-각 행의 액션: 수정, 삭제.
+등록된 모든 자산을 표시합니다. 데스크톱(`md+`)에서는 12열 테이블(종목명, 시장, 카테고리, 표시 범위, 계좌, 수량, 매입단가, 현재가, 평가액, 손익, 수익률, 작업)을 제공하고, 모바일(`< md`)에서는 상단 정렬 칩 바와 전용 컴팩트 카드(`AssetMobileCard.tsx`)로 전환하여 가로 스크롤 없이 모든 수치와 인라인 수정·삭제 기능을 제공합니다.
+표시 범위 드롭다운은 시맨틱 틴트(전체: 징크, 대시보드 전용: 에메랄드, 구루 전용: 시안, 숨김: 다크 징크)를 제공합니다.
+각 행/카드의 액션: 수정, 삭제.
 
 ## Asset Filtering and Sorting Architecture (`useAssetFilterSort.ts`)
 

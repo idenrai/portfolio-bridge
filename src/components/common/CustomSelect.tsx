@@ -15,6 +15,7 @@ interface CustomSelectProps<T extends string | number> {
   onChange: (value: T) => void;
   options: SelectOption<T>[];
   className?: string;
+  wrapperClassName?: string;
   dropdownClassName?: string;
   trigger?: React.ReactNode;
   ariaLabel?: string;
@@ -25,6 +26,7 @@ export function CustomSelect<T extends string | number>({
   onChange,
   options,
   className = "",
+  wrapperClassName = "",
   dropdownClassName = "",
   trigger,
   ariaLabel
@@ -204,7 +206,11 @@ export function CustomSelect<T extends string | number>({
   ) : null;
 
   return (
-    <div className="relative inline-block w-full" ref={containerRef} onKeyDown={handleKeyDown}>
+    <div
+      className={cn("relative inline-block w-full", wrapperClassName)}
+      ref={containerRef}
+      onKeyDown={handleKeyDown}
+    >
       <button
         type="button"
         role="combobox"

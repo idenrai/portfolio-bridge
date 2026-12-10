@@ -5,4 +5,5 @@ export { BrokerManager } from "./BrokerManager";
 export { AIClassificationModal } from "./AIClassificationModal";
 export { CSVPreviewModal } from "./CSVPreviewModal";
 export { AssetTableRow } from "./AssetTableRow";
+export { AssetMobileCard } from "./AssetMobileCard";
 export { DetailAssetFields } from "./DetailAssetFields";

@@ -31,7 +31,7 @@ export function SettingsMobileJumpBar({
   return (
     <nav
       aria-label={navLabel}
-      className="flex items-center gap-4 overflow-x-auto border-b border-zinc-800 font-mono lg:hidden"
+      className="sticky top-14 z-30 -mx-3 flex items-center gap-4 overflow-x-auto border-b border-zinc-800 bg-black/95 px-3 font-mono sm:-mx-4 sm:px-4 md:-mx-6 md:px-6 lg:hidden"
     >
       {sections.map((sec) => {
         const isActive = activeSection === sec.id;
@@ -42,7 +42,7 @@ export function SettingsMobileJumpBar({
             aria-current={isActive ? "location" : undefined}
             onClick={() => onSelect(sec.id)}
             className={cn(
-              "-mb-px inline-flex min-h-10 shrink-0 cursor-pointer items-center border-b-2 px-0.5 py-2 text-xs whitespace-nowrap transition-colors focus-visible:ring-1 focus-visible:ring-amber-400 focus-visible:outline-none",
+              "-mb-px inline-flex min-h-11 shrink-0 cursor-pointer items-center border-b-2 px-0.5 py-2 text-xs whitespace-nowrap transition-colors focus-visible:ring-1 focus-visible:ring-amber-400 focus-visible:outline-none",
               isActive
                 ? "border-amber-400 font-bold text-amber-300"
                 : "border-transparent font-medium text-zinc-400 hover:text-zinc-200",

@@ -60,9 +60,9 @@ Features a standalone SVG donut chart paired with a clean 2-column HTML grid leg
 
 ### Holdings Table (`TopHoldingsTable.tsx`)
 
-Sortable table of all positions (including cash). Defaults to displaying the top 10 positions to maintain visual balance with the sidebar, with an inline toggle to view all holdings.
+Sortable table of all positions (including cash), rendering a responsive 2-row card list with sort chips on mobile (`sm:hidden`) and a 6-column table on desktop (`hidden sm:block`). Defaults to displaying the top 10 positions to maintain visual balance with the sidebar, with an inline toggle to view all holdings.
 
-모든 포지션(현금 포함)을 정렬 가능한 테이블로 표시합니다. 우측 사이드바와의 시각적 균형을 위해 기본 상위 10개 종목을 노출하며, 전체 보기/상위 10개 토글을 제공합니다.
+모든 포지션(현금 포함)을 모바일(`< sm`)에서는 정렬 칩이 포함된 2줄 컴팩트 리스트로, 데스크톱(`sm+`)에서는 6열 테이블로 표시합니다. 우측 사이드바와의 시각적 균형을 위해 기본 상위 10개 종목을 노출하며, 전체 보기/상위 10개 토글을 제공합니다.
 
 | Column | Description |
 | --- | --- |
