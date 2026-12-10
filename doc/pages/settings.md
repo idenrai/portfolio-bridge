@@ -95,14 +95,14 @@ All monetary values across the app are converted to and displayed in the selecte
 **Component**: `DataRefreshSection` (`src/components/settings/DataRefreshSection.tsx`)
 **Hook**: `useExchangeRates` / `usePriceRefresh` / `useDataRefresh`
 
-### Cache Strategy
+### Cache & Fast-Fail Strategy
 
 | Condition / 조건 | Behavior / 동작 |
 | --- | --- |
-| Last fetch < 1 hour ago / 마지막 조회 1시간 이내 | Use cached rates (no network call) / 캐시 사용 |
-| Fetch fails, cache < 24 hours / 조회 실패, 캐시 24시간 이내 | Use cache with amber warning / 캐시 사용 + 경고 표시 |
-| Fetch fails, cache > 24 hours / 조회 실패, 캐시 24시간 초과 | Show error / 오류 표시 |
-| Manual refresh / 수동 새로고침 | Always fetches fresh rates / 항상 최신 환율 조회 |
+| Cache fresh (`staleTime`: 24h) / 캐시 유효 (24시간 이내) | Use cached rates & prices (`retry: 0`) / 캐시 사용 (`retry: 0`) |
+| Fetch fails (`429` or upstream error) with prior session data / 조회 실패(`429`·오류), 세션 캐시 존재 | Retain cached values + amber warning (`isCached`) / 기존 캐시 보존 + 경고 배너 |
+| Fetch fails without prior cache / 캐시 없는 초기 상태에서 실패 | Keep manual/default values and show error notice / 기본·수동값 유지 및 오류 배너 표시 |
+| Manual refresh / 수동 새로고침 | Invalidates React Query caches immediately (`useDataRefresh`) / 즉시 캐시 무효화 및 재조회 |
 
 The refresh button shows: last-updated time, updated count, total asset count, and failed tickers.
 
