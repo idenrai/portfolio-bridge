@@ -9,7 +9,13 @@ import {
   jsonError,
   methodNotAllowed,
 } from "./_lib/http";
-import { YAHOO_UA, getYahooCrumb } from "./_lib/yahooCrumb";
+import {
+  YAHOO_UA,
+  YahooRateLimitError,
+  getRemainingCooldownSec,
+  getYahooCrumb,
+  markYahooRateLimited,
+} from "./_lib/yahooCrumb";
 
 export const config = { runtime: "edge" };
 
@@ -20,7 +26,7 @@ const ALLOWED_PATH_PREFIXES = /^(v[0-9]+|ws)\/finance\//i;
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHAR_REGEX = /[\x00-\x1f\x7f]/;
 
-let _rateLimitDelayMs = 2000;
+let _rateLimitDelayMs = 1000;
 
 /** 단위 테스트용 429 재시도 대기시간 설정 */
 export function setProxyRateLimitDelayMs(ms: number): void {
@@ -136,22 +142,26 @@ export default async function handler(request: Request) {
     if (response.status === 401 || response.status === 403) {
       void response.body?.cancel();
       response = await doFetch(true);
-    }
-
-    if (response.status === 429) {
+    } else if (response.status === 429) {
       void response.body?.cancel();
       if (_rateLimitDelayMs > 0) {
         await new Promise((resolve) => setTimeout(resolve, _rateLimitDelayMs));
       }
-      response = await doFetch(true);
+      response = await doFetch(false);
     }
 
     const headers = new Headers(buildCorsHeaders(ALLOWED_METHODS));
     const contentType = response.headers.get("content-type");
     if (contentType) headers.set("Content-Type", contentType);
 
-    // 200 OK GET 응답에 대해 엔드포인트별 스마트 엣지 캐시 적용 (Yahoo 429 레이트리밋 방어 및 응답속도 향상)
-    if (request.method === "GET" && response.status === 200) {
+    if (response.status === 429) {
+      const retryAfterSec = markYahooRateLimited();
+      headers.set("Retry-After", String(retryAfterSec));
+      headers.set("Cache-Control", "no-store");
+    } else if (response.status >= 400) {
+      headers.set("Cache-Control", "no-store");
+    } else if (request.method === "GET" && response.status === 200) {
+      // 200 OK GET 응답에 대해 엔드포인트별 스마트 엣지 캐시 적용 (Yahoo 429 레이트리밋 방어 및 응답속도 향상)
       if (decodedPath.includes("/chart/")) {
         // 과거 차트/시계열 데이터: 5분 엣지 캐시 + 10분 백그라운드 갱신
         headers.set("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
@@ -178,6 +188,20 @@ export default async function handler(request: Request) {
       headers,
     });
   } catch (err) {
+    if (
+      err instanceof YahooRateLimitError ||
+      (err instanceof Error && err.name === "YahooRateLimitError")
+    ) {
+      const retryAfterSec =
+        err instanceof YahooRateLimitError
+          ? err.retryAfterSec
+          : getRemainingCooldownSec();
+      console.error("[Yahoo Proxy RateLimit]", err);
+      return jsonError(429, "Yahoo Finance rate limited", ALLOWED_METHODS, {
+        "Retry-After": String(retryAfterSec),
+        "Cache-Control": "no-store",
+      });
+    }
     return handleUpstreamError("Yahoo Proxy Error", err, "Yahoo Finance", ALLOWED_METHODS);
   }
 }
