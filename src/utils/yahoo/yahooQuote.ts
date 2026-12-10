@@ -1,4 +1,4 @@
-import { yahooFetch, toMarket, toCurrency } from "./yahooCore";
+import { yahooFetch, YahooRateLimitError, toMarket, toCurrency } from "./yahooCore";
 import type { QuoteData } from "./yahooCore";
 import type { Market } from "@/types";
 
@@ -45,12 +45,16 @@ export async function fetchCurrentPrice(
 
   try {
     const res = await yahooFetch(`/api/yahoo${chartPath}`);
+    if (res.status === 429) {
+      throw new YahooRateLimitError();
+    }
     if (res.ok) {
       const data = await res.json();
       const parsed = parseChart(data);
       if (parsed && parsed.price > 0) return parsed;
     }
-  } catch {
+  } catch (err) {
+    if (err instanceof YahooRateLimitError) throw err;
     /* ignore */
   }
 

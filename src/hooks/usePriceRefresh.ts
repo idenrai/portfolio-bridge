@@ -2,7 +2,7 @@ import { useState, useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAssetStore, useLanguageStore } from "@/stores";
 import { TRANSLATIONS } from "@/i18n";
-import { fetchBatchQuote, fetchCurrentPrice } from "@/utils";
+import { fetchBatchQuote, fetchCurrentPrice, YahooRateLimitError } from "@/utils";
 
 const CACHE_FALLBACK_MS = 24 * 60 * 1000;
 const EMPTY_ARRAY: never[] = [];
@@ -64,47 +64,74 @@ export function usePriceRefresh(): UsePriceRefreshResult {
       const updates: PriceUpdate[] = [];
       const failed: FailedAsset[] = [];
 
-      const tickers = targets.map((a) => a.ticker!);
-      const batchMap = await fetchBatchQuote(
-        tickers,
-        1500,
-        (done: number, total: number) => setProgress((done / total) * 0.9),
-      );
+      try {
+        const tickers = targets.map((a) => a.ticker!);
+        const batchMap = await fetchBatchQuote(
+          tickers,
+          1500,
+          (done: number, total: number) => setProgress((done / total) * 0.9),
+        );
 
-      const needsFallback: typeof targets = [];
-      for (const asset of targets) {
-        const data = batchMap.get(asset.ticker!);
-        if (data?.currentPrice != null && data.currentPrice > 0) {
-          updates.push({
-            id: asset.id,
-            ticker: asset.ticker!,
-            currentPrice: data.currentPrice,
-            peRatio: data.peRatio,
-            pbRatio: data.pbRatio,
-            dividendYield: data.dividendYield,
-          });
-        } else {
-          needsFallback.push(asset);
-        }
-      }
-
-      for (let i = 0; i < needsFallback.length; i++) {
-        const asset = needsFallback[i];
-        try {
-          const quote = await fetchCurrentPrice(asset.ticker!);
-          if (quote && quote.price > 0) {
-            updates.push({ id: asset.id, ticker: asset.ticker!, currentPrice: quote.price });
+        const needsFallback: typeof targets = [];
+        for (const asset of targets) {
+          const data = batchMap.get(asset.ticker!);
+          if (data?.currentPrice != null && data.currentPrice > 0) {
+            updates.push({
+              id: asset.id,
+              ticker: asset.ticker!,
+              currentPrice: data.currentPrice,
+              peRatio: data.peRatio,
+              pbRatio: data.pbRatio,
+              dividendYield: data.dividendYield,
+            });
           } else {
-            failed.push({ ticker: asset.ticker!, name: asset.name });
+            needsFallback.push(asset);
           }
-        } catch {
-          failed.push({ ticker: asset.ticker!, name: asset.name });
         }
-        setProgress(0.9 + ((i + 1) / Math.max(needsFallback.length, 1)) * 0.1);
-      }
 
-      setProgress(1);
-      return { updates, failed };
+        let consecutiveFailures = 0;
+        for (let i = 0; i < needsFallback.length; i++) {
+          const asset = needsFallback[i];
+          try {
+            const quote = await fetchCurrentPrice(asset.ticker!);
+            if (quote && quote.price > 0) {
+              updates.push({ id: asset.id, ticker: asset.ticker!, currentPrice: quote.price });
+              consecutiveFailures = 0;
+            } else {
+              failed.push({ ticker: asset.ticker!, name: asset.name });
+              consecutiveFailures++;
+            }
+          } catch (err) {
+            if (err instanceof YahooRateLimitError) {
+              for (let j = i; j < needsFallback.length; j++) {
+                failed.push({ ticker: needsFallback[j].ticker!, name: needsFallback[j].name });
+              }
+              if (updates.length === 0) {
+                throw err;
+              }
+              break;
+            }
+            failed.push({ ticker: asset.ticker!, name: asset.name });
+            consecutiveFailures++;
+          }
+          setProgress(0.9 + ((i + 1) / Math.max(needsFallback.length, 1)) * 0.1);
+          if (consecutiveFailures >= 3) {
+            for (let j = i + 1; j < needsFallback.length; j++) {
+              failed.push({ ticker: needsFallback[j].ticker!, name: needsFallback[j].name });
+            }
+            break;
+          }
+        }
+
+        // 전 종목 실패 시 이전 정상 React Query 캐시(isFallbackCached)가 빈 배열로 덮어씌워지지 않도록 예외 발생
+        if (updates.length === 0 && failed.length > 0) {
+          throw new Error("Failed to refresh prices");
+        }
+
+        return { updates, failed };
+      } finally {
+        setProgress(1);
+      }
     },
     staleTime: CACHE_FALLBACK_MS,
     enabled: targets.length > 0,
