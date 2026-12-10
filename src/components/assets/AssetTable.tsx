@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { ChevronUp, ChevronDown, ChevronsUpDown, Briefcase, SearchX } from "lucide-react";
 import {
   type Asset,
@@ -15,7 +15,7 @@ import {
   toKRW,
   cn,
 } from "@/utils";
-import { AssetTableRow } from "@/components/assets";
+import { AssetTableRow, AssetMobileCard } from "@/components/assets";
 
 export type SortKey = "name" | "value" | "pnl" | "return";
 export type SortDir = "asc" | "desc";
@@ -56,22 +56,31 @@ export function AssetTable({
   const { data: rates } = useExchangeRates();
   const brokerAccounts = useBrokerStore((s) => s.accounts);
   const t = useT();
-  const CATEGORY_OPTIONS = Object.entries(t.category_labels) as [
-    AssetCategory,
-    string,
-  ][];
+  const CATEGORY_OPTIONS = useMemo(
+    () => Object.entries(t.category_labels) as [AssetCategory, string][],
+    [t.category_labels],
+  );
 
-  const handleCategoryChange = (id: string, category: AssetCategory | "") => {
-    updateAsset(id, { categories: category ? [category] : [] });
-  };
+  const handleCategoryChange = useCallback(
+    (id: string, category: AssetCategory | "") => {
+      updateAsset(id, { categories: category ? [category] : [] });
+    },
+    [updateAsset],
+  );
 
-  const handleBrokerChange = (id: string, brokerId: string) => {
-    updateAsset(id, { brokerId: brokerId || undefined });
-  };
+  const handleBrokerChange = useCallback(
+    (id: string, brokerId: string) => {
+      updateAsset(id, { brokerId: brokerId || undefined });
+    },
+    [updateAsset],
+  );
 
-  const handleVisibilityChange = (id: string, visibility: AssetVisibility) => {
-    updateAsset(id, { visibility });
-  };
+  const handleVisibilityChange = useCallback(
+    (id: string, visibility: AssetVisibility) => {
+      updateAsset(id, { visibility });
+    },
+    [updateAsset],
+  );
 
   const hasBrokers = brokerAccounts.length > 0;
 
@@ -118,8 +127,69 @@ export function AssetTable({
           <p className="text-sm">{t.at_filter_no_result}</p>
         </div>
       ) : (
-        <div className="-mx-4 mt-2 overflow-x-auto px-4 md:-mx-5 md:px-5">
-          <table className="w-full min-w-250 text-sm">
+        <div className="space-y-3">
+          {/* 모바일 전용 정렬 바 + 컴팩트 터미널 카드 리스트 (< md) */}
+          <div className="mt-2 space-y-2.5 md:hidden">
+            <div className="flex flex-wrap items-center gap-1.5 font-mono">
+              {(
+                [
+                  { key: "name", label: t.at_col_name },
+                  { key: "value", label: t.at_col_value },
+                  { key: "pnl", label: t.at_col_pnl },
+                  { key: "return", label: t.at_col_return },
+                ] as { key: SortKey; label: string }[]
+              ).map(({ key, label }) => {
+                const active = sortKey === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={active}
+                    aria-label={
+                      active
+                        ? `${label} (${sortDir === "asc" ? "ascending" : "descending"})`
+                        : label
+                    }
+                    onClick={() => onSort(key)}
+                    className={cn(
+                      "inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-none border px-2.5 py-2 text-xs transition-colors focus-visible:ring-1 focus-visible:ring-amber-400 focus-visible:outline-none",
+                      active
+                        ? "border-amber-400 bg-amber-500/10 font-bold text-amber-300"
+                        : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-600 hover:text-zinc-200",
+                    )}
+                  >
+                    <span>{label}</span>
+                    {active && (
+                      <span aria-hidden="true" className="text-2xs">
+                        {sortDir === "asc" ? "↑" : "↓"}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="space-y-2.5">
+              {sorted.map((a) => (
+                <AssetMobileCard
+                  key={a.id}
+                  asset={a}
+                  categoryOptions={CATEGORY_OPTIONS}
+                  brokerAccounts={brokerAccounts}
+                  hasBrokers={hasBrokers}
+                  onEdit={onEdit}
+                  onDelete={onDelete}
+                  onCategoryChange={handleCategoryChange}
+                  onBrokerChange={handleBrokerChange}
+                  onVisibilityChange={handleVisibilityChange}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* 데스크톱 12열 테이블 (md+) */}
+          <div className="-mx-4 mt-2 hidden overflow-x-auto px-4 md:-mx-5 md:block md:px-5">
+            <table className="w-full min-w-250 text-sm">
             <thead>
               <tr className="border-b border-zinc-800 text-left text-xs whitespace-nowrap text-zinc-500">
                 <th className="pb-2 font-medium select-none">
@@ -199,6 +269,7 @@ export function AssetTable({
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
     </div>

@@ -1,20 +1,15 @@
-import { useMemo } from "react";
+import { memo } from "react";
 import { useT } from "@/hooks";
 import { Button, CustomSelect } from "@/components/common";
 import {
   type Asset,
   type AssetCategory,
-  CURRENCY_SYMBOLS,
   type BrokerAccount,
   type PortfolioAsset,
   type AssetVisibility,
 } from "@/types";
-import {
-  assetValue,
-  assetPnL,
-  assetReturnPercent,
-  cn,
-} from "@/utils";
+import { cn } from "@/utils";
+import { getAssetDisplayMetrics } from "./assetDisplayHelpers";
 
 interface AssetTableRowProps {
   asset: PortfolioAsset;
@@ -28,7 +23,7 @@ interface AssetTableRowProps {
   onVisibilityChange: (id: string, visibility: AssetVisibility) => void;
 }
 
-export function AssetTableRow({
+export const AssetTableRow = memo(function AssetTableRow({
   asset,
   categoryOptions,
   brokerAccounts,
@@ -40,26 +35,16 @@ export function AssetTableRow({
   onVisibilityChange,
 }: AssetTableRowProps) {
   const t = useT();
-  const val = assetValue(asset);
-  const pnl = assetPnL(asset);
-  const ret = assetReturnPercent(asset);
-  const sym = CURRENCY_SYMBOLS[asset.currency];
-  const isZero = Math.abs(ret) < 0.05;
-  const isPositive = pnl > 0 && !isZero;
-  const pnlColor = isZero ? "text-zinc-400" : isPositive ? "text-red-500" : "text-blue-500";
-  const pnlIcon = isZero ? "-" : isPositive ? "▲" : "▼";
-  const isCash = asset.type === "cash";
-
-  const cashNames = useMemo<Record<string, string | undefined>>(
-    () => ({
-      KRW: t.currency_krw,
-      USD: t.currency_usd,
-      JPY: t.currency_jpy,
-      EUR: t.currency_eur,
-    }),
-    [t],
-  );
-  const displayName = isCash ? (cashNames[asset.currency] ?? asset.name) : asset.name;
+  const {
+    val,
+    pnl,
+    ret,
+    sym,
+    pnlColor,
+    pnlIcon,
+    isCash,
+    displayName,
+  } = getAssetDisplayMetrics(asset, t);
 
   return (
     <tr className="whitespace-nowrap transition-colors hover:bg-zinc-800/50">
@@ -72,7 +57,7 @@ export function AssetTableRow({
         )}
       </td>
       <td className="py-2.5 whitespace-nowrap">
-        <span className="rounded-none border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-2xs text-zinc-300">
+        <span className="rounded-none border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-xs-plus text-zinc-300">
           {t.market_labels[asset.market]}
         </span>
       </td>
@@ -208,4 +193,4 @@ export function AssetTableRow({
       </td>
     </tr>
   );
-}
+});

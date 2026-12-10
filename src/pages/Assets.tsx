@@ -115,24 +115,39 @@ export function AssetsPage() {
 
   return (
     <div className="space-y-4 md:space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold tracking-tight text-balance text-white md:text-3xl">{t.asset_title}</h1>
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <Button variant="secondary" size="sm" onClick={() => setBrokerManagerOpen(true)}>
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-end">
+          <Button
+            variant="secondary"
+            size="sm"
+            className="w-full min-w-0 justify-center px-2 text-center leading-tight whitespace-normal sm:w-auto sm:px-3 sm:whitespace-nowrap"
+            onClick={() => setBrokerManagerOpen(true)}
+          >
             {t.broker_manage_btn}
           </Button>
-          <Button variant="secondary" size="sm" onClick={handleImport}>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="w-full min-w-0 justify-center px-2 text-center leading-tight whitespace-normal sm:w-auto sm:px-3 sm:whitespace-nowrap"
+            onClick={handleImport}
+          >
             {t.asset_btn_import_csv}
           </Button>
           <Button
             variant="secondary"
             size="sm"
+            className="w-full min-w-0 justify-center px-2 text-center leading-tight whitespace-normal sm:w-auto sm:px-3 sm:whitespace-nowrap"
             onClick={handleExport}
             disabled={assets.length === 0}
           >
             {t.asset_btn_export_csv}
           </Button>
-          <Button size="sm" onClick={handleAdd}>
+          <Button
+            size="sm"
+            className="w-full min-w-0 justify-center px-2 text-center leading-tight whitespace-normal sm:w-auto sm:px-3 sm:whitespace-nowrap"
+            onClick={handleAdd}
+          >
             {t.asset_btn_add}
           </Button>
         </div>
