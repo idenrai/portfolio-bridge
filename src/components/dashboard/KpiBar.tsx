@@ -42,23 +42,25 @@ export const KpiBar = memo(function KpiBar({ summary, isInitialLoading }: Props)
 
   return (
     <div className="relative flex flex-col gap-4">
-      {/* 로딩 오버레이 */}
-      {isInitialLoading && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md">
-          <div role="status" aria-live="polite" className="flex items-center gap-3 rounded-none border border-zinc-700 bg-zinc-900 px-6 py-4">
-            <Loader2 className="size-5 text-white motion-safe:animate-spin" />
-            <span className="text-sm font-bold tracking-tight text-white">{t.dash_refreshing}</span>
-          </div>
-        </div>
-      )}
-
       {/* 주 계기판 (Total Value & PnL) */}
       <div className="relative flex flex-col justify-between gap-6 overflow-hidden border border-zinc-800 bg-zinc-950 p-6 md:flex-row md:items-end">
         {/* 장식용 스캔라인/도트 배경 */}
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-size-[16px_16px] opacity-50" />
         
         <div className="relative z-10">
-          <p className="mb-2 text-sm font-bold tracking-widest text-zinc-400 uppercase">{t.kpi_total_value}</p>
+          <div className="mb-2 flex min-h-6 flex-wrap items-center gap-2.5">
+            <p className="text-sm font-bold tracking-widest text-zinc-400 uppercase">{t.kpi_total_value}</p>
+            {isInitialLoading && (
+              <span
+                role="status"
+                aria-live="polite"
+                className="inline-flex items-center gap-1.5 rounded-none border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-xs font-medium text-amber-300"
+              >
+                <Loader2 aria-hidden="true" className="size-3 motion-safe:animate-spin" />
+                <span>{t.dash_refreshing}</span>
+              </span>
+            )}
+          </div>
           <div className="flex flex-wrap items-baseline gap-3">
             <h2
               className="font-mono text-4xl font-light tracking-tighter whitespace-nowrap text-white tabular-nums md:text-6xl"

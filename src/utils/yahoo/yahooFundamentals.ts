@@ -1,4 +1,4 @@
-import { yahooFetch } from "./yahooCore";
+import { yahooFetch, YahooRateLimitError } from "./yahooCore";
 import type { FundamentalsData } from "./yahooCore";
 
 type RawVal = { raw?: number };
@@ -128,6 +128,10 @@ export async function fetchFundamentals(
       const res = await yahooFetch(
         `/api/yahoo/${ver}/finance/quoteSummary/${encoded}?modules=${modules}`,
       );
+      if (res.status === 429) {
+        void res.body?.cancel?.();
+        throw new YahooRateLimitError();
+      }
       if (res.ok) {
         const json = await res.json();
         const parsed = parseQuoteSummary(json);
@@ -139,6 +143,7 @@ export async function fetchFundamentals(
         console.warn(`[Yahoo] ${symbol} ${ver} HTTP ${res.status}`);
       }
     } catch (e) {
+      if (e instanceof YahooRateLimitError) throw e;
       if (import.meta.env.DEV) console.warn(`[Yahoo] ${symbol} ${ver} 오류:`, e);
     }
   }
@@ -148,6 +153,10 @@ export async function fetchFundamentals(
     const res = await yahooFetch(
       `/api/yahoo/v8/finance/chart/${encoded}?interval=1d&range=1d`,
     );
+    if (res.status === 429) {
+      void res.body?.cancel?.();
+      throw new YahooRateLimitError();
+    }
     if (res.ok) {
       const data = await res.json() as {
         chart?: { result?: Array<{ meta?: Record<string, number | string> }> }
@@ -163,7 +172,10 @@ export async function fetchFundamentals(
         };
       }
     }
-  } catch { /* ignore */ }
+  } catch (err) {
+    if (err instanceof YahooRateLimitError) throw err;
+    /* ignore */
+  }
 
   return null;
 }
@@ -216,9 +228,11 @@ export async function fetchBatchQuote(
         );
 
         if (res.status === 429) {
-          if (import.meta.env.DEV) console.warn(`[BatchQuote] 429 rate limit, attempt ${attempt + 1}`);
-          await new Promise(r => setTimeout(r, 2000 * 2 ** attempt));
-          continue;
+          void res.body?.cancel?.();
+          if (map.size > 0) {
+            return map;
+          }
+          throw new YahooRateLimitError();
         }
 
         if (!res.ok) {
@@ -265,6 +279,7 @@ export async function fetchBatchQuote(
         }
         break;
       } catch (e) {
+        if (e instanceof YahooRateLimitError) throw e;
         if (import.meta.env.DEV) console.warn(`[BatchQuote] error attempt ${attempt + 1}:`, e);
         if (attempt < 2) {
           await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
@@ -277,23 +292,6 @@ export async function fetchBatchQuote(
 
     if (i + CHUNK_SIZE < symbols.length) {
       await new Promise(r => setTimeout(r, chunkDelay));
-    }
-  }
-
-  // v7 배치가 전혀 데이터를 못 가져온 경우 → 개별 quoteSummary 폴백
-  if (map.size === 0 && symbols.length > 0) {
-    if (import.meta.env.DEV) console.warn(`[BatchQuote] v7 batch returned 0 data, falling back to individual quoteSummary`);
-    let fallbackDone = 0;
-    for (const sym of symbols) {
-      try {
-        const detail = await fetchFundamentals(sym);
-        if (detail) map.set(sym, detail);
-      } catch { /* ignore */ }
-      fallbackDone++;
-      onChunkDone?.(fallbackDone, symbols.length);
-      if (fallbackDone < symbols.length) {
-        await new Promise(r => setTimeout(r, 1200));
-      }
     }
   }
 

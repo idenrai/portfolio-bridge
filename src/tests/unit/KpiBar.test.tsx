@@ -91,5 +91,12 @@ describe('KpiBar Component', () => {
     expect(screen.getByText(/41,741,790/)).toBeTruthy();
     expect(screen.getByText('10.0%')).toBeTruthy();
   });
+
+  it('keeps KPI values readable with a non-blocking status badge during initial loading', () => {
+    renderWithProviders(<KpiBar summary={sampleSummary} isInitialLoading={true} />);
+
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(screen.getByText(/44,586,710/)).toBeTruthy();
+  });
 });
 

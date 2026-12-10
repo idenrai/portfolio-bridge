@@ -1,5 +1,12 @@
 import type { AssetType, Market, CurrencyCode } from "@/types";
 
+export class YahooRateLimitError extends Error {
+  constructor(message = "Yahoo Finance rate limited") {
+    super(message);
+    this.name = "YahooRateLimitError";
+  }
+}
+
 /**
  * Yahoo Finance API 호출용 통합 fetch
  * (Vite dev 또는 Vercel serverless proxy 환경 사용)
@@ -174,13 +181,18 @@ export async function fetchQuoteSummary(
       const res = await yahooFetch(
         `/api/yahoo/${ver}/finance/quoteSummary/${encoded}?modules=${modules}`,
       );
+      if (res.status === 429) {
+        void res.body?.cancel?.();
+        throw new YahooRateLimitError();
+      }
       if (!res.ok) continue;
 
       const data = await res.json();
       const result = (data as { quoteSummary?: { result?: unknown[] } })
         ?.quoteSummary?.result?.[0] as Record<string, unknown> | undefined;
       if (result) return result;
-    } catch {
+    } catch (err) {
+      if (err instanceof YahooRateLimitError) throw err;
       continue;
     }
   }

@@ -15,18 +15,42 @@ const CRUMB_URLS = [
 ] as const;
 
 const CRUMB_TTL = 5 * 60_000; // 5 min
+const RATE_LIMIT_COOLDOWN_MS = 30_000; // 429 서킷 브레이커 쿨다운 (30초)
+
+export class YahooRateLimitError extends Error {
+  readonly status = 429;
+  readonly retryAfterSec: number;
+  constructor(message = "Yahoo Finance rate limited", retryAfterSec = 30) {
+    super(message);
+    this.name = "YahooRateLimitError";
+    this.retryAfterSec = retryAfterSec;
+  }
+}
 
 let _crumb = "";
 let _cookie = "";
 let _crumbTs = 0;
-let _retryBaseDelayMs = 2000;
+let _rateLimitedUntil = 0;
+let _retryBaseDelayMs = 600;
 let _inflightCrumb: Promise<{ crumb: string; cookie: string }> | null = null;
+
+/** 현재 남아 있는 429 쿨다운 시간(초) 반환 */
+export function getRemainingCooldownSec(): number {
+  return Math.max(1, Math.ceil((_rateLimitedUntil - Date.now()) / 1000));
+}
+
+/** 429 서킷 브레이커 쿨다운 활성화 및 대기 초 반환 */
+export function markYahooRateLimited(cooldownMs = RATE_LIMIT_COOLDOWN_MS): number {
+  _rateLimitedUntil = Math.max(_rateLimitedUntil, Date.now() + cooldownMs);
+  return getRemainingCooldownSec();
+}
 
 /** 단위 테스트용 캐시 초기화 */
 export function resetCrumbCache(): void {
   _crumb = "";
   _cookie = "";
   _crumbTs = 0;
+  _rateLimitedUntil = 0;
   _inflightCrumb = null;
 }
 
@@ -61,6 +85,7 @@ function extractCookies(headers: Headers): string {
 
 async function fetchNewCrumb(): Promise<{ crumb: string; cookie: string }> {
   let cookie = "";
+  let sawRateLimit = false;
   for (const cookieUrl of COOKIE_URLS) {
     try {
       const r1 = await fetch(cookieUrl, {
@@ -68,6 +93,9 @@ async function fetchNewCrumb(): Promise<{ crumb: string; cookie: string }> {
         headers: { "User-Agent": YAHOO_UA },
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
+      if (r1.status === 429) {
+        sawRateLimit = true;
+      }
       cookie = extractCookies(r1.headers);
       void r1.body?.cancel();
       if (cookie) break;
@@ -76,11 +104,19 @@ async function fetchNewCrumb(): Promise<{ crumb: string; cookie: string }> {
     }
   }
 
+  if (!cookie && sawRateLimit) {
+    const retryAfterSec = markYahooRateLimited();
+    throw new YahooRateLimitError(
+      "crumb fetch failed: cookie 429 rate limited",
+      retryAfterSec,
+    );
+  }
+
   let crumb = "";
   let lastErr = "";
 
   for (const crumbUrl of CRUMB_URLS) {
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const r2 = await fetch(crumbUrl, {
           headers: { "User-Agent": YAHOO_UA, Cookie: cookie },
@@ -88,10 +124,11 @@ async function fetchNewCrumb(): Promise<{ crumb: string; cookie: string }> {
         });
         if (r2.status === 429) {
           void r2.body?.cancel();
+          sawRateLimit = true;
           lastErr = "429 rate limited";
-          if (_retryBaseDelayMs > 0) {
+          if (attempt === 0 && _retryBaseDelayMs > 0) {
             await new Promise((resolve) =>
-              setTimeout(resolve, _retryBaseDelayMs * 2 ** attempt),
+              setTimeout(resolve, _retryBaseDelayMs),
             );
           }
           continue;
@@ -111,26 +148,41 @@ async function fetchNewCrumb(): Promise<{ crumb: string; cookie: string }> {
   }
 
   if (!crumb) {
+    if (sawRateLimit) {
+      const retryAfterSec = markYahooRateLimited();
+      throw new YahooRateLimitError(
+        `crumb fetch failed: ${lastErr || "429 rate limited"}`,
+        retryAfterSec,
+      );
+    }
     throw new Error(`crumb fetch failed: ${lastErr || "empty crumb"}`);
   }
 
   _crumb = crumb;
   _cookie = cookie;
   _crumbTs = Date.now();
+  _rateLimitedUntil = 0;
   return { crumb, cookie };
 }
 
 /**
- * Yahoo Finance 쿠키 + Crumb 발급 (메모리 캐시, Singleflight 병합 및 이중 호스트/지수 백오프 포함)
+ * Yahoo Finance 쿠키 + Crumb 발급 (메모리 캐시, 통합 Singleflight 병합, 429 서킷 브레이커 및 이중 호스트 폴백 포함)
  */
 export async function getYahooCrumb(
   force = false,
 ): Promise<{ crumb: string; cookie: string }> {
+  if (Date.now() < _rateLimitedUntil) {
+    throw new YahooRateLimitError(
+      "Yahoo Finance crumb cooldown active",
+      getRemainingCooldownSec(),
+    );
+  }
+
   if (!force && _crumb && Date.now() - _crumbTs < CRUMB_TTL) {
     return { crumb: _crumb, cookie: _cookie };
   }
 
-  if (!force && _inflightCrumb) {
+  if (_inflightCrumb) {
     return _inflightCrumb;
   }
 
@@ -140,9 +192,7 @@ export async function getYahooCrumb(
     }
   });
 
-  if (!force) {
-    _inflightCrumb = pending;
-  }
+  _inflightCrumb = pending;
 
   return pending;
 }

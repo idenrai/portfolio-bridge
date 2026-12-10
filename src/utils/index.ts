@@ -52,6 +52,7 @@ export {
   fetchBatchQuote,
   fetchAllExchangeRates,
   normalizeTicker,
+  YahooRateLimitError,
 } from "./yahoo/yahooFinance";
 export type { TickerSearchItem, QuoteData } from "./yahoo/yahooFinance";
 export { buildClassificationPrompt, parseAiResponse } from "./ai/aiClassification";

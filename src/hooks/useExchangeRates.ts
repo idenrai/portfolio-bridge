@@ -24,6 +24,7 @@ export function useExchangeRates(): UseExchangeRateResult {
     queryKey: ["exchangeRates"],
     queryFn: fetchAllExchangeRates,
     staleTime: CACHE_FALLBACK_MS,
+    retry: 0,
   });
 
   const lastUpdated = dataUpdatedAt ? new Date(dataUpdatedAt).toISOString() : null;

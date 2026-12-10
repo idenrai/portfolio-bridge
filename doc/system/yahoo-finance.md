@@ -79,7 +79,7 @@ Configured via `vite/devApiProxy.ts` and registered in `vite.config.ts`. Convert
 
 Shared Web-Standard helpers reside under `api/_lib/` (ignored as routes by Vercel's `_` prefix convention):
 - `api/_lib/http.ts`: Shared CORS headers, `OPTIONS` preflight, `405` rejection, JSON error helpers, and `TimeoutError` (`504`) classification.
-- `api/_lib/yahooCrumb.ts`: Warm in-memory cookie/crumb cache with dual cookie/crumb host fallback, singleflight promise coalescing (`_inflightCrumb`) to deduplicate concurrent refreshes, discarded body cancellation, and exponential backoff on `429`. / 이중 호스트 폴백, 동시 갱신 요청을 단일 Promise로 병합하는 singleflight(`_inflightCrumb`), 폐기 응답 본문 해제 및 `429` 지수 백오프가 적용된 인메모리 쿠키·크럼 캐시.
+- `api/_lib/yahooCrumb.ts`: Warm in-memory cookie/crumb cache with dual cookie/crumb host fallback, unified singleflight promise coalescing (`_inflightCrumb`, including `force=true` refreshes), `COOKIE_URLS`/`CRUMB_URLS` `429` detection, discarded body cancellation, and a 30-second `429` circuit breaker (`_rateLimitedUntil`, `markYahooRateLimited()`, `YahooRateLimitError`). / 이중 호스트 폴백, `force=true` 갱신까지 병합하는 통합 singleflight(`_inflightCrumb`), 쿠키/크럼 엔드포인트 `429` 감지, 폐기 응답 본문 해제 및 30초 `429` 서킷 브레이커(`_rateLimitedUntil`, `markYahooRateLimited`, `YahooRateLimitError`)가 적용된 인메모리 쿠키·크럼 캐시.
 
 ### 1. Yahoo Finance Proxy (`api/proxy.ts`)
 - **Runtime**: Vercel Edge Runtime (`export const config = { runtime: "edge" };`).
@@ -90,6 +90,7 @@ Shared Web-Standard helpers reside under `api/_lib/` (ignored as routes by Verce
   - `chart` (historical/range): `public, s-maxage=300, stale-while-revalidate=600` (5 minutes)
   - `quoteSummary` / `search`: `public, s-maxage=60, stale-while-revalidate=120` (1 minute)
   - Real-time quote: `public, s-maxage=15, stale-while-revalidate=30` (15 seconds)
+  - Errors & Rate Limits (`>= 400` / `429`): `Cache-Control: no-store` (with dynamic `Retry-After` seconds header on `429` to prevent CDN/browser error caching and retry storms)
 - Does **not** accept or store user portfolio data.
 
 ### 2. FRED Economic Data Proxy (`api/fred.ts`)
@@ -106,11 +107,17 @@ Shared Web-Standard helpers reside under `api/_lib/` (ignored as routes by Verce
 - **Cache Control**: `no-store, no-cache, must-revalidate, proxy-revalidate`.
 - **Payload**: `{ status: "healthy", ok: true, timestamp: Date.now(), runtime: "edge" }`.
 
-## Crumb Fetching Strategy
+## Crumb Fetching, Rate-Limit Circuit Breaker & Resilience Strategy
 
-To bypass 429 Too Many Requests errors and cookie restrictions, the proxies (Vercel and local Vite) maintain a warm in-memory crumb cache (with exponential backoff retries and auto-refresh on 401/403) by fetching from `fc.yahoo.com` and `finance.yahoo.com`.
+To bypass cookie restrictions and prevent `429 Too Many Requests` retry storms:
+- **Unified Singleflight & Short Retries (`yahooCrumb.ts`)**: Both cold-start and `force=true` refreshes share `_inflightCrumb` to eliminate thundering-herd `getcrumb` requests across concurrent calls. Crumb retries are bounded to a single 600ms retry per host, and `429` responses from `fc.yahoo.com` / `finance.yahoo.com` immediately short-circuit before calling `getcrumb`.
+- **30-Second Proxy Circuit Breaker (`api/proxy.ts` + `yahooCrumb.ts`)**: When `COOKIE_URLS`, `CRUMB_URLS`, or target endpoints repeatedly return `429`, `markYahooRateLimited()` activates a 30-second `_rateLimitedUntil` cooldown so subsequent proxy requests fail fast with HTTP `429`, `Retry-After`, and `Cache-Control: no-store` instead of blocking downstream UI. `401/403` crumb refreshes and `429` single-retry paths are mutually exclusive.
+- **Client Fast-Fail & Partial Success Preservation (`src/utils/yahoo/*`, `usePriceRefresh`, `useExchangeRates`)**: Client helpers throw `YahooRateLimitError` on `429` without redundant retries or empty `fetchFundamentals` loops; `fetchAllExchangeRates` (`Promise.allSettled`) and multi-chunk `fetchBatchQuote` preserve already-fetched partial results; `usePriceRefresh` halts after `YahooRateLimitError` or 3 consecutive chart failures and throws on total 0-hit failure so React Query retains prior cached quotes.
 
-429 Too Many Requests 및 쿠키 제한을 우회하기 위해, Vercel 및 로컬 Vite 프록시는 `fc.yahoo.com`과 `finance.yahoo.com`에서 쿠키/크럼을 발급받아 메모리에 캐시하며 401/403 또는 429 감지 시 지수 백오프로 자동 재시도합니다.
+쿠키 제한을 우회하고 `429 Too Many Requests` 연쇄 지연 폭풍을 차단하기 위해 프록시와 클라이언트 모두에 다중 보호 계층을 적용했습니다:
+- **통합 Singleflight & 짧은 재시도 (`yahooCrumb.ts`)**: 최초 발급과 `force=true` 재발급 모두 `_inflightCrumb`를 공유해 동시 요청의 중복 크럼 조회를 제거하며, 호스트당 짧은 1회(`600ms`) 재시도로 제한하고 쿠키 호스트(`COOKIE_URLS`) `429` 시 `getcrumb`를 건너뜁니다.
+- **프록시 30초 서킷 브레이커 (`api/proxy.ts`)**: 쿠키/크럼 또는 타깃 엔드포인트가 연이어 `429`를 반환하면 30초 쿨다운(`_rateLimitedUntil`)을 활성화해 후속 요청을 즉시 HTTP `429`(`Retry-After`, `Cache-Control: no-store`)로 차단합니다.
+- **클라이언트 빠른 실패 및 부분 성공·캐시 보존 (`src/utils/yahoo/*`, `usePriceRefresh`, `useExchangeRates`)**: `429` 시 `YahooRateLimitError`로 즉시 중단하고 불필요한 펀더멘털 폴백 루프를 제거했으며, 환율 조회(`Promise.allSettled`)·다중 청크 배치 조회의 부분 성공과 전체 실패 시 React Query 기존 캐시(`retry: 0`)를 안전하게 보존합니다.
 
 ## Exchange Rate Caching
 
