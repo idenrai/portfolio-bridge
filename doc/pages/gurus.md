@@ -46,13 +46,13 @@ Each guru has:
 
 - `idealAllocation`: array of `{ category, targetPercent }` defining the guru's target portfolio mix.
 - `style`: English communication style instructions (AI-facing only, not displayed to user).
-- `GURU_METADATA` (`src/utils/guruMetadata.ts`): tracks `status` (`"active"` | `"retired"` | `"historical"` — updated as of Dec 2026 with `buffett`, `bogle`, and `swensen` marked `"historical"`/`hist.` and `burry` marked `"retired"`/`closed`), `hasAnalyzer` (7 quantitative-screener gurus), risk, horizon, and category tags.
+- `GURU_METADATA` (`src/utils/guruMetadata.ts`): tracks `status` (`"active"` | `"retired"` | `"historical"` — updated as of Dec 2026 with `buffett`, `bogle`, and `swensen` marked `"historical"`/`hist.` and `burry` marked `"retired"`/`closed`), `analyzer` (`code`: `MKT IDX` / `10X PEG` / `DEF 6PT` / `ROCE` / `MAGIC` / `F-SCORE` / `CANSLIM` for the 7 gurus with built-in interactive modules), risk, horizon, and category tags.
 
 각 구루는 다음을 가집니다:
 
 - `idealAllocation`: 구루의 이상적 포트폴리오 배분을 정의하는 `{ category, targetPercent }` 배열.
 - `style`: 영문 커뮤니케이션 스타일 지침 (AI 전용, 사용자에게 표시되지 않음).
-- `GURU_METADATA` (`src/utils/guruMetadata.ts`): 상태(`"active"` | `"retired"` | `"historical"` — 2026년 12월 기준 `buffett`·`bogle`·`swensen` `hist.` 전환 및 `burry` 폐업/`RET` 반영), 정량 분석기 보유 여부(`hasAnalyzer`), 위험 성향, 투자 호흡, 카테고리 태그를 관리합니다.
+- `GURU_METADATA` (`src/utils/guruMetadata.ts`): 상태(`"active"` | `"retired"` | `"historical"` — 2026년 12월 기준 `buffett`·`bogle`·`swensen` `hist.` 전환 및 `burry` 폐업/`RET` 반영), 전용 분석기 모듈 메타(`analyzer` — 7명의 고유 코드 `MKT IDX`/`10X PEG`/`DEF 6PT`/`ROCE`/`MAGIC`/`F-SCORE`/`CANSLIM`), 위험 성향, 투자 호흡, 카테고리 태그를 관리합니다.
 
 ## Guru Display
 
@@ -62,7 +62,7 @@ For each selected guru:
 
 | Element | Source |
 | --- | --- |
-| Status, Since & Category Badges / 상태·연도·카테고리 배지 | `GURU_METADATA[id].status` (`[ HIST ]`, `[ RET ]`, `● ACTIVE`), `GURU_SINCE_YEARS`, primary/secondary tags |
+| Status, Since & Category Badges / 상태·연도·카테고리 배지 | `GURU_METADATA[id].status` (`[ HIST ]`, `[ RET ]`, `● ACTIVE`), `GURU_SINCE_YEARS`, primary/secondary tags, interactive `GuruAnalyzerBadge` (quick-scrolls to `#guru-analyzer-section`) |
 | Risk & Horizon Spec Grid / 위험 성향·투자 호흡 스펙 | `GURU_METADATA[id].risk` & `horizon` (`t.guru_spec_risk`, `t.guru_spec_horizon`) |
 | Philosophy (Principles) / 철학 원칙 | `t.guru_philosophy_<id>` (localized) |
 | Quotes / 명언 | `t.guru_quotes_<id>` (localized) |
@@ -308,21 +308,21 @@ Features:
 
 ### Initial State (Hero Grid)
 
-When no guru is selected, the page displays a responsive grid (Hero Grid) of all available gurus to encourage user selection. Cards keep a sharp `rounded-none` flex-column layout (`min-h-40 sm:min-h-44`) with a single-row header (`QUANT` micro badge left, truncated `text-xs-plus` category tag right), centered `size-12 sm:size-14` avatars, name/concise firm (`GURU_SHORT_FIRMS`) bottom-left, and status/year (`HIST`/`RET`/`SINCE` + `’XX`) bottom-right.
+When no guru is selected, the page displays a responsive grid (Hero Grid) of all available gurus plus a filter toolbar with category tabs and a category-aware cyan `With Analyzer (N)` toggle (`GuruFilterToolbar.tsx`). Cards keep a sharp `rounded-none` flex-column layout (`min-h-40 sm:min-h-44`) with a single-row header (shared cyan `<GuruAnalyzerBadge />` displaying guru-specific terminal module codes such as `MKT IDX`, `10X PEG`, `DEF 6PT`, `ROCE`, `MAGIC`, `F-SCORE`, `CANSLIM` on the left, truncated `text-xs-plus` category tag on the right), centered `size-12 sm:size-14` avatars, name/concise firm (`GURU_SHORT_FIRMS`) bottom-left, and status/year (`HIST`/`RET`/`SINCE` + `’XX`) bottom-right.
 
-구루가 선택되지 않은 초기 상태에서는 반응형 그리드(Hero Grid) 형태로 모든 구루 목록을 표시합니다. 각 카드는 블룸버그 단말기 규격의 직각(`rounded-none`) 플렉스 컬럼 레이아웃(`min-h-40 sm:min-h-44`)으로, 1행 상단 헤더(좌측 `QUANT` 배지·우측 `text-xs-plus` 카테고리 태그), 중앙 정렬 아바타(`size-12 sm:size-14`), 좌측 하단 이름/단축 소속명(`GURU_SHORT_FIRMS`), 우측 하단 상태(`HIST`/`RET`/`SINCE` + 연도)를 일관된 높이로 표시합니다.
+구루가 선택되지 않은 초기 상태에서는 상단 필터 툴바(카테고리 칩 + 현재 카테고리와 연동되는 시안 `분석기 탑재 (N)` 토글 버튼)와 반응형 그리드(Hero Grid)를 표시합니다. 각 카드는 블룸버그 단말기 규격의 직각(`rounded-none`) 플렉스 컬럼 레이아웃(`min-h-40 sm:min-h-44`)으로, 1행 상단 헤더(좌측 공용 `<GuruAnalyzerBadge />` 고유 모듈 코드 `MKT IDX`·`10X PEG`·`DEF 6PT`·`ROCE`·`MAGIC`·`F-SCORE`·`CANSLIM`, 우측 `text-xs-plus` 카테고리 태그), 중앙 정렬 아바타(`size-12 sm:size-14`), 좌측 하단 이름/단축 소속명(`GURU_SHORT_FIRMS`), 우측 하단 상태(`HIST`/`RET`/`SINCE` + 연도)를 일관된 높이로 표시합니다.
 
 ### Firm Name Formatting
 
-Guru firm names often include parentheses or long institutional suffixes (e.g., `Berkshire Hathaway (Chairman Emeritus, hist.)`). `GuruGridSection` passes concise `GURU_SHORT_FIRMS` labels (`Berkshire`, `Bridgewater`, `Point72`, etc.) to `GuruFirm` while preserving the full formal firm on `title` hover and in the left Detail View panel (`GuruDetailView.tsx`). Meanwhile, the compact `GuruSelector` horizontal switcher replaces the firm line with the guru's localized investment category tag (`Value`, `Growth`, `Macro`, etc.) so switching tabs stays scannable with minimal truncation.
+Guru firm names often include parentheses or long institutional suffixes (e.g., `Berkshire Hathaway (Chairman Emeritus, hist.)`). `GuruGridSection` passes concise `GURU_SHORT_FIRMS` labels (`Berkshire`, `Bridgewater`, `Point72`, etc.) to `GuruFirm` while preserving the full formal firm on `title` hover and in the left Detail View panel (`GuruDetailView.tsx`). Meanwhile, the compact `GuruSelector` horizontal switcher adopts a uniform 2-row telemetry card layout (`w-56 sm:w-60`), showing localized Investment Category (left) + `<GuruAnalyzerBadge />` or status chip (`HIST`/`RET`/`ACTIVE`, right) on row 1, and a prominent `text-sm font-bold` Name (highlighted in amber on selection, matching Custom Guru) paired with `GURU_SHORT_FIRMS` on row 2 without redundant year clutter.
 
-구루의 소속 이름에는 직함이나 긴 운용사 접미사가 포함됩니다. `GuruGridSection` 카드에서는 `GURU_SHORT_FIRMS` 기반의 짧은 고유명(`Berkshire`, `Bridgewater`, `Point72` 등)을 `GuruFirm`에 전달해 말줄임 잘림을 방지하고, 전체 정식 소속명은 호버 툴팁(`title`)과 상세 뷰 좌측 프로필(`GuruDetailView.tsx`)에서 온전히 제공합니다. 상단 가로 선택기(`GuruSelector`)는 소속명 대신 번역된 투자 카테고리(`가치투자`, `성장·모멘텀` 등)를 표시해 빠른 전환 시 한눈에 성향을 파악할 수 있습니다.
+구루의 소속 이름에는 직함이나 긴 운용사 접미사가 포함됩니다. `GuruGridSection` 카드에서는 `GURU_SHORT_FIRMS` 기반의 짧은 고유명(`Berkshire`, `Bridgewater`, `Point72` 등)을 `GuruFirm`에 전달해 말줄임 잘림을 방지하고, 전체 정식 소속명은 호버 툴팁(`title`)과 상세 뷰 좌측 프로필(`GuruDetailView.tsx`)에서 온전히 제공합니다. 상단 가로 선택기(`GuruSelector`)는 균일한 2단 텔레메트리 카드(`w-56 sm:w-60`)로 구성되어, 1행 좌측에 투자 카테고리·우측에 공용 `<GuruAnalyzerBadge />` 또는 상태 칩(`HIST`/`RET`/`ACTIVE`)을, 2행에 가장 큰 비중의 `text-sm` 구루 이름(선택 시 앰버 강조로 맞춤 구루와 일관성 통일)과 단축 소속명(`GURU_SHORT_FIRMS`)을 배치하여 긴 이름 잘림이나 위계 역전 없이 분석기 탑재 여부를 표시합니다.
 
 ### Detail View
 
-Once a guru is selected, the selector converts into a compact single-row horizontal strip (`GuruSelector`) at the top (displaying Name + localized Investment Category + status/year without redundant section captions), revealing the 12-column detail view below with a sticky left profile panel (`max-w-56` avatar, full formal firm, status/tag badges, 2-column risk/horizon spec grid, philosophy, quotes) and a scrollable right panel (mobile-stacked `GuruAIPromptBanner` command deck `flex-col sm:flex-row`, Bloomberg-tokenized pie/radar charts with Portfolio Sync score, responsive `GuruRebalanceTable` showing a 2-line `sm:hidden` list on mobile and a 5-column table on desktop, and specialist analyzers).
+Once a guru is selected, the selector converts into a compact 2-row horizontal strip (`GuruSelector`) at the top, revealing the 12-column detail view below with a sticky left profile panel (`max-w-56` avatar, full formal firm, status/tag badges + interactive `<GuruAnalyzerBadge />` quick-jump button that moves focus & scroll while honoring `prefers-reduced-motion`, 2-column risk/horizon spec grid, philosophy, quotes) and a scrollable right panel (mobile-stacked `GuruAIPromptBanner` command deck `flex-col sm:flex-row`, Bloomberg-tokenized pie/radar charts with Portfolio Sync score, responsive `GuruRebalanceTable` showing a 2-line `sm:hidden` list on mobile and a 5-column table on desktop, and specialist analyzers anchored at `#guru-analyzer-section`).
 
-구루가 선택되면 목록은 상단의 1행 컴팩트 가로 스트립 선택기(`GuruSelector`)로 전환되어(이름 + 투자 카테고리 + 상태/연도 표기, 불필요한 서브 라벨 제거) 그 아래에 12열 상세 뷰가 나타납니다. 좌측 고정 패널(`max-w-56` 아바타, 정식 소속명, 상태/카테고리 배지, 위험·호흡 2칸 스펙 바, 투자 철학, 명언)과 우측 스크롤 패널(모바일 1열 스택 `GuruAIPromptBanner` 커맨드 덱, 블룸버그 토큰 차트 및 포트폴리오 일치도, 모바일 2줄 리스트(`sm:hidden`)·데스크톱 5열 표가 결합된 반응형 `GuruRebalanceTable`, 정량 분석기)이 나란히 배치됩니다.
+구루가 선택되면 목록은 상단의 2단 컴팩트 가로 스트립 선택기(`GuruSelector`)로 전환되어 그 아래에 12열 상세 뷰가 나타납니다. 좌측 고정 패널(`max-w-56` 아바타, 정식 소속명, 상태/카테고리 배지 및 `#guru-analyzer-section` 이동·포커스 전환을 지원하는 공용 `<GuruAnalyzerBadge />` 점프 버튼, 위험·호흡 2칸 스펙 바, 투자 철학, 명언)과 우측 스크롤 패널(모바일 1열 스택 `GuruAIPromptBanner` 커맨드 덱, 블룸버그 토큰 차트 및 포트폴리오 일치도, 모바일 2줄 리스트(`sm:hidden`)·데스크톱 5열 표가 결합된 반응형 `GuruRebalanceTable`, 전용 분석기)이 나란히 배치됩니다.
 
 ```
 12-col grid

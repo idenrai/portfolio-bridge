@@ -4,20 +4,20 @@
 | --- | --- |
 | Route | `/settings` |
 | Component | `src/pages/Settings.tsx` |
-| Section components | `src/components/settings/` (`DisplaySection`, `TargetAllocationSection`, `ProfileSection`, `DataRefreshSection`, `DataManagementSection`) |
+| Section components | `src/components/settings/` (`SettingsOutlineNav`, `DisplaySection`, `TargetAllocationSection`, `ProfileSection`, `DataRefreshSection`, `DataManagementSection`) |
 | Stores | `useSettingsStore`, `useProfileStore`, `useGoogleDriveStore` |
 
 ## Page Structure
 
-`Settings.tsx` acts as a 100% full-width responsive workspace (`space-y-4 md:space-y-6`), organizing settings into an accessible WAI-ARIA 3-tab interface synchronized with the URL `?tab=` parameter (`app` | `investment` | `data`):
-- **Tab `01` (`?tab=app` — App Preferences)**: `DisplaySection` (base currency + UI language, `lg:col-span-5`) and `DataRefreshSection` (exchange rates & quote refresh, `lg:col-span-7`).
-- **Tab `02` (`?tab=investment` — Investment)**: `TargetAllocationSection` (target weights, `lg:col-span-5`) and `ProfileSection` (investor profile & multi-year plans for AI prompts, `lg:col-span-7`).
-- **Tab `03` (`?tab=data` — Data & Backup)**: Split cleanly into a **Local Storage Status** card, a 2-column **Google Drive Sync + Local JSON Backup** grid, and an isolated **Danger Zone** card for full local reset.
+`Settings.tsx` acts as a 100% full-width responsive single-scroll workspace (`space-y-4 md:space-y-6`) without nested horizontal box tabs, pairing `SettingsOutlineNav` (an orthogonal `220px` sticky vertical outline rail on `lg:`, plus an inline underline jump bar on `< lg`) and a deterministic `requestAnimationFrame` Scroll-Spy across three numbered sections (`?tab=` deep-link scroll + focus transfer with `prefers-reduced-motion` support):
+- **Section `01` (`#settings-section-app` / `?tab=app` — App Preferences)**: `DisplaySection` (base currency + UI language, `xl:col-span-5`) and `DataRefreshSection` (exchange rates & quote refresh, `xl:col-span-7`).
+- **Section `02` (`#settings-section-investment` / `?tab=investment` — Investment)**: `TargetAllocationSection` (target weights, `xl:col-span-5`) and `ProfileSection` (investor profile & multi-year plans for AI prompts, `xl:col-span-7`).
+- **Section `03` (`#settings-section-data` / `?tab=data` — Data & Backup)**: `DataManagementSection`, split into a **Local Storage Status** card, a 2-column **Google Drive Sync + Local JSON Backup** grid, and an isolated **Danger Zone** card for full local reset.
 
-`Settings.tsx`는 100% 전폭 반응형 워크스페이스(`space-y-4 md:space-y-6`)로 동작하며, URL `?tab=` 쿼리와 동기화되는 WAI-ARIA 3탭 구조(`app` | `investment` | `data`)로 관심사를 명확히 분리합니다:
-- **탭 `01` (`?tab=app` — 앱 설정)**: `DisplaySection` (표시 화폐 + 표시 언어 통합, `lg:col-span-5`) 및 `DataRefreshSection` (환율·시세 갱신, `lg:col-span-7`).
-- **탭 `02` (`?tab=investment` — 투자 정보)**: `TargetAllocationSection` (목표 비중 배분, `lg:col-span-5`) 및 `ProfileSection` (투자자 프로필·장기 계획, `lg:col-span-7`).
-- **탭 `03` (`?tab=data` — 데이터 · 백업)**: **로컬 저장소 상태** 카드, 2열 **Google Drive 동기화 + 로컬 JSON 백업** 카드, 그리고 시각적으로 격리된 **위험 구역(전체 데이터 초기화)** 카드로 구성됩니다.
+`Settings.tsx`는 상단 전역 탭과 겹치는 중첩 가로 박스 탭을 제거하고, 좌측 고정 아웃라인 목차(`lg:` 이상 `220px` sticky 레일 + `IntersectionObserver` Scroll-Spy, 모바일 인라인 언더라인 점프 바)와 우측 단일 스크롤 워크스페이스(`01 //`, `02 //`, `03 //`)로 구성됩니다(`?tab=` 딥링크 진입 시 해당 구역으로 자동 스크롤):
+- **섹션 `01` (`#settings-section-app` / `?tab=app` — 앱 설정)**: `DisplaySection` (표시 화폐 + 표시 언어 통합, `xl:col-span-5`) 및 `DataRefreshSection` (환율·시세 갱신, `xl:col-span-7`).
+- **섹션 `02` (`#settings-section-investment` / `?tab=investment` — 투자 정보)**: `TargetAllocationSection` (목표 비중 배분, `xl:col-span-5`) 및 `ProfileSection` (투자자 프로필·장기 계획, `xl:col-span-7`).
+- **섹션 `03` (`#settings-section-data` / `?tab=data` — 데이터 · 백업)**: `DataManagementSection` — **로컬 저장소 상태** 카드, 2열 **Google Drive 동기화 + 로컬 JSON 백업** 카드, 그리고 시각적으로 격리된 **위험 구역(전체 데이터 초기화)** 카드로 구성됩니다.
 
 1. **DisplaySection**: Base display currency and interface language configuration.
 2. **TargetAllocationSection**: Portfolio target allocation view, sum indicator, and launch point for `TargetAllocationModal`.
