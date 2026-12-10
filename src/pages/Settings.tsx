@@ -58,7 +58,8 @@ export function SettingsPage() {
 
   const jumpLockUntilRef = useRef(0);
   const skipNextParamEffectRef = useRef(false);
-  const isInitialParamMountRef = useRef(true);
+  const prevTabParamRef = useRef<string | null>(tabParam);
+  const didInitialDeepLinkRef = useRef(false);
 
   const sections: SettingsSectionItem[] = [
     {
@@ -87,22 +88,25 @@ export function SettingsPage() {
     },
   ];
 
-  // 초기 ?tab= 딥링크 및 외부 내비게이션(뒤로가기 등) 변경 시 해당 섹션으로 스크롤 & 포커스 이동
+  // 초기 ?tab= 딥링크(비기본 섹션) 및 외부 내비게이션(뒤로가기 등) 변경 시에만 스크롤 & 포커스 이동
   useEffect(() => {
     const requested = parseSettingsSection(tabParam);
-    const isInitial = isInitialParamMountRef.current;
-    isInitialParamMountRef.current = false;
+    const paramChanged = prevTabParamRef.current !== tabParam;
+    prevTabParamRef.current = tabParam;
 
     if (skipNextParamEffectRef.current) {
       skipNextParamEffectRef.current = false;
       return;
     }
 
-    // 최초 진입 시 ?tab=app 또는 잘못된/미지정 값이면 자동 스크롤 불필요
-    if (isInitial && requested === "app") {
+    const shouldHandleInitialDeepLink =
+      !didInitialDeepLinkRef.current && requested !== "app";
+
+    if (!shouldHandleInitialDeepLink && !paramChanged) {
       return;
     }
 
+    didInitialDeepLinkRef.current = true;
     jumpLockUntilRef.current = Date.now() + 650;
     scrollAndFocusSection(requested);
     const rafId = window.requestAnimationFrame(() => {
@@ -182,18 +186,16 @@ export function SettingsPage() {
   return (
     <div className="space-y-4 md:space-y-6">
       {/* 페이지 헤더 */}
-      <div className="flex flex-col gap-3">
-        <h1 className="text-2xl font-bold tracking-tight text-balance text-white md:text-3xl">
-          {t.settings_title}
-        </h1>
+      <h1 className="text-2xl font-bold tracking-tight text-balance text-white md:text-3xl">
+        {t.settings_title}
+      </h1>
 
-        <SettingsMobileJumpBar
-          sections={sections}
-          activeSection={activeSection}
-          navLabel={t.settings_outline_nav}
-          onSelect={jumpToSection}
-        />
-      </div>
+      <SettingsMobileJumpBar
+        sections={sections}
+        activeSection={activeSection}
+        navLabel={t.settings_outline_nav}
+        onSelect={jumpToSection}
+      />
 
       {/* 데스크톱 2열: 좌측 고정 아웃라인 레일 + 우측 단일 스크롤 워크스페이스 */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[220px_1fr] lg:gap-8">
@@ -211,7 +213,7 @@ export function SettingsPage() {
             id={sections[0].domId}
             tabIndex={-1}
             aria-labelledby="settings-heading-app"
-            className="scroll-mt-20 space-y-4 focus:outline-none"
+            className="scroll-mt-28 space-y-4 focus:outline-none lg:scroll-mt-20"
           >
             <div className="flex items-center gap-2 border-b border-zinc-800 pb-2 font-mono">
               <span className="text-xs font-bold text-amber-400">
@@ -239,7 +241,7 @@ export function SettingsPage() {
             id={sections[1].domId}
             tabIndex={-1}
             aria-labelledby="settings-heading-investment"
-            className="scroll-mt-20 space-y-4 focus:outline-none"
+            className="scroll-mt-28 space-y-4 focus:outline-none lg:scroll-mt-20"
           >
             <div className="flex items-center gap-2 border-b border-zinc-800 pb-2 font-mono">
               <span className="text-xs font-bold text-amber-400">
@@ -267,7 +269,7 @@ export function SettingsPage() {
             id={sections[2].domId}
             tabIndex={-1}
             aria-labelledby="settings-heading-data"
-            className="scroll-mt-20 space-y-4 focus:outline-none"
+            className="scroll-mt-28 space-y-4 focus:outline-none lg:scroll-mt-20"
           >
             <div className="flex items-center gap-2 border-b border-zinc-800 pb-2 font-mono">
               <span className="text-xs font-bold text-amber-400">
