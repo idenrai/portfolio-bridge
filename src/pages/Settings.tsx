@@ -1,151 +1,288 @@
-import { useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Sliders, User, Database } from "lucide-react";
 import { useT } from "@/hooks";
-import { cn } from "@/utils";
 import {
   ProfileSection,
   DisplaySection,
   TargetAllocationSection,
   DataRefreshSection,
   DataManagementSection,
+  SettingsMobileJumpBar,
+  SettingsDesktopOutline,
+  type SettingsSectionId,
+  type SettingsSectionItem,
 } from "@/components/settings";
 
-type SettingsTab = "app" | "investment" | "data";
+const VALID_SECTIONS: readonly SettingsSectionId[] = [
+  "app",
+  "investment",
+  "data",
+];
 
-const VALID_TABS: readonly SettingsTab[] = ["app", "investment", "data"];
+function parseSettingsSection(raw: string | null): SettingsSectionId {
+  return VALID_SECTIONS.includes(raw as SettingsSectionId)
+    ? (raw as SettingsSectionId)
+    : "app";
+}
 
-function parseSettingsTab(raw: string | null): SettingsTab {
-  return VALID_TABS.includes(raw as SettingsTab) ? (raw as SettingsTab) : "app";
+function getSectionDomId(id: SettingsSectionId): string {
+  return `settings-section-${id}`;
+}
+
+function getScrollBehavior(): ScrollBehavior {
+  if (
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return "auto";
+  }
+  return "smooth";
+}
+
+function scrollAndFocusSection(id: SettingsSectionId): void {
+  const el = document.getElementById(getSectionDomId(id));
+  if (!el) return;
+  el.scrollIntoView?.({ behavior: getScrollBehavior(), block: "start" });
+  el.focus?.({ preventScroll: true });
 }
 
 export function SettingsPage() {
   const t = useT();
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = parseSettingsTab(searchParams.get("tab"));
+  const tabParam = searchParams.get("tab");
 
-  const tabRefs = useRef<Record<SettingsTab, HTMLButtonElement | null>>({
-    app: null,
-    investment: null,
-    data: null,
-  });
+  const [activeSection, setActiveSection] = useState<SettingsSectionId>(() =>
+    parseSettingsSection(tabParam),
+  );
 
-  const tabs: { id: SettingsTab; code: string; label: string; icon: typeof Sliders }[] = [
-    { id: "app", code: "01", label: t.settings_tab_app, icon: Sliders },
-    { id: "investment", code: "02", label: t.settings_tab_investment, icon: User },
-    { id: "data", code: "03", label: t.settings_tab_data, icon: Database },
+  const jumpLockUntilRef = useRef(0);
+  const skipNextParamEffectRef = useRef(false);
+  const isInitialParamMountRef = useRef(true);
+
+  const sections: SettingsSectionItem[] = [
+    {
+      id: "app",
+      domId: getSectionDomId("app"),
+      code: "01",
+      label: t.settings_tab_app,
+      icon: Sliders,
+      subs: [t.settings_sub_display, t.settings_sub_refresh],
+    },
+    {
+      id: "investment",
+      domId: getSectionDomId("investment"),
+      code: "02",
+      label: t.settings_tab_investment,
+      icon: User,
+      subs: [t.settings_sub_target, t.settings_sub_profile],
+    },
+    {
+      id: "data",
+      domId: getSectionDomId("data"),
+      code: "03",
+      label: t.settings_tab_data,
+      icon: Database,
+      subs: [t.settings_sub_storage, t.settings_sub_danger],
+    },
   ];
 
-  const selectTab = (tab: SettingsTab) => {
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        if (tab === "app") {
-          next.delete("tab");
-        } else {
-          next.set("tab", tab);
-        }
-        return next;
-      },
-      { replace: true },
-    );
-  };
+  // 초기 ?tab= 딥링크 및 외부 내비게이션(뒤로가기 등) 변경 시 해당 섹션으로 스크롤 & 포커스 이동
+  useEffect(() => {
+    const requested = parseSettingsSection(tabParam);
+    const isInitial = isInitialParamMountRef.current;
+    isInitialParamMountRef.current = false;
 
-  const handleTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
-    let targetIdx: number | null = null;
-    if (e.key === "ArrowRight") {
-      targetIdx = (idx + 1) % tabs.length;
-    } else if (e.key === "ArrowLeft") {
-      targetIdx = (idx - 1 + tabs.length) % tabs.length;
-    } else if (e.key === "Home") {
-      targetIdx = 0;
-    } else if (e.key === "End") {
-      targetIdx = tabs.length - 1;
+    if (skipNextParamEffectRef.current) {
+      skipNextParamEffectRef.current = false;
+      return;
     }
-    if (targetIdx !== null) {
-      e.preventDefault();
-      const targetTab = tabs[targetIdx].id;
-      selectTab(targetTab);
-      tabRefs.current[targetTab]?.focus();
+
+    // 최초 진입 시 ?tab=app 또는 잘못된/미지정 값이면 자동 스크롤 불필요
+    if (isInitial && requested === "app") {
+      return;
     }
-  };
+
+    jumpLockUntilRef.current = Date.now() + 650;
+    scrollAndFocusSection(requested);
+    const rafId = window.requestAnimationFrame(() => {
+      setActiveSection(requested);
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [tabParam]);
+
+  // 결정론적 rAF Scroll-Spy: 뷰포트 내 모든 섹션 좌표를 매 스크롤마다 일관되게 계산 (고착 방지)
+  useEffect(() => {
+    let rafId: number | null = null;
+
+    const evaluateActiveSection = () => {
+      rafId = null;
+      if (Date.now() < jumpLockUntilRef.current) return;
+
+      const doc = document.documentElement;
+      if (
+        window.innerHeight + window.scrollY >= doc.scrollHeight - 48 &&
+        doc.scrollHeight > window.innerHeight
+      ) {
+        setActiveSection("data");
+        return;
+      }
+
+      const thresholdPx = 140;
+      let current: SettingsSectionId = "app";
+      for (const id of VALID_SECTIONS) {
+        const el = document.getElementById(getSectionDomId(id));
+        if (el && el.getBoundingClientRect().top <= thresholdPx) {
+          current = id;
+        }
+      }
+      setActiveSection(current);
+    };
+
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(evaluateActiveSection);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  const jumpToSection = useCallback(
+    (id: SettingsSectionId) => {
+      jumpLockUntilRef.current = Date.now() + 650;
+      setActiveSection(id);
+      scrollAndFocusSection(id);
+
+      const expectedParam = id === "app" ? null : id;
+      if (tabParam !== expectedParam) {
+        skipNextParamEffectRef.current = true;
+        setSearchParams(
+          (prev) => {
+            const next = new URLSearchParams(prev);
+            if (expectedParam === null) {
+              next.delete("tab");
+            } else {
+              next.set("tab", expectedParam);
+            }
+            return next;
+          },
+          { replace: true },
+        );
+      }
+    },
+    [setSearchParams, tabParam],
+  );
 
   return (
     <div className="space-y-4 md:space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      {/* 페이지 헤더 */}
+      <div className="flex flex-col gap-3">
         <h1 className="text-2xl font-bold tracking-tight text-balance text-white md:text-3xl">
           {t.settings_title}
         </h1>
 
-        {/* 3탭 네비게이션 바 (WAI-ARIA Tablist) */}
-        <div
-          role="tablist"
-          aria-label={t.settings_title}
-          className="flex flex-wrap items-center gap-1.5 font-mono"
-        >
-          {tabs.map((tab, idx) => {
-            const isSelected = activeTab === tab.id;
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                id={`settings-tab-${tab.id}`}
-                ref={(el) => {
-                  tabRefs.current[tab.id] = el;
-                }}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                aria-controls={`settings-panel-${tab.id}`}
-                tabIndex={isSelected ? 0 : -1}
-                onClick={() => selectTab(tab.id)}
-                onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={cn(
-                  "inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-none border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:ring-1 focus-visible:ring-amber-400 focus-visible:outline-none",
-                  isSelected
-                    ? "border-amber-400 bg-amber-500/15 text-amber-300"
-                    : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-600 hover:text-zinc-200",
-                )}
-              >
-                <Icon aria-hidden="true" className="size-3.5 shrink-0" />
-                <span>
-                  [ {tab.code}: {tab.label} ]
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <SettingsMobileJumpBar
+          sections={sections}
+          activeSection={activeSection}
+          navLabel={t.settings_outline_nav}
+          onSelect={jumpToSection}
+        />
       </div>
 
-      {/* 탭 패널 */}
-      <div
-        id={`settings-panel-${activeTab}`}
-        role="tabpanel"
-        aria-labelledby={`settings-tab-${activeTab}`}
-      >
-        {activeTab === "app" && (
-          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:gap-6">
-            <div className="lg:col-span-5">
-              <DisplaySection />
-            </div>
-            <div className="lg:col-span-7">
-              <DataRefreshSection />
-            </div>
-          </div>
-        )}
+      {/* 데스크톱 2열: 좌측 고정 아웃라인 레일 + 우측 단일 스크롤 워크스페이스 */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[220px_1fr] lg:gap-8">
+        <SettingsDesktopOutline
+          sections={sections}
+          activeSection={activeSection}
+          navLabel={t.settings_outline_nav}
+          onSelect={jumpToSection}
+        />
 
-        {activeTab === "investment" && (
-          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:gap-6">
-            <div className="lg:col-span-5">
-              <TargetAllocationSection />
+        {/* 우측 단일 스크롤 워크스페이스 */}
+        <div className="min-w-0 space-y-8">
+          {/* 01 // 앱 설정 */}
+          <section
+            id={sections[0].domId}
+            tabIndex={-1}
+            aria-labelledby="settings-heading-app"
+            className="scroll-mt-20 space-y-4 focus:outline-none"
+          >
+            <div className="flex items-center gap-2 border-b border-zinc-800 pb-2 font-mono">
+              <span className="text-xs font-bold text-amber-400">
+                01 //
+              </span>
+              <h2
+                id="settings-heading-app"
+                className="text-sm font-bold tracking-wide text-zinc-200"
+              >
+                {t.settings_tab_app}
+              </h2>
             </div>
-            <div className="lg:col-span-7">
-              <ProfileSection />
+            <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12 xl:gap-6">
+              <div className="xl:col-span-5">
+                <DisplaySection />
+              </div>
+              <div className="xl:col-span-7">
+                <DataRefreshSection />
+              </div>
             </div>
-          </div>
-        )}
+          </section>
 
-        {activeTab === "data" && <DataManagementSection />}
+          {/* 02 // 투자 정보 */}
+          <section
+            id={sections[1].domId}
+            tabIndex={-1}
+            aria-labelledby="settings-heading-investment"
+            className="scroll-mt-20 space-y-4 focus:outline-none"
+          >
+            <div className="flex items-center gap-2 border-b border-zinc-800 pb-2 font-mono">
+              <span className="text-xs font-bold text-amber-400">
+                02 //
+              </span>
+              <h2
+                id="settings-heading-investment"
+                className="text-sm font-bold tracking-wide text-zinc-200"
+              >
+                {t.settings_tab_investment}
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12 xl:gap-6">
+              <div className="xl:col-span-5">
+                <TargetAllocationSection />
+              </div>
+              <div className="xl:col-span-7">
+                <ProfileSection />
+              </div>
+            </div>
+          </section>
+
+          {/* 03 // 데이터 · 백업 */}
+          <section
+            id={sections[2].domId}
+            tabIndex={-1}
+            aria-labelledby="settings-heading-data"
+            className="scroll-mt-20 space-y-4 focus:outline-none"
+          >
+            <div className="flex items-center gap-2 border-b border-zinc-800 pb-2 font-mono">
+              <span className="text-xs font-bold text-amber-400">
+                03 //
+              </span>
+              <h2
+                id="settings-heading-data"
+                className="text-sm font-bold tracking-wide text-zinc-200"
+              >
+                {t.settings_tab_data}
+              </h2>
+            </div>
+            <DataManagementSection />
+          </section>
+        </div>
       </div>
     </div>
   );

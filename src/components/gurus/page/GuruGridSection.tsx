@@ -11,6 +11,7 @@ import {
   stripParenthetical,
 } from "@/utils";
 import { GuruFirm } from "../GuruFirm";
+import { GuruAnalyzerBadge } from "../GuruAnalyzerBadge";
 import { CustomGuruAvatarIcon } from "../CustomGuruAvatarIcon";
 import type { Translations } from "@/i18n";
 
@@ -112,24 +113,29 @@ export function GuruGridSection({
             : meta?.status === "retired"
               ? "RET"
               : null;
+        const analyzerLabel = meta?.analyzer
+          ? t[meta.analyzer.titleKey]
+          : undefined;
         return (
           <button
             key={guru.id}
             type="button"
             onClick={() => onSelectGuru(guru)}
-            aria-label={`${guruName(guru)}, ${guru.firm}`}
+            aria-label={
+              analyzerLabel
+                ? `${guruName(guru)}, ${guru.firm}, ${analyzerLabel}`
+                : `${guruName(guru)}, ${guru.firm}`
+            }
             className="group relative flex min-h-40 w-full cursor-pointer flex-col justify-between overflow-hidden rounded-none border border-zinc-800 bg-zinc-950 p-3 text-left transition-colors duration-200 hover:border-amber-400/80 focus-visible:ring-1 focus-visible:ring-amber-400/50 focus-visible:outline-none sm:min-h-44 sm:p-4"
           >
             <div className="pointer-events-none absolute inset-2 rounded-none border border-dashed border-zinc-800/40 transition-colors duration-200 group-hover:border-amber-500/30 sm:inset-2.5" />
 
             <div className="relative z-10 flex min-h-6 items-center justify-between gap-1.5">
-              {meta?.hasAnalyzer ? (
-                <span
-                  title={t.guru_badge_quant_title}
-                  className="shrink-0 rounded-none border border-cyan-500/30 bg-cyan-500/10 px-1 py-0.5 font-mono text-2xs font-semibold text-cyan-400"
-                >
-                  QUANT
-                </span>
+              {meta?.analyzer && analyzerLabel ? (
+                <GuruAnalyzerBadge
+                  analyzer={meta.analyzer}
+                  label={analyzerLabel}
+                />
               ) : (
                 <span aria-hidden="true" />
               )}
