@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { StrictMode } from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -88,5 +89,40 @@ describe("SettingsPage", () => {
       name: /App Preferences|앱 설정/,
     });
     expect(appOutlineButtons[0].getAttribute("aria-current")).toBe("location");
+  });
+
+  it("does not trigger auto-scroll on initial mount under React StrictMode when ?tab= is omitted", () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <StrictMode>
+        <QueryClientProvider client={queryClient}>
+          <MemoryRouter initialEntries={["/settings"]}>
+            <SettingsPage />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </StrictMode>,
+    );
+
+    expect(scrolledIds).toEqual([]);
+  });
+
+  it("triggers exactly one deep-link scroll under React StrictMode when ?tab=data", () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <StrictMode>
+        <QueryClientProvider client={queryClient}>
+          <MemoryRouter initialEntries={["/settings?tab=data"]}>
+            <SettingsPage />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </StrictMode>,
+    );
+
+    expect(scrolledIds).toEqual(["settings-section-data"]);
+    expect(document.activeElement?.id).toBe("settings-section-data");
   });
 });
